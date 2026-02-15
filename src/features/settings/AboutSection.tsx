@@ -5,7 +5,7 @@ export function AboutSection() {
   const update = useSettingsStore((s) => s.update);
   const [version, setVersion] = useState('1.0.0');
   const clickCountRef = useRef(0);
-  const clickTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     let cancelled = false;

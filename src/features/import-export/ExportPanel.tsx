@@ -4,7 +4,7 @@ import type { OpenApiExportResult, ProjectExportResult, DockerExportResult } fro
 import { useProjectStore } from '@/shared/stores';
 
 export function ExportPanel() {
-  const projectId = useProjectStore((s) => s.activeProjectId);
+  const projectId = useProjectStore((s) => s.activeProject?.id);
 
   // OpenAPI state
   const [oaFormat, setOaFormat] = useState<'json' | 'yaml'>('json');

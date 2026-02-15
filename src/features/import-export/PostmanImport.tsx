@@ -11,7 +11,7 @@ export function PostmanImport({ onBack }: { onBack: () => void }) {
   const [preview, setPreview] = useState<PostmanPreview | null>(null);
   const [result, setResult] = useState<ImportSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const projectId = useProjectStore((s) => s.activeProjectId);
+  const projectId = useProjectStore((s) => s.activeProject?.id);
 
   const handleParse = async () => {
     if (!filePath.trim()) return;

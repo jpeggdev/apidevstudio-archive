@@ -12,7 +12,7 @@ export function JsonImport({ onBack }: { onBack: () => void }) {
   const [overwrite, setOverwrite] = useState(false);
   const [result, setResult] = useState<ImportSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const projectId = useProjectStore((s) => s.activeProjectId);
+  const projectId = useProjectStore((s) => s.activeProject?.id);
 
   const handleParse = async () => {
     if (!filePath.trim()) return;

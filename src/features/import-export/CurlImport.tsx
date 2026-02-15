@@ -13,7 +13,7 @@ export function CurlImport({ onBack }: { onBack: () => void }) {
   const [endpointType, setEndpointType] = useState('mock');
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const projectId = useProjectStore((s) => s.activeProjectId);
+  const projectId = useProjectStore((s) => s.activeProject?.id);
 
   const handleParse = async () => {
     if (!curlInput.trim()) return;
