@@ -1,0 +1,73 @@
+[package]
+name = "apidevstudio-core"
+version = "0.3.0"
+edition = "2021"
+description = "Core library for API Dev Studio - shared database, models, and server code"
+license = "MIT"
+
+[dependencies]
+# HTTP server
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "limit"] }
+hyper = { version = "1.5", features = ["full"] }
+
+# HTTP client (for proxy)
+reqwest = { version = "0.12", features = ["json"] }
+
+# Database
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Templates
+handlebars = "6"
+
+# Utilities
+lazy_static = "1.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1"
+dirs = "5.0"
+tracing = "0.1"
+
+# OpenAPI parsing
+openapiv3 = "2.0"
+serde_yml = "0.0.12"
+indexmap = { version = "2", features = ["serde"] }
+
+# Template helpers (for fake data)
+fake = "2.10"
+rand = "0.8"
+regex = "1.10"
+
+# File watching (for hot-reload)
+notify = "7"
+
+# Async utilities
+parking_lot = "0.12"
+async-stream = "0.3"
+futures = "0.3"
+
+# URL parsing
+url = "2"
+
+# TLS support
+sha2 = "0.10"
+rcgen = "0.13"
+axum-server = { version = "0.7", features = ["tls-rustls"] }
+rustls-pemfile = "2.1"
+rustls = "0.23"
+
+# Archive support
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[features]
+default = []
+test-utils = []
+
+[dev-dependencies]
+tokio-test = "0.4"

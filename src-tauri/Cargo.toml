@@ -2,24 +2,74 @@
 name = "api-dev-studio"
 version = "0.5.0"
 edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = "2.5.3"
+tauri-build = { version = "2.5.3", features = [] }
 
 [dependencies]
-apidevstudio-core = { path = "../../api-dev-studio/desktop/crates/core" }
-tauri = "2.10"
+# Core library (shared with CLI)
+apidevstudio-core = { path = "../crates/core" }
+
+# Tauri
+tauri = { version = "2.10", features = ["tray-icon"] }
+tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-deep-link = "2"
-tauri-plugin-single-instance = "2.0.0"
-serde = { version = "1.0", features = ["derive"] }
+
+# Serialization
 serde_json = "1.0"
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+serde = { version = "1.0", features = ["derive"] }
+
+# Logging
+log = "0.4"
+
+# File watching
+notify = { version = "6", default-features = false, features = ["macos_fsevent"] }
+notify-debouncer-mini = "0.4"
+
+# HTTP client (for tunnel downloads)
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+
+# Compression (for tunnel binary extraction)
+flate2 = "1.0"
+tar = "0.4"
+
+# Re-exported from core but needed directly in some places
 uuid = { version = "1.0", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
-log = "0.4"
+thiserror = "1.0"
+regex = "1.10"
+
+# Cryptographic hashing for binary verification
+sha2 = "0.10"
+hex = "0.4"
+
+# Base64 encoding for folder backups
+base64 = "0.22"
+
+# Async runtime and sync primitives
+tokio = { version = "1", features = ["rt-multi-thread"] }
 parking_lot = "0.12"
+tracing = "0.1"
+
+# System info
+hostname = "0.4"
+
+# Platform-specific dependencies
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = { version = "2.0.0", features = ["deep-link"] }
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["fileapi", "winbase"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+libc = "0.2"
