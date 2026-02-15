@@ -2,7 +2,7 @@
 //!
 //! Manages endpoints, sequential counters, and database connections for the server.
 
-use crate::models::{CallbackConfig, Endpoint, Flow, FlowAction, FlowStep, FlowTrigger, ProjectSettings};
+use crate::models::{CallbackConfig, Endpoint, Flow, FlowNode, FlowNodeConfig, FlowNodeType, FlowEdge, ProjectSettings};
 use crate::{Database, LocalDatabase};
 use parking_lot::RwLock;
 use regex::Regex;
@@ -377,7 +377,7 @@ impl AppState {
         self.active_flows.read().values().cloned().collect()
     }
 
-    /// Check if any active flow has a trigger for this endpoint and execute subsequent steps.
+    /// Check if any active flow has a trigger node matching this endpoint and execute the graph.
     /// Called from request handlers after a response is built.
     /// Uses tokio::spawn for fire-and-forget async execution.
     pub fn execute_flows_for_endpoint(&self, endpoint_id: &str, env_vars: HashMap<String, String>) {
@@ -385,31 +385,35 @@ impl AppState {
         let db = self.database.clone();
 
         for flow in flows.values() {
-            for (step_idx, step) in flow.steps.iter().enumerate() {
-                let FlowTrigger::IncomingRequest { endpoint_id: ref trigger_id } = step.trigger else {
-                    continue;
-                };
-                if trigger_id != endpoint_id {
-                    continue;
-                }
+            // Find trigger nodes whose path matches the endpoint_id
+            let has_matching_trigger = flow.nodes.iter().any(|node| {
+                matches!(
+                    (&node.node_type, &node.config),
+                    (FlowNodeType::Trigger, FlowNodeConfig::Trigger { path, .. }) if path == endpoint_id
+                )
+            });
 
-                let remaining_steps: Vec<FlowStep> = flow.steps[step_idx..].to_vec();
-                tracing::info!(
-                    "Flow '{}': endpoint {} matched step {}, executing {} steps",
-                    flow.name, endpoint_id, step.id, remaining_steps.len()
-                );
-                let env = env_vars.clone();
-                let flow_id = flow.id.clone();
-                let flow_name = flow.name.clone();
-                let db = db.clone();
-                tokio::spawn(async move {
-                    execute_flow_steps(None, &flow_id, &flow_name, remaining_steps, env, "endpoint", db.as_ref()).await;
-                });
+            if !has_matching_trigger {
+                continue;
             }
+
+            let nodes = flow.nodes.clone();
+            let edges = flow.edges.clone();
+            tracing::info!(
+                "Flow '{}': endpoint {} matched trigger node, executing {} nodes",
+                flow.name, endpoint_id, nodes.len()
+            );
+            let env = env_vars.clone();
+            let flow_id = flow.id.clone();
+            let flow_name = flow.name.clone();
+            let db = db.clone();
+            tokio::spawn(async move {
+                execute_flow_graph(None, &flow_id, &flow_name, nodes, edges, env, "endpoint", db.as_ref()).await;
+            });
         }
     }
 
-    /// Manually trigger a flow, running all its steps from the beginning.
+    /// Manually trigger a flow, running all its nodes from the beginning.
     /// Returns the flow run ID for tracking.
     pub fn trigger_flow_manual(&self, flow_id: &str) -> Result<String, ServerError> {
         let flows = self.active_flows.read();
@@ -418,10 +422,11 @@ impl AppState {
             .ok_or_else(|| ServerError::ConfigError(format!("Flow '{}' not found in active flows", flow_id)))?;
 
         tracing::info!(
-            "Flow '{}': active_flows has {} steps for flow_id={}",
-            flow.name, flow.steps.len(), flow.id
+            "Flow '{}': active_flows has {} nodes for flow_id={}",
+            flow.name, flow.nodes.len(), flow.id
         );
-        let steps = flow.steps.clone();
+        let nodes = flow.nodes.clone();
+        let edges = flow.edges.clone();
         let flow_id = flow.id.clone();
         let flow_name = flow.name.clone();
         let env = self.get_env_vars();
@@ -431,7 +436,7 @@ impl AppState {
         // Clone before move — caller needs the ID, spawned task owns the clone
         let run_id_for_task = run_id.clone();
         tokio::spawn(async move {
-            execute_flow_steps(Some(&run_id_for_task), &flow_id, &flow_name, steps, env, "manual", db.as_ref()).await;
+            execute_flow_graph(Some(&run_id_for_task), &flow_id, &flow_name, nodes, edges, env, "manual", db.as_ref()).await;
         });
 
         Ok(run_id)
@@ -495,16 +500,18 @@ fn compile_endpoints(endpoints: Vec<Endpoint>) -> Result<Vec<CompiledEndpoint>, 
         .collect()
 }
 
-/// Execute a sequence of flow steps with execution tracking.
-/// Records a FlowRun in the database (when available) with per-step status.
+/// Execute a flow graph by traversing nodes via edges.
+/// Records a FlowRun in the database (when available) with per-node status.
 ///
+/// Traversal: find trigger nodes (roots), then follow edges depth-first.
 /// If `run_id` is `None`, a new UUID is generated (used by endpoint-triggered flows).
 /// If `run_id` is `Some`, the caller-provided ID is used (for manual triggering).
-async fn execute_flow_steps(
+async fn execute_flow_graph(
     run_id: Option<&str>,
     flow_id: &str,
     flow_name: &str,
-    steps: Vec<FlowStep>,
+    nodes: Vec<FlowNode>,
+    edges: Vec<FlowEdge>,
     env_vars: HashMap<String, String>,
     triggered_by: &str,
     db: Option<&Arc<crate::Database>>,
@@ -517,14 +524,15 @@ async fn execute_flow_steps(
     let started_at = now_rfc3339();
 
     tracing::info!(
-        "Flow '{}' ({}): starting execution with {} steps, triggered_by={}",
-        flow_name, flow_id, steps.len(), triggered_by
+        "Flow '{}' ({}): starting graph execution with {} nodes, triggered_by={}",
+        flow_name, flow_id, nodes.len(), triggered_by
     );
 
-    let mut steps_status: Vec<FlowStepResult> = steps
+    // Build per-node status tracking (reuses FlowStepResult with node IDs)
+    let mut steps_status: Vec<FlowStepResult> = nodes
         .iter()
-        .map(|s| FlowStepResult {
-            step_id: s.id.clone(),
+        .map(|n| FlowStepResult {
+            step_id: n.id.clone(),
             status: StepStatus::Pending,
             started_at: None,
             completed_at: None,
@@ -553,31 +561,67 @@ async fn execute_flow_steps(
         tracing::warn!("Flow '{}': no database available, run will not be persisted", flow_name);
     }
 
+    // Build adjacency: from_node -> list of to_node IDs
+    let mut adjacency: HashMap<String, Vec<String>> = HashMap::new();
+    for edge in &edges {
+        adjacency.entry(edge.from_node.clone()).or_default().push(edge.to_node.clone());
+    }
+
+    // Build node lookup
+    let node_map: HashMap<&str, (usize, &FlowNode)> = nodes
+        .iter()
+        .enumerate()
+        .map(|(i, n)| (n.id.as_str(), (i, n)))
+        .collect();
+
+    // Find trigger nodes (roots of the graph)
+    let trigger_ids: Vec<String> = nodes
+        .iter()
+        .filter(|n| matches!(n.node_type, FlowNodeType::Trigger))
+        .map(|n| n.id.clone())
+        .collect();
+
     let mut final_status = FlowRunStatus::Completed;
 
-    for (i, step) in steps.iter().enumerate() {
-        steps_status[i].status = StepStatus::Running;
-        steps_status[i].started_at = Some(now_rfc3339());
+    // BFS/DFS traversal from trigger nodes
+    let mut queue: std::collections::VecDeque<String> = trigger_ids.into();
+    let mut visited: std::collections::HashSet<String> = std::collections::HashSet::new();
 
-        // Evaluate trigger — may skip the step or introduce a delay
-        if !resolve_step_trigger(step, &mut steps_status, i).await {
+    while let Some(node_id) = queue.pop_front() {
+        if !visited.insert(node_id.clone()) {
             continue;
         }
 
-        // Execute action
-        let action_result = execute_step_action(step, &env_vars).await;
+        let Some(&(idx, node)) = node_map.get(node_id.as_str()) else {
+            tracing::warn!("Flow '{}': node {} not found in graph", flow_name, node_id);
+            continue;
+        };
 
-        record_step_result(&mut steps_status[i], action_result, flow_name, &step.id, i, steps.len());
-        if steps_status[i].status == StepStatus::Failed {
+        steps_status[idx].status = StepStatus::Running;
+        steps_status[idx].started_at = Some(now_rfc3339());
+
+        let action_result = execute_node_action(node, &env_vars).await;
+        record_node_result(&mut steps_status[idx], action_result, flow_name, &node.id, idx, nodes.len());
+
+        if steps_status[idx].status == StepStatus::Failed {
             final_status = FlowRunStatus::Failed;
             break;
+        }
+
+        // Enqueue successor nodes
+        if let Some(successors) = adjacency.get(&node_id) {
+            for next_id in successors {
+                if !visited.contains(next_id) {
+                    queue.push_back(next_id.clone());
+                }
+            }
         }
     }
 
     let completed_at = now_rfc3339();
     tracing::info!("Flow '{}': execution finished with status {:?}", flow_name, final_status);
 
-    // Mark remaining steps as skipped if we broke out early
+    // Mark unvisited nodes as skipped
     for sr in &mut steps_status {
         if sr.status == StepStatus::Pending {
             sr.status = StepStatus::Skipped;
@@ -598,69 +642,59 @@ fn now_rfc3339() -> String {
     chrono::Utc::now().to_rfc3339()
 }
 
-/// Evaluate a step's trigger condition. Returns `true` if the step should execute,
-/// `false` if it was skipped (e.g. after_step dependency not met).
-async fn resolve_step_trigger(
-    step: &FlowStep,
-    steps_status: &mut [crate::models::FlowStepResult],
-    step_index: usize,
-) -> bool {
-    use crate::models::StepStatus;
-
-    match &step.trigger {
-        FlowTrigger::Delay { delay_ms } => {
-            tracing::debug!("Flow step {}: waiting {}ms delay", step.id, delay_ms);
-            tokio::time::sleep(std::time::Duration::from_millis(*delay_ms)).await;
-            true
-        }
-        FlowTrigger::AfterStep { step_id } => {
-            let ref_completed = steps_status.iter().any(|s| {
-                s.step_id == *step_id && s.status == StepStatus::Completed
-            });
-            if !ref_completed {
-                tracing::warn!(
-                    "Flow step {} after_step trigger: referenced step {} not completed, skipping",
-                    step.id, step_id
-                );
-                steps_status[step_index].status = StepStatus::Skipped;
-                steps_status[step_index].completed_at = Some(now_rfc3339());
-                return false;
-            }
-            tracing::debug!("Flow step {}: after_step {} completed, proceeding", step.id, step_id);
-            true
-        }
-        FlowTrigger::IncomingRequest { .. } => {
-            tracing::debug!("Flow step {}: incoming_request trigger (no-op in executor)", step.id);
-            true
-        }
-    }
-}
-
-/// Execute a step's action and return the result.
-async fn execute_step_action(
-    step: &FlowStep,
+/// Execute a node's action based on its type and config.
+async fn execute_node_action(
+    node: &FlowNode,
     env_vars: &HashMap<String, String>,
 ) -> Result<(), String> {
-    tracing::debug!("Flow step {}: executing action {:?}", step.id, std::mem::discriminant(&step.action));
+    tracing::debug!("Flow node {}: executing {:?}", node.id, node.node_type);
 
-    match &step.action {
-        FlowAction::SendCallback { callback } => {
-            tracing::debug!("Flow step {}: firing callback to {}", step.id, callback.url);
-            fire_flow_callback(callback, env_vars).await
+    match &node.config {
+        FlowNodeConfig::Trigger { .. } => {
+            tracing::debug!("Flow node {}: trigger node (no-op in executor)", node.id);
+            Ok(())
         }
-        FlowAction::MockResponse { .. } | FlowAction::ProxyForward { .. } => {
-            tracing::debug!("Flow step {}: mock/proxy action (handled by request pipeline)", step.id);
+        FlowNodeConfig::Action { target_url, delay_ms } => {
+            if let Some(ms) = delay_ms {
+                tracing::debug!("Flow node {}: waiting {}ms delay", node.id, ms);
+                tokio::time::sleep(std::time::Duration::from_millis(*ms)).await;
+            }
+            if let Some(url) = target_url {
+                tracing::debug!("Flow node {}: sending request to {}", node.id, url);
+                let callback = CallbackConfig {
+                    url: url.clone(),
+                    method: "POST".to_string(),
+                    headers: HashMap::new(),
+                    body: String::new(),
+                    delay_ms: 0,
+                };
+                fire_flow_callback(&callback, env_vars).await
+            } else {
+                Ok(())
+            }
+        }
+        FlowNodeConfig::Branch { .. } => {
+            // Branch nodes route to successors; execution logic is in graph traversal
+            tracing::debug!("Flow node {}: branch node (routing handled by graph)", node.id);
+            Ok(())
+        }
+        FlowNodeConfig::Response { delay_ms, .. } => {
+            if let Some(ms) = delay_ms {
+                tracing::debug!("Flow node {}: waiting {}ms before response", node.id, ms);
+                tokio::time::sleep(std::time::Duration::from_millis(*ms)).await;
+            }
+            tracing::debug!("Flow node {}: response node (handled by request pipeline)", node.id);
             Ok(())
         }
     }
 }
 
-/// Record the outcome of a step execution into the step result.
-fn record_step_result(
+/// Record the outcome of a node execution into the step result.
+fn record_node_result(
     result: &mut crate::models::FlowStepResult,
     action_result: Result<(), String>,
     flow_name: &str,
-    step_id: &str,
+    node_id: &str,
     index: usize,
     total: usize,
 ) {
@@ -671,13 +705,13 @@ fn record_step_result(
         Ok(()) => {
             result.status = StepStatus::Completed;
             result.completed_at = Some(step_end);
-            tracing::info!("Flow '{}' step {} ({}/{}): completed", flow_name, step_id, index + 1, total);
+            tracing::info!("Flow '{}' node {} ({}/{}): completed", flow_name, node_id, index + 1, total);
         }
         Err(err) => {
             result.status = StepStatus::Failed;
             result.completed_at = Some(step_end);
             result.error = Some(err.clone());
-            tracing::error!("Flow '{}' step {} ({}/{}): FAILED - {}", flow_name, step_id, index + 1, total, err);
+            tracing::error!("Flow '{}' node {} ({}/{}): FAILED - {}", flow_name, node_id, index + 1, total, err);
         }
     }
 }

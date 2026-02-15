@@ -6,34 +6,71 @@ pub struct Flow {
     pub project_id: String,
     pub name: String,
     pub description: String,
-    pub steps: Vec<FlowStep>,
+    pub nodes: Vec<FlowNode>,
+    pub edges: Vec<FlowEdge>,
     pub enabled: bool,
     pub created_at: String,
     pub updated_at: String,
 }
 
+/// A node in the flow graph. Contains execution-relevant data only.
+/// Visual properties (position, dimensions) are stored separately by the GUI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FlowStep {
+pub struct FlowNode {
     pub id: String,
-    pub label: Option<String>,
-    pub trigger: FlowTrigger,
-    pub action: FlowAction,
+    pub node_type: FlowNodeType,
+    pub config: FlowNodeConfig,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FlowNodeType {
+    Trigger,
+    Action,
+    Branch,
+    Response,
+}
+
+/// Type-specific configuration for each node kind.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
-pub enum FlowTrigger {
-    IncomingRequest { endpoint_id: String },
-    Delay { delay_ms: u64 },
-    AfterStep { step_id: String },
+pub enum FlowNodeConfig {
+    Trigger {
+        method: String,
+        path: String,
+    },
+    Action {
+        target_url: Option<String>,
+        delay_ms: Option<u64>,
+    },
+    Branch {
+        variations: Vec<FlowVariation>,
+    },
+    Response {
+        status_code: u16,
+        headers: Option<serde_json::Value>,
+        body: Option<String>,
+        delay_ms: Option<u64>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum FlowAction {
-    MockResponse { endpoint_id: String },
-    SendCallback { callback: crate::models::CallbackConfig },
-    ProxyForward { endpoint_id: String },
+pub struct FlowVariation {
+    pub id: String,
+    pub label: String,
+    pub weight: f64,
+    pub status: u16,
+    pub delay_ms: Option<u64>,
+}
+
+/// A directed edge connecting two nodes in the flow graph.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FlowEdge {
+    pub id: String,
+    pub from_node: String,
+    pub from_port: String,
+    pub to_node: String,
+    pub to_port: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -42,14 +79,17 @@ pub struct NewFlow {
     pub name: String,
     #[serde(default)]
     pub description: String,
-    pub steps: Vec<FlowStep>,
+    pub nodes: Vec<FlowNode>,
+    #[serde(default)]
+    pub edges: Vec<FlowEdge>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateFlowData {
     pub name: Option<String>,
     pub description: Option<String>,
-    pub steps: Option<Vec<FlowStep>>,
+    pub nodes: Option<Vec<FlowNode>>,
+    pub edges: Option<Vec<FlowEdge>>,
     pub enabled: Option<bool>,
 }
 
