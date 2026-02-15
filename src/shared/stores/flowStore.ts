@@ -83,4 +83,43 @@ export const useFlowStore = create<FlowState>((set, get) => ({
   setRuns: (runs) => set({ runs }),
   setPlaying: (playing) => set({ isPlaying: playing }),
   setRecording: (recording) => set({ isRecording: recording }),
+
+  saveDraft: (flowId, nodes, edges, viewport) => {
+    const now = new Date().toISOString();
+    const data: FlowDraftData = {
+      nodes: JSON.stringify(nodes),
+      edges: JSON.stringify(edges),
+      viewport: viewport ? JSON.stringify(viewport) : null,
+      updated_at: now,
+    };
+    debouncedSave(flowId, data);
+    set({ hasDraft: true, draftUpdatedAt: now });
+  },
+
+  loadDraft: (flowId) => {
+    try {
+      const raw = localStorage.getItem(`flow-draft-${flowId}`);
+      if (!raw) return null;
+      const data = JSON.parse(raw) as FlowDraftData;
+      set({ hasDraft: true, draftUpdatedAt: data.updated_at });
+      return data;
+    } catch {
+      return null;
+    }
+  },
+
+  commitDraft: (flowId) => {
+    localStorage.removeItem(`flow-draft-${flowId}`);
+    set({ hasDraft: false, draftUpdatedAt: null });
+  },
+
+  discardDraft: (flowId) => {
+    localStorage.removeItem(`flow-draft-${flowId}`);
+    set({ hasDraft: false, draftUpdatedAt: null });
+    // Reload saved state from the existing flow
+    const flow = get().flows.find((f) => f.id === flowId);
+    if (flow && get().activeFlowId === flowId) {
+      set({ activeFlow: { ...flow } });
+    }
+  },
 }));
