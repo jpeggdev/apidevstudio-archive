@@ -352,7 +352,8 @@ CREATE TABLE IF NOT EXISTS flows (
     project_id TEXT NOT NULL,
     name TEXT NOT NULL,
     description TEXT DEFAULT '',
-    steps TEXT NOT NULL DEFAULT '[]',
+    nodes TEXT NOT NULL DEFAULT '[]',
+    edges TEXT NOT NULL DEFAULT '[]',
     enabled INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -382,6 +383,20 @@ CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_id ON flow_runs(flow_id);
 CREATE INDEX IF NOT EXISTS idx_flow_runs_started_at ON flow_runs(started_at DESC);
 "#,
     )?;
+
+    // Migration: Evolve flows from linear steps to graph nodes/edges
+    let nodes_exists: Result<i32, _> = conn.query_row(
+        "SELECT COUNT(*) FROM pragma_table_info('flows') WHERE name='nodes'",
+        [],
+        |row| row.get(0),
+    );
+
+    if let Ok(count) = nodes_exists {
+        if count == 0 {
+            conn.execute("ALTER TABLE flows ADD COLUMN nodes TEXT NOT NULL DEFAULT '[]'", [])?;
+            conn.execute("ALTER TABLE flows ADD COLUMN edges TEXT NOT NULL DEFAULT '[]'", [])?;
+        }
+    }
 
     Ok(())
 }

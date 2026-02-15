@@ -1,5 +1,5 @@
 use super::{Database, DbError};
-use crate::models::{Flow, FlowStep, NewFlow, UpdateFlowData};
+use crate::models::{Flow, FlowEdge, FlowNode, NewFlow, UpdateFlowData};
 use chrono::Utc;
 use rusqlite::params;
 use uuid::Uuid;
@@ -10,17 +10,19 @@ impl Database {
 
         let id = Uuid::new_v4().to_string();
         let now = Utc::now().to_rfc3339();
-        let steps_json = serde_json::to_string(&new_flow.steps)?;
+        let nodes_json = serde_json::to_string(&new_flow.nodes)?;
+        let edges_json = serde_json::to_string(&new_flow.edges)?;
 
         conn.execute(
-            "INSERT INTO flows (id, project_id, name, description, steps, enabled, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            "INSERT INTO flows (id, project_id, name, description, nodes, edges, enabled, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             params![
                 &id,
                 &new_flow.project_id,
                 &new_flow.name,
                 &new_flow.description,
-                &steps_json,
+                &nodes_json,
+                &edges_json,
                 false,
                 &now,
                 &now,
@@ -32,7 +34,8 @@ impl Database {
             project_id: new_flow.project_id,
             name: new_flow.name,
             description: new_flow.description,
-            steps: new_flow.steps,
+            nodes: new_flow.nodes,
+            edges: new_flow.edges,
             enabled: false,
             created_at: now.clone(),
             updated_at: now,
@@ -44,17 +47,27 @@ impl Database {
         let id = id.as_ref();
 
         let mut stmt = conn.prepare(
-            "SELECT id, project_id, name, description, steps, enabled, created_at, updated_at
+            "SELECT id, project_id, name, description, nodes, edges, enabled, created_at, updated_at
              FROM flows WHERE id = ?1",
         )?;
 
         let flow = stmt
             .query_row(params![id], |row| {
-                let steps_json: String = row.get(4)?;
-                let steps: Vec<FlowStep> =
-                    serde_json::from_str(&steps_json).map_err(|e| {
+                let nodes_json: String = row.get(4)?;
+                let nodes: Vec<FlowNode> =
+                    serde_json::from_str(&nodes_json).map_err(|e| {
                         rusqlite::Error::FromSqlConversionFailure(
                             4,
+                            rusqlite::types::Type::Text,
+                            Box::new(e),
+                        )
+                    })?;
+
+                let edges_json: String = row.get(5)?;
+                let edges: Vec<FlowEdge> =
+                    serde_json::from_str(&edges_json).map_err(|e| {
+                        rusqlite::Error::FromSqlConversionFailure(
+                            5,
                             rusqlite::types::Type::Text,
                             Box::new(e),
                         )
@@ -65,10 +78,11 @@ impl Database {
                     project_id: row.get(1)?,
                     name: row.get(2)?,
                     description: row.get(3)?,
-                    steps,
-                    enabled: row.get(5)?,
-                    created_at: row.get(6)?,
-                    updated_at: row.get(7)?,
+                    nodes,
+                    edges,
+                    enabled: row.get(6)?,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
                 })
             })
             .map_err(|e| match e {
@@ -84,17 +98,27 @@ impl Database {
         let project_id = project_id.as_ref();
 
         let mut stmt = conn.prepare(
-            "SELECT id, project_id, name, description, steps, enabled, created_at, updated_at
+            "SELECT id, project_id, name, description, nodes, edges, enabled, created_at, updated_at
              FROM flows WHERE project_id = ?1 ORDER BY created_at ASC",
         )?;
 
         let flows = stmt
             .query_map(params![project_id], |row| {
-                let steps_json: String = row.get(4)?;
-                let steps: Vec<FlowStep> =
-                    serde_json::from_str(&steps_json).map_err(|e| {
+                let nodes_json: String = row.get(4)?;
+                let nodes: Vec<FlowNode> =
+                    serde_json::from_str(&nodes_json).map_err(|e| {
                         rusqlite::Error::FromSqlConversionFailure(
                             4,
+                            rusqlite::types::Type::Text,
+                            Box::new(e),
+                        )
+                    })?;
+
+                let edges_json: String = row.get(5)?;
+                let edges: Vec<FlowEdge> =
+                    serde_json::from_str(&edges_json).map_err(|e| {
+                        rusqlite::Error::FromSqlConversionFailure(
+                            5,
                             rusqlite::types::Type::Text,
                             Box::new(e),
                         )
@@ -105,10 +129,11 @@ impl Database {
                     project_id: row.get(1)?,
                     name: row.get(2)?,
                     description: row.get(3)?,
-                    steps,
-                    enabled: row.get(5)?,
-                    created_at: row.get(6)?,
-                    updated_at: row.get(7)?,
+                    nodes,
+                    edges,
+                    enabled: row.get(6)?,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;
@@ -142,10 +167,15 @@ impl Database {
             updates.push("description = ?");
             param_values.push(Box::new(description.clone()));
         }
-        if let Some(steps) = &data.steps {
-            updates.push("steps = ?");
-            let steps_json = serde_json::to_string(steps)?;
-            param_values.push(Box::new(steps_json));
+        if let Some(nodes) = &data.nodes {
+            updates.push("nodes = ?");
+            let nodes_json = serde_json::to_string(nodes)?;
+            param_values.push(Box::new(nodes_json));
+        }
+        if let Some(edges) = &data.edges {
+            updates.push("edges = ?");
+            let edges_json = serde_json::to_string(edges)?;
+            param_values.push(Box::new(edges_json));
         }
         if let Some(enabled) = data.enabled {
             updates.push("enabled = ?");
