@@ -1,5 +1,50 @@
 import { create } from 'zustand';
-import type { Flow, FlowRun } from '@/shared/types';
+import type { Node, Edge } from '@xyflow/react';
+import type { Flow, FlowRun, FlowNode, FlowEdge, FlowNodeConfig } from '@/shared/types';
+
+/** Convert backend FlowNode[]/FlowEdge[] to xyflow Node[]/Edge[] */
+export function backendToXyflow(
+  flow: Flow,
+): { nodes: Node[]; edges: Edge[] } {
+  const nodes: Node[] = flow.nodes.map((n, i) => ({
+    id: n.id,
+    type: n.node_type,
+    position: { x: 200, y: i * 150 },
+    data: { ...n.config },
+  }));
+
+  const edges: Edge[] = flow.edges.map((e) => ({
+    id: e.id,
+    source: e.from_node,
+    sourceHandle: e.from_port,
+    target: e.to_node,
+    targetHandle: e.to_port,
+  }));
+
+  return { nodes, edges };
+}
+
+/** Convert xyflow Node[]/Edge[] back to backend FlowNode[]/FlowEdge[] */
+export function xyflowToBackend(
+  nodes: Node[],
+  edges: Edge[],
+): { nodes: FlowNode[]; edges: FlowEdge[] } {
+  const backendNodes: FlowNode[] = nodes.map((n) => ({
+    id: n.id,
+    node_type: (n.type ?? 'action') as FlowNode['node_type'],
+    config: n.data as FlowNodeConfig,
+  }));
+
+  const backendEdges: FlowEdge[] = edges.map((e) => ({
+    id: e.id,
+    from_node: e.source,
+    from_port: e.sourceHandle ?? 'default',
+    to_node: e.target,
+    to_port: e.targetHandle ?? 'default',
+  }));
+
+  return { nodes: backendNodes, edges: backendEdges };
+}
 
 export interface FlowDraftData {
   nodes: string;

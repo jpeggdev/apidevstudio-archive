@@ -1,6 +1,10 @@
 import { useFlowStore } from '@/shared/stores/flowStore';
 
-export function FlowToolbar() {
+interface FlowToolbarProps {
+  onSave?: () => void;
+}
+
+export function FlowToolbar({ onSave }: FlowToolbarProps) {
   const activeFlow = useFlowStore((s) => s.activeFlow);
   const isPlaying = useFlowStore((s) => s.isPlaying);
   const isRecording = useFlowStore((s) => s.isRecording);
@@ -108,7 +112,7 @@ export function FlowToolbar() {
 
       {/* Save */}
       <button
-        onClick={() => {/* TODO: save flow */}}
+        onClick={() => onSave?.()}
         style={{
           border: 'none',
           cursor: 'pointer',
