@@ -1,5 +1,6 @@
 import React from 'react';
 import { tileRegistry } from './tileRegistry';
+import { useTileActions } from './useTileActions';
 
 const tileColors: Record<string, string> = {
   feed: 'var(--accent)',
@@ -12,11 +13,31 @@ interface TilePanelProps {
   flex: number;
 }
 
+const actionButtonStyle: React.CSSProperties = {
+  width: 20,
+  height: 20,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  border: 'none',
+  background: 'none',
+  color: 'var(--text-2)',
+  cursor: 'pointer',
+  borderRadius: 3,
+  fontSize: 12,
+  lineHeight: 1,
+  padding: 0,
+  flexShrink: 0,
+};
+
 export function TilePanel({ id, flex }: TilePanelProps) {
   const entry = tileRegistry[id];
   const title = entry?.title ?? id;
   const Component = entry?.component;
   const minimized = flex === 0;
+  const { maximize, minimize, restore, detach, split, isMaximized } = useTileActions(id);
+
+  const handleHeaderClick = minimized ? restore : undefined;
 
   return (
     <div
@@ -31,6 +52,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
     >
       {/* Header */}
       <div
+        onClick={handleHeaderClick}
         style={{
           height: 34,
           flexShrink: 0,
@@ -40,7 +62,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
           alignItems: 'center',
           padding: '0 10px',
           gap: 8,
-          cursor: 'grab',
+          cursor: minimized ? 'pointer' : 'grab',
           boxSizing: 'border-box',
         }}
       >
@@ -69,8 +91,45 @@ export function TilePanel({ id, flex }: TilePanelProps) {
         >
           {title}
         </span>
-        {/* Action buttons placeholder (Task 14) */}
-        <div style={{ marginLeft: 'auto' }} />
+        {/* Action buttons */}
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
+          <button
+            title="Split"
+            onClick={(e) => { e.stopPropagation(); split(); }}
+            style={actionButtonStyle}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+          >
+            {'\u229E'}
+          </button>
+          <button
+            title="Detach"
+            onClick={(e) => { e.stopPropagation(); detach(); }}
+            style={actionButtonStyle}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+          >
+            {'\u2197'}
+          </button>
+          <button
+            title="Minimize"
+            onClick={(e) => { e.stopPropagation(); minimize(); }}
+            style={actionButtonStyle}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+          >
+            {'\u2014'}
+          </button>
+          <button
+            title={isMaximized ? 'Restore' : 'Maximize'}
+            onClick={(e) => { e.stopPropagation(); maximize(); }}
+            style={actionButtonStyle}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+          >
+            {isMaximized ? '\u2299' : '\u25A1'}
+          </button>
+        </div>
       </div>
 
       {/* Body */}
