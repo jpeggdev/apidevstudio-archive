@@ -33,7 +33,7 @@ function formatDuration(ms: number | null): string {
 
 const gridTemplate = '20px 44px 1fr 36px 52px 40px';
 
-export function FeedRow({ request, isSelected, onSelect, onToggleStar }: FeedRowProps) {
+export const FeedRow = React.memo(function FeedRow({ request, isSelected, onSelect, onToggleStar }: FeedRowProps) {
   return (
     <div
       role="row"
@@ -115,4 +115,4 @@ export function FeedRow({ request, isSelected, onSelect, onToggleStar }: FeedRow
       </span>
     </div>
   );
-}
+});

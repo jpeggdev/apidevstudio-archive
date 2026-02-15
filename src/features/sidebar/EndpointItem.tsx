@@ -13,7 +13,7 @@ interface EndpointItemProps {
   captureCount?: number;
 }
 
-export function EndpointItem({ endpoint, captureCount }: EndpointItemProps) {
+export const EndpointItem = React.memo(function EndpointItem({ endpoint, captureCount }: EndpointItemProps) {
   const selectedId = useEndpointStore((s) => s.selectedId);
   const select = useEndpointStore((s) => s.select);
   const isSelected = selectedId === endpoint.id;
@@ -91,4 +91,4 @@ export function EndpointItem({ endpoint, captureCount }: EndpointItemProps) {
       )}
     </button>
   );
-}
+});

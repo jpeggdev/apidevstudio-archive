@@ -151,7 +151,13 @@ export function TilePanel({ id, flex }: TilePanelProps) {
             position: 'relative',
           }}
         >
-          {Component ? <Component /> : null}
+          <React.Suspense fallback={
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-2)', fontSize: 12 }}>
+              Loading...
+            </div>
+          }>
+            {Component ? <Component /> : null}
+          </React.Suspense>
           <DropZone tileId={id} />
         </div>
       )}

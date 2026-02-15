@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { requestCommands } from '@/services/tauri';
+import { useInspectorStore } from './inspectorStore';
 import type { RequestSummary, RequestFilter, ApiRequest } from '@/shared/types';
 
 const MAX_REQUESTS = 10_000;
@@ -66,7 +67,14 @@ export const useFeedStore = create<FeedState>((set, get) => ({
       return { requests: next };
     }),
 
-  setSelected: (id) => set({ selectedId: id }),
+  setSelected: (id) => {
+    set({ selectedId: id });
+    if (id) {
+      useInspectorStore.getState().selectRequest(id);
+    } else {
+      useInspectorStore.getState().clear();
+    }
+  },
 
   setFilters: (filters) =>
     set((state) => ({ filters: { ...state.filters, ...filters } })),

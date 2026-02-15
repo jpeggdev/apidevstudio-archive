@@ -1,5 +1,7 @@
 import React from 'react';
 import type { ApiRequest } from '@/shared/types';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { useEndpointStore } from '@/shared/stores/endpointStore';
 
 function InfoCard({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
@@ -45,6 +47,12 @@ export function OverviewPanel({ request }: { request: ApiRequest }) {
   const formattedTime = ts.toLocaleString();
   const endpointType = request.endpoint_id ? 'mock' : 'proxy';
 
+  const handleEditEndpoint = () => {
+    if (!request.endpoint_id) return;
+    useUiStore.getState().setActiveSection('endpoints');
+    useEndpointStore.getState().select(request.endpoint_id);
+  };
+
   return (
     <div style={{ padding: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <InfoCard
@@ -65,6 +73,27 @@ export function OverviewPanel({ request }: { request: ApiRequest }) {
       <InfoCard label="Endpoint Type" value={endpointType} />
       {request.ip && <InfoCard label="Client IP" value={request.ip} />}
       {request.tags.length > 0 && <InfoCard label="Tags" value={request.tags.join(', ')} />}
+      {request.endpoint_id && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={handleEditEndpoint}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleEditEndpoint(); }}
+          style={{
+            padding: '8px 12px',
+            background: 'var(--bg-2)',
+            borderRadius: 6,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            fontSize: 13,
+            fontWeight: 600,
+            color: 'var(--blue)',
+          }}
+        >
+          Edit Endpoint
+        </div>
+      )}
     </div>
   );
 }

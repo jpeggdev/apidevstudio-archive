@@ -4,6 +4,11 @@ import type { SidebarSection } from '@/shared/stores';
 import { SidebarSearch } from './SidebarSearch';
 import { EndpointList } from './EndpointList';
 import { SettingsPanel } from '@/features/settings/SettingsPanel';
+import { EnvironmentManager } from '@/features/environments/EnvironmentManager';
+import { ImportPanel } from '@/features/import-export/ImportPanel';
+import { TunnelPanel } from '@/features/tunnel/TunnelPanel';
+import { RecordingsList } from './RecordingsList';
+import { FlowsList } from './FlowsList';
 
 const sectionTitles: Record<SidebarSection, string> = {
   feed: 'Request Feed',
@@ -17,14 +22,22 @@ const sectionTitles: Record<SidebarSection, string> = {
 };
 
 function SectionContent({ section }: { section: SidebarSection }) {
-  if (section === 'endpoints') return <EndpointList />;
-  if (section === 'settings') return <SettingsPanel />;
-
-  return (
-    <div style={{ padding: '8px 12px', fontSize: 12, color: 'var(--text-2)' }}>
-      {sectionTitles[section]} content will appear here.
-    </div>
-  );
+  switch (section) {
+    case 'endpoints': return <EndpointList />;
+    case 'settings': return <SettingsPanel />;
+    case 'environments': return <EnvironmentManager />;
+    case 'import-export': return <ImportPanel />;
+    case 'tunnel': return <TunnelPanel />;
+    case 'recordings': return <RecordingsList />;
+    case 'flows': return <FlowsList />;
+    case 'feed':
+    default:
+      return (
+        <div style={{ padding: '8px 12px', fontSize: 12, color: 'var(--text-2)' }}>
+          Request feed is shown in the main panel.
+        </div>
+      );
+  }
 }
 
 export function Sidebar() {
