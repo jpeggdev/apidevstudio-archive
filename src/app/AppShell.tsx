@@ -3,6 +3,7 @@ import { Titlebar } from '@/shared/components/Titlebar';
 import { StatusBar } from '@/shared/components/StatusBar';
 import { ActivityRail } from '@/features/sidebar/ActivityRail';
 import { Sidebar } from '@/features/sidebar/Sidebar';
+import { TilingContainer } from '@/shared/tiling/TilingContainer';
 
 export function AppShell() {
   return (
@@ -24,12 +25,9 @@ export function AppShell() {
 
       <Sidebar />
 
-      <div
-        style={{
-          background: 'var(--bg-base)',
-          overflow: 'auto',
-        }}
-      />
+      <div style={{ background: 'var(--bg-base)', overflow: 'hidden' }}>
+        <TilingContainer />
+      </div>
 
       <div style={{ gridColumn: '1 / -1' }}>
         <StatusBar />
