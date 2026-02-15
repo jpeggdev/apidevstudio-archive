@@ -15,3 +15,4 @@ export { useMcpStore } from './mcpStore';
 export { useContractStore } from './contractStore';
 export { useRecordingStore } from './recordingStore';
 export { useImportExportStore } from './importExportStore';
+export { useOperationStore } from './operationStore';

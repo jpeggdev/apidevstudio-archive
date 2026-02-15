@@ -36,7 +36,12 @@ const gridTemplate = '20px 44px 1fr 36px 52px 40px';
 export function FeedRow({ request, isSelected, onSelect, onToggleStar }: FeedRowProps) {
   return (
     <div
+      role="row"
+      tabIndex={0}
       onClick={() => onSelect(request.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') onSelect(request.id);
+      }}
       style={{
         display: 'grid',
         gridTemplateColumns: gridTemplate,

@@ -100,6 +100,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
           <button
             title="Split"
+            aria-label="Split"
             onClick={(e) => { e.stopPropagation(); split(); }}
             style={actionButtonStyle}
             onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
@@ -109,6 +110,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
           </button>
           <button
             title="Detach"
+            aria-label="Detach"
             onClick={(e) => { e.stopPropagation(); detach(); }}
             style={actionButtonStyle}
             onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
@@ -118,6 +120,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
           </button>
           <button
             title="Minimize"
+            aria-label="Minimize"
             onClick={(e) => { e.stopPropagation(); minimize(); }}
             style={actionButtonStyle}
             onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
@@ -127,6 +130,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
           </button>
           <button
             title={isMaximized ? 'Restore' : 'Maximize'}
+            aria-label={isMaximized ? 'Restore' : 'Maximize'}
             onClick={(e) => { e.stopPropagation(); maximize(); }}
             style={actionButtonStyle}
             onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
