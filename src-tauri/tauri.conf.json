@@ -1,0 +1,39 @@
+{
+  "productName": "API Dev Studio",
+  "version": "0.5.0",
+  "identifier": "com.apidevstudio.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "bun run vite",
+    "beforeBuildCommand": "bun run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "API Dev Studio",
+        "width": 1024,
+        "height": 700,
+        "minWidth": 850,
+        "minHeight": 500,
+        "decorations": false,
+        "backgroundColor": "#0f172a"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' asset: https://asset.localhost; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [],
+      "desktop": {
+        "schemes": ["apidevstudio"]
+      }
+    },
+    "updater": {
+      "endpoints": ["https://releases.apidevstudio.com/{{target}}/{{arch}}/{{current_version}}"],
+      "pubkey": ""
+    }
+  }
+}
