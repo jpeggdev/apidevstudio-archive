@@ -59,7 +59,8 @@ pub async fn activate_flow(
         enabled: Some(true),
         name: None,
         description: None,
-        steps: None,
+        nodes: None,
+        edges: None,
     }).map_err(|e| e.to_string())?;
     let _ = server_manager.reload_flows(&flow.project_id);
     Ok(flow)
@@ -76,7 +77,8 @@ pub async fn deactivate_flow(
         enabled: Some(false),
         name: None,
         description: None,
-        steps: None,
+        nodes: None,
+        edges: None,
     }).map_err(|e| e.to_string())?;
     let _ = server_manager.reload_flows(&flow.project_id);
     Ok(flow)

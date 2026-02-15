@@ -54,9 +54,10 @@ pub fn register_flow_tools(registry: &mut ToolRegistry) {
                     "project_id": {"type": "string", "description": "Project ID"},
                     "name": {"type": "string", "description": "Flow name"},
                     "description": {"type": "string", "description": "Flow description"},
-                    "steps": {"type": "array", "description": "Array of flow steps with id, trigger, and action"}
+                    "nodes": {"type": "array", "description": "Array of flow nodes with id, node_type, label, position, and config"},
+                    "edges": {"type": "array", "description": "Array of flow edges with id, source, target, and optional label"}
                 },
-                "required": ["project_id", "name", "steps"]
+                "required": ["project_id", "name", "nodes"]
             }),
         ),
         handle_create_flow,
@@ -66,14 +67,15 @@ pub fn register_flow_tools(registry: &mut ToolRegistry) {
     registry.register(
         McpToolDefinition::new(
             "update_flow",
-            "Update an existing flow's name, description, steps, or enabled status",
+            "Update an existing flow's name, description, nodes, edges, or enabled status",
             serde_json::json!({
                 "type": "object",
                 "properties": {
                     "id": {"type": "string", "description": "Flow ID"},
                     "name": {"type": "string", "description": "New flow name"},
                     "description": {"type": "string", "description": "New description"},
-                    "steps": {"type": "array", "description": "New steps array"},
+                    "nodes": {"type": "array", "description": "New nodes array"},
+                    "edges": {"type": "array", "description": "New edges array"},
                     "enabled": {"type": "boolean", "description": "Enable or disable the flow"}
                 },
                 "required": ["id"]
@@ -188,7 +190,9 @@ struct CreateFlowArgs {
     project_id: String,
     name: String,
     description: Option<String>,
-    steps: Value,
+    nodes: Value,
+    #[serde(default)]
+    edges: Value,
 }
 
 async fn handle_create_flow(
@@ -202,14 +206,17 @@ async fn handle_create_flow(
 
     validate_uuid(&args.project_id).map_err(|e| JsonRpcError::invalid_params(e.to_string()))?;
 
-    let steps = serde_json::from_value(args.steps)
-        .map_err(|e| JsonRpcError::invalid_params(format!("Invalid steps: {}", e)))?;
+    let nodes = serde_json::from_value(args.nodes)
+        .map_err(|e| JsonRpcError::invalid_params(format!("Invalid nodes: {}", e)))?;
+    let edges = serde_json::from_value(args.edges)
+        .map_err(|e| JsonRpcError::invalid_params(format!("Invalid edges: {}", e)))?;
 
     let new_flow = NewFlow {
         project_id: args.project_id,
         name: args.name,
         description: args.description.unwrap_or_default(),
-        steps,
+        nodes,
+        edges,
     };
 
     let flow = ctx
@@ -225,7 +232,8 @@ struct UpdateFlowArgs {
     id: String,
     name: Option<String>,
     description: Option<String>,
-    steps: Option<Value>,
+    nodes: Option<Value>,
+    edges: Option<Value>,
     enabled: Option<bool>,
 }
 
@@ -240,18 +248,26 @@ async fn handle_update_flow(
 
     validate_uuid(&args.id).map_err(|e| JsonRpcError::invalid_params(e.to_string()))?;
 
-    let steps = args
-        .steps
+    let nodes = args
+        .nodes
         .map(|s| {
             serde_json::from_value(s)
-                .map_err(|e| JsonRpcError::invalid_params(format!("Invalid steps: {}", e)))
+                .map_err(|e| JsonRpcError::invalid_params(format!("Invalid nodes: {}", e)))
+        })
+        .transpose()?;
+    let edges = args
+        .edges
+        .map(|s| {
+            serde_json::from_value(s)
+                .map_err(|e| JsonRpcError::invalid_params(format!("Invalid edges: {}", e)))
         })
         .transpose()?;
 
     let data = UpdateFlowData {
         name: args.name,
         description: args.description,
-        steps,
+        nodes,
+        edges,
         enabled: args.enabled,
     };
 
@@ -307,7 +323,8 @@ async fn handle_toggle_flow(
         enabled: Some(args.enabled),
         name: None,
         description: None,
-        steps: None,
+        nodes: None,
+        edges: None,
     };
 
     let flow = ctx
