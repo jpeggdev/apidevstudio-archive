@@ -1,0 +1,19 @@
+// src-tauri/src/commands.rs
+pub mod contract;
+pub mod endpoints;
+pub mod environments;
+pub mod error_reporting;
+pub mod export;
+pub mod flows;
+pub mod import;
+pub mod license;
+pub mod mcp;
+pub mod projects;
+pub mod recordings;
+pub mod registry;
+pub mod requests;
+pub mod server;
+pub mod settings;
+pub mod tls;
+pub mod tunnel;
+pub mod updater;
