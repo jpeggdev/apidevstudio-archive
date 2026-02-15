@@ -1,35 +1,38 @@
-import type { Callback } from './endpoint';
-
 export type NodeType = 'trigger' | 'response' | 'branch' | 'action';
 export type FlowRunStatus = 'running' | 'completed' | 'failed' | 'timed_out';
 export type StepStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+
+export interface FlowNode {
+  id: string;
+  node_type: NodeType;
+  config: FlowNodeConfig;
+}
+
+export type FlowNodeConfig =
+  | { type: 'trigger'; method: string; path: string }
+  | { type: 'action'; target_url: string | null; delay_ms: number | null }
+  | { type: 'branch'; variations: FlowVariation[] }
+  | { type: 'response'; status_code: number; headers: Record<string, string> | null; body: string | null; delay_ms: number | null };
+
+export interface FlowEdge {
+  id: string;
+  from_node: string;
+  from_port: string;
+  to_node: string;
+  to_port: string;
+}
 
 export interface Flow {
   id: string;
   project_id: string;
   name: string;
   description: string;
-  steps: FlowStep[];
+  nodes: FlowNode[];
+  edges: FlowEdge[];
   enabled: boolean;
   created_at: string;
   updated_at: string;
 }
-
-export interface FlowStep {
-  id: string;
-  trigger: FlowTrigger;
-  action: FlowAction;
-}
-
-export type FlowTrigger =
-  | { type: 'incoming_request'; endpoint_id: string }
-  | { type: 'delay'; delay_ms: number }
-  | { type: 'after_step'; step_id: string };
-
-export type FlowAction =
-  | { type: 'mock_response'; endpoint_id: string }
-  | { type: 'send_callback'; callback: Callback }
-  | { type: 'proxy_forward'; endpoint_id: string };
 
 export interface FlowRun {
   id: string;

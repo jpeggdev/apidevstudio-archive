@@ -36,7 +36,8 @@ export function FlowsList() {
                 project_id: activeProject.id,
                 name: `Flow ${flows.length + 1}`,
                 description: '',
-                steps: [],
+                nodes: [],
+                edges: [],
               });
               useFlowStore.getState().addFlow(flow);
               setActiveFlow(flow.id);
@@ -77,7 +78,7 @@ export function FlowsList() {
                 {flow.name}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-2)', marginTop: 2 }}>
-                {flow.steps.length} step{flow.steps.length !== 1 ? 's' : ''}
+                {flow.nodes.length} node{flow.nodes.length !== 1 ? 's' : ''}
                 {flow.enabled ? '' : ' · disabled'}
               </div>
             </div>

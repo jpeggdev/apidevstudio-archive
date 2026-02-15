@@ -1,19 +1,21 @@
 import { invoke } from './invoke';
-import type { Flow, FlowStep, FlowRun } from '@/shared/types';
+import type { Flow, FlowNode, FlowEdge, FlowRun } from '@/shared/types';
 
 /** Data for creating a new flow (mirrors Rust NewFlow). */
 export interface NewFlow {
   project_id: string;
   name: string;
   description: string;
-  steps: FlowStep[];
+  nodes: FlowNode[];
+  edges: FlowEdge[];
 }
 
 /** Partial update data for a flow (mirrors Rust UpdateFlowData). */
 export interface UpdateFlowData {
   name?: string;
   description?: string;
-  steps?: FlowStep[];
+  nodes?: FlowNode[];
+  edges?: FlowEdge[];
   enabled?: boolean;
 }
 
