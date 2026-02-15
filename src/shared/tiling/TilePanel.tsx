@@ -1,6 +1,8 @@
 import React from 'react';
 import { tileRegistry } from './tileRegistry';
 import { useTileActions } from './useTileActions';
+import { useTileDrag } from './useTileDrag';
+import { DropZone } from './DropZone';
 
 const tileColors: Record<string, string> = {
   feed: 'var(--accent)',
@@ -38,6 +40,7 @@ export function TilePanel({ id, flex }: TilePanelProps) {
   const { maximize, minimize, restore, detach, split, isMaximized } = useTileActions(id);
 
   const handleHeaderClick = minimized ? restore : undefined;
+  const { onMouseDown: onDragMouseDown } = useTileDrag(id, minimized);
 
   return (
     <div
@@ -48,11 +51,13 @@ export function TilePanel({ id, flex }: TilePanelProps) {
         minWidth: 0,
         minHeight: 0,
         overflow: 'hidden',
+        position: 'relative',
       }}
     >
       {/* Header */}
       <div
         onClick={handleHeaderClick}
+        onMouseDown={onDragMouseDown}
         style={{
           height: 34,
           flexShrink: 0,
@@ -139,9 +144,11 @@ export function TilePanel({ id, flex }: TilePanelProps) {
             flex: 1,
             overflow: 'auto',
             minHeight: 0,
+            position: 'relative',
           }}
         >
           {Component ? <Component /> : null}
+          <DropZone tileId={id} />
         </div>
       )}
     </div>
