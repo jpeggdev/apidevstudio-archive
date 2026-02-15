@@ -3,6 +3,7 @@ import { useUiStore } from '@/shared/stores';
 import type { SidebarSection } from '@/shared/stores';
 import { SidebarSearch } from './SidebarSearch';
 import { EndpointList } from './EndpointList';
+import { SettingsPanel } from '@/features/settings/SettingsPanel';
 
 const sectionTitles: Record<SidebarSection, string> = {
   feed: 'Request Feed',
@@ -17,6 +18,7 @@ const sectionTitles: Record<SidebarSection, string> = {
 
 function SectionContent({ section }: { section: SidebarSection }) {
   if (section === 'endpoints') return <EndpointList />;
+  if (section === 'settings') return <SettingsPanel />;
 
   return (
     <div style={{ padding: '8px 12px', fontSize: 12, color: 'var(--text-2)' }}>
