@@ -2,7 +2,7 @@ import React from 'react';
 import { useUiStore } from '@/shared/stores';
 import type { SidebarSection } from '@/shared/stores';
 import { SidebarSearch } from './SidebarSearch';
-import { CollapsibleSection } from './CollapsibleSection';
+import { EndpointList } from './EndpointList';
 
 const sectionTitles: Record<SidebarSection, string> = {
   feed: 'Request Feed',
@@ -15,39 +15,8 @@ const sectionTitles: Record<SidebarSection, string> = {
   settings: 'Settings',
 };
 
-function PlaceholderItem({ text }: { text: string }) {
-  return (
-    <div style={{ fontSize: 12, color: 'var(--text-2)', padding: '4px 0' }}>
-      {text}
-    </div>
-  );
-}
-
-function EndpointsContent() {
-  return (
-    <>
-      <CollapsibleSection id="mock" label="Mock" count={3}>
-        <PlaceholderItem text="GET /users" />
-        <PlaceholderItem text="POST /users" />
-        <PlaceholderItem text="GET /users/:id" />
-      </CollapsibleSection>
-      <CollapsibleSection id="proxy" label="Proxy" count={2}>
-        <PlaceholderItem text="ALL /api/*" />
-        <PlaceholderItem text="GET /health" />
-      </CollapsibleSection>
-      <CollapsibleSection id="webhook-listeners" label="Webhook Listeners" count={1}>
-        <PlaceholderItem text="POST /webhooks/stripe" />
-      </CollapsibleSection>
-      <CollapsibleSection id="flows" label="Flows" count={2}>
-        <PlaceholderItem text="Auth Flow" />
-        <PlaceholderItem text="Onboarding Flow" />
-      </CollapsibleSection>
-    </>
-  );
-}
-
 function SectionContent({ section }: { section: SidebarSection }) {
-  if (section === 'endpoints') return <EndpointsContent />;
+  if (section === 'endpoints') return <EndpointList />;
 
   return (
     <div style={{ padding: '8px 12px', fontSize: 12, color: 'var(--text-2)' }}>

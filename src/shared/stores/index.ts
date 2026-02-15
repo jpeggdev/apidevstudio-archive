@@ -4,3 +4,7 @@ export { useServerStore } from './serverStore';
 export { useUiStore, removeTileFromTree, tileExists, updateFlexInTree } from './uiStore';
 export type { TileNode, SidebarSection, DetachedTile } from './uiStore';
 export { useLicenseStore } from './licenseStore';
+export { useFeedStore } from './feedStore';
+export { useEndpointStore } from './endpointStore';
+export { useInspectorStore } from './inspectorStore';
+export type { InspectorTab } from './inspectorStore';

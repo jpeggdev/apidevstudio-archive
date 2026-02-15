@@ -1,4 +1,6 @@
 import React from 'react';
+import { Inspector } from '@/features/inspector/Inspector';
+import { Terminal } from '@/features/terminal/Terminal';
 
 export interface TileRegistryEntry {
   component: React.ComponentType;
@@ -9,16 +11,8 @@ function FeedPlaceholder() {
   return React.createElement('div', { style: { padding: 16, color: 'var(--text-2)' } }, 'Request Feed');
 }
 
-function InspectorPlaceholder() {
-  return React.createElement('div', { style: { padding: 16, color: 'var(--text-2)' } }, 'Inspector');
-}
-
-function TerminalPlaceholder() {
-  return React.createElement('div', { style: { padding: 16, color: 'var(--text-2)' } }, 'Terminal');
-}
-
 export const tileRegistry: Record<string, TileRegistryEntry> = {
   feed: { component: FeedPlaceholder, title: 'Request Feed' },
-  inspector: { component: InspectorPlaceholder, title: 'Inspector' },
-  terminal: { component: TerminalPlaceholder, title: 'Terminal' },
+  inspector: { component: Inspector, title: 'Inspector' },
+  terminal: { component: Terminal, title: 'Terminal' },
 };
