@@ -34,15 +34,23 @@ export interface Flow {
   updated_at: string;
 }
 
+export interface FlowStepResult {
+  step_id: string;
+  status: StepStatus;
+  started_at: string | null;
+  completed_at: string | null;
+  error: string | null;
+}
+
 export interface FlowRun {
   id: string;
   flow_id: string;
-  project_id: string;
+  flow_name: string;
+  triggered_by: string;
   status: FlowRunStatus;
-  steps_status: StepStatus[];
+  steps_status: FlowStepResult[];
   started_at: string | null;
   completed_at: string | null;
-  created_at: string;
 }
 
 export interface FlowDraft {
@@ -79,7 +87,7 @@ export interface FlowVariation {
   label: string;
   weight: number;
   status: number;
-  delay: DelayConfig | null;
+  delay_ms: number | null;
 }
 
 export interface FlowConnection {

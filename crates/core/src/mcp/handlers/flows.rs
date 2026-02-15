@@ -15,7 +15,7 @@ pub fn register_flow_tools(registry: &mut ToolRegistry) {
     registry.register(
         McpToolDefinition::new(
             "list_flows",
-            "List all flows for a project. Flows are multi-step API workflows that chain triggers and actions.",
+            "List all flows for a project. Flows are node-and-edge API workflows defined as directed graphs.",
             serde_json::json!({
                 "type": "object",
                 "properties": {
@@ -31,7 +31,7 @@ pub fn register_flow_tools(registry: &mut ToolRegistry) {
     registry.register(
         McpToolDefinition::new(
             "get_flow",
-            "Get details of a specific flow including its steps, triggers, and actions",
+            "Get details of a specific flow including its nodes and edges",
             serde_json::json!({
                 "type": "object",
                 "properties": {
@@ -47,7 +47,7 @@ pub fn register_flow_tools(registry: &mut ToolRegistry) {
     registry.register(
         McpToolDefinition::new(
             "create_flow",
-            "Create a new flow. Steps define a sequence of triggers and actions. Trigger types: incoming_request (fires on endpoint hit), delay (waits N ms), after_step (chains after another step). Action types: mock_response (use endpoint's mock), send_callback (HTTP callback), proxy_forward (proxy through endpoint).",
+            "Create a new flow. A flow is a directed graph of nodes connected by edges. Node types: trigger (fires on incoming request), response (returns a configured HTTP response), branch (splits traffic by weight), action (forwards to a target URL).",
             serde_json::json!({
                 "type": "object",
                 "properties": {

@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import {
   ReactFlow,
   Background,
@@ -34,8 +34,11 @@ export function FlowVisualizer() {
   const loadDraft = useFlowStore((s) => s.loadDraft);
   const commitDraft = useFlowStore((s) => s.commitDraft);
 
+  const isInitialLoad = useRef(true);
+
   // Load nodes/edges when active flow changes
   useEffect(() => {
+    isInitialLoad.current = true;
     if (activeFlow) {
       const draft = loadDraft(activeFlow.id);
       if (draft) {
@@ -53,8 +56,12 @@ export function FlowVisualizer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFlow?.id]);
 
-  // Auto-save draft on node/edge changes
+  // Auto-save draft on node/edge changes (skip initial load)
   useEffect(() => {
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      return;
+    }
     if (activeFlow && nodes.length > 0) {
       saveDraft(activeFlow.id, nodes, edges);
     }
@@ -65,7 +72,6 @@ export function FlowVisualizer() {
     if (!activeFlow) return;
     const { nodes: backendNodes, edges: backendEdges } = xyflowToBackend(nodes, edges);
     await flowCommands.update(activeFlow.id, { nodes: backendNodes, edges: backendEdges });
-    saveDraft(activeFlow.id, nodes, edges);
     commitDraft(activeFlow.id);
   }, [activeFlow, nodes, edges, saveDraft, commitDraft]);
 
