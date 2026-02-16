@@ -98,8 +98,15 @@ body {
   border-radius: 2px;
 }
 
-/* Focus rings */
+/* Focus rings — only on text inputs, not buttons/divs */
+:focus,
 :focus-visible {
+  outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

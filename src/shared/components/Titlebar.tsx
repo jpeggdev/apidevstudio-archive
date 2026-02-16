@@ -9,7 +9,7 @@ export function Titlebar() {
   const projects = useProjectStore((s) => s.projects);
   const createProject = useProjectStore((s) => s.create);
   const setActiveProject = useProjectStore((s) => s.setActive);
-  const { isRunning, port, httpsEnabled, stop } = useServerStore();
+  const { isRunning, port, httpsEnabled, starting, start, stop } = useServerStore();
   const [showMenu, setShowMenu] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
@@ -200,23 +200,43 @@ export function Titlebar() {
           </span>
         </span>
 
-        {/* Stop Server button */}
-        {isRunning && activeProject && (
-          <button
-            onClick={() => stop(activeProject.id)}
-            style={{
-              fontSize: 11,
-              padding: '4px 10px',
-              borderRadius: 6,
-              border: '1px solid var(--red)',
-              color: 'var(--red)',
-              background: 'transparent',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Stop Server
-          </button>
+        {/* Start / Stop Server button */}
+        {activeProject && (
+          isRunning ? (
+            <button
+              onClick={() => stop(activeProject.id)}
+              style={{
+                fontSize: 11,
+                padding: '4px 10px',
+                borderRadius: 6,
+                border: '1px solid var(--red)',
+                color: 'var(--red)',
+                background: 'transparent',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Stop Server
+            </button>
+          ) : (
+            <button
+              onClick={() => start(activeProject.id)}
+              disabled={starting}
+              style={{
+                fontSize: 11,
+                padding: '4px 10px',
+                borderRadius: 6,
+                border: '1px solid var(--green)',
+                color: 'var(--green)',
+                background: 'transparent',
+                cursor: starting ? 'default' : 'pointer',
+                opacity: starting ? 0.6 : 1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {starting ? 'Starting...' : 'Start Server'}
+            </button>
+          )
         )}
       </div>
 

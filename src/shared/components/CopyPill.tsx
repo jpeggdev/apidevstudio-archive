@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 
 interface CopyPillProps {
   text: string;
@@ -7,18 +7,26 @@ interface CopyPillProps {
 
 export function CopyPill({ text, className }: CopyPillProps) {
   const [copied, setCopied] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
 
   const handleClick = useCallback(() => {
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      setTimeout(() => {
+        setCopied(false);
+        if (ref.current) {
+          ref.current.style.borderColor = 'var(--border)';
+        }
+      }, 1500);
     });
   }, [text]);
 
   return (
     <span
+      ref={ref}
       className={className}
       onClick={handleClick}
+      tabIndex={-1}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -31,6 +39,7 @@ export function CopyPill({ text, className }: CopyPillProps) {
         border: '1px solid var(--border)',
         cursor: 'pointer',
         transition: 'border-color 0.15s',
+        outline: 'none',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'var(--accent)';
