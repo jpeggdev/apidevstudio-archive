@@ -17,7 +17,7 @@ export function useStatePersistence() {
   const activeSection = useUiStore((s) => s.activeSection);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Restore on mount
+  // Restore on mount — setLayout validates and falls back to default if corrupted
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -31,7 +31,7 @@ export function useStatePersistence() {
         }
       }
     } catch {
-      // Ignore parse errors
+      localStorage.removeItem(STORAGE_KEY);
     }
   }, []);
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { PulseDot } from '@/shared/components/PulseDot';
 import { StatusItem } from '@/shared/components/StatusItem';
-import { useServerStore, useLicenseStore } from '@/shared/stores';
+import { useServerStore, useLicenseStore, useUiStore } from '@/shared/stores';
 
 export function StatusBar() {
   const isRunning = useServerStore((s) => s.isRunning);
@@ -44,12 +44,27 @@ export function StatusBar() {
           marginLeft: 'auto',
           display: 'flex',
           alignItems: 'center',
+          gap: 8,
           padding: '0 8px',
           fontSize: 11,
           color: 'var(--text-2)',
         }}
       >
-        {tier === 'pro' ? 'Pro License' : 'Free'}
+        <button
+          onClick={() => useUiStore.getState().resetLayout()}
+          style={{
+            border: 'none',
+            background: 'none',
+            color: 'var(--text-2)',
+            cursor: 'pointer',
+            fontSize: 11,
+            padding: '0 4px',
+          }}
+          title="Reset tile layout to default"
+        >
+          Reset Layout
+        </button>
+        <span>{tier === 'pro' ? 'Pro License' : 'Free'}</span>
       </div>
     </div>
   );

@@ -22,24 +22,22 @@ export function SettingsPanel() {
   const current = sections.find((s) => s.key === active)!;
 
   return (
-    <div style={{
-      display: 'flex', height: '100%', background: 'var(--bg-base)',
-    }}>
-      {/* Left nav */}
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Nav tabs */}
       <div style={{
-        width: 140, minWidth: 140, borderRight: '1px solid var(--border)',
-        padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 1,
+        padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 1,
+        borderBottom: '1px solid var(--border)',
       }}>
         {sections.map((s) => (
           <div
             key={s.key}
             onClick={() => setActive(s.key)}
             style={{
-              padding: '6px 12px', fontSize: 12, cursor: 'pointer',
+              padding: '5px 8px', fontSize: 12, cursor: 'pointer',
               color: active === s.key ? 'var(--text-0)' : 'var(--text-1)',
               background: active === s.key ? 'var(--bg-hover)' : 'transparent',
               fontWeight: active === s.key ? 600 : 400,
-              borderRadius: 4, margin: '0 4px',
+              borderRadius: 3,
             }}
           >
             {s.label}
@@ -47,15 +45,8 @@ export function SettingsPanel() {
         ))}
       </div>
 
-      {/* Right content */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
-        <div style={{
-          fontSize: 13, fontWeight: 600, color: 'var(--text-0)',
-          marginBottom: 12, paddingBottom: 8,
-          borderBottom: '1px solid var(--border)',
-        }}>
-          {current.label}
-        </div>
+      {/* Content */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 12px' }}>
         <current.Component />
       </div>
     </div>

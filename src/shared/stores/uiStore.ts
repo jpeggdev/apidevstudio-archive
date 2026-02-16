@@ -103,6 +103,18 @@ const defaultLayout: TileNode = {
   ],
 };
 
+/** Validate a layout tree is structurally sound (has at least one visible tile). */
+function isValidLayout(layout: unknown): layout is TileNode {
+  if (!layout || typeof layout !== 'object') return false;
+  const node = layout as Record<string, unknown>;
+  if (node.type === 'tile') return typeof node.id === 'string' && node.id.length > 0;
+  if (node.type === 'split') {
+    if (!Array.isArray(node.children) || node.children.length === 0) return false;
+    return node.children.some((c: unknown) => isValidLayout(c));
+  }
+  return false;
+}
+
 // --- Store ---
 
 interface UiState {
@@ -124,6 +136,7 @@ interface UiState {
   detachTile: (tile: DetachedTile) => void;
   reattachTile: (tileId: string) => void;
   moveTile: (tileId: string, targetSplitDirection: 'h' | 'v', targetIndex: number) => void;
+  resetLayout: () => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
@@ -134,7 +147,14 @@ export const useUiStore = create<UiState>((set, get) => ({
   preMaximizeLayout: null,
   detachedTiles: [],
 
-  setLayout: (layout) => set({ layout }),
+  setLayout: (layout) => {
+    // Validate the layout is structurally sound before applying
+    if (!isValidLayout(layout)) {
+      set({ layout: defaultLayout });
+    } else {
+      set({ layout });
+    }
+  },
 
   setActiveSection: (section) => set({ activeSection: section }),
 
@@ -187,10 +207,12 @@ export const useUiStore = create<UiState>((set, get) => ({
       };
     }),
 
-  minimizeTile: (tileId) =>
-    set((s) => ({
-      layout: updateFlexInTree(s.layout, tileId, 0, '', 0),
-    })),
+  minimizeTile: (tileId) => {
+    // Remove tile from layout instead of setting flex to 0 (which breaks layout)
+    const { layout } = get();
+    const { tree } = removeTileFromTree(layout, tileId);
+    if (tree) set({ layout: tree });
+  },
 
   detachTile: (tile) =>
     set((s) => {
@@ -213,6 +235,14 @@ export const useUiStore = create<UiState>((set, get) => ({
         layout,
         detachedTiles: s.detachedTiles.filter((t) => t.tileId !== tileId),
       };
+    }),
+
+  resetLayout: () =>
+    set({
+      layout: defaultLayout,
+      maximizedTileId: null,
+      preMaximizeLayout: null,
+      detachedTiles: [],
     }),
 
   moveTile: (tileId, targetSplitDirection, targetIndex) => {

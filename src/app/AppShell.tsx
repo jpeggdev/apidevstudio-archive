@@ -25,7 +25,7 @@ export function AppShell() {
 
       <Sidebar />
 
-      <div style={{ background: 'var(--bg-base)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--bg-base)', overflow: 'hidden', minHeight: 0 }}>
         <TilingContainer />
       </div>
 

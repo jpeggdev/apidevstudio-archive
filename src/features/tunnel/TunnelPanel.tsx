@@ -10,11 +10,11 @@ const PROVIDERS: { key: TunnelProvider; label: string }[] = [
 ];
 
 interface TunnelPanelProps {
-  projectId: string;
-  port: number;
+  projectId?: string;
+  port?: number;
 }
 
-export function TunnelPanel({ projectId, port }: TunnelPanelProps) {
+export function TunnelPanel({ projectId = '', port = 3000 }: TunnelPanelProps) {
   const { info, detected, loading, starting, detect, start, stop } = useTunnelStore();
   const [selectedProvider, setSelectedProvider] = useState<TunnelProvider>('cloudflared');
 

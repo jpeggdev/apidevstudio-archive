@@ -8,14 +8,14 @@ export function TilingContainer() {
 
   if (layout.type === 'tile') {
     return (
-      <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', overflow: 'hidden' }}>
         <TilePanel id={layout.id} flex={layout.flex} />
       </div>
     );
   }
 
   return (
-    <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', overflow: 'hidden' }}>
       <TileSplit
         direction={layout.direction}
         flex={layout.flex}
