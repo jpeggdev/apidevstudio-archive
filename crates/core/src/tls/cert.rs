@@ -54,10 +54,10 @@ pub struct CertificateInfo {
 
 /// Get the certificates directory path
 ///
-/// Returns `{app_data}/api-dev-studio/certs/`
+/// Returns `{app_data}/apidevstudio/certs/`
 pub fn get_certs_dir() -> Result<PathBuf, CertificateError> {
     let data_dir = dirs::data_dir().ok_or(CertificateError::AppDataNotFound)?;
-    Ok(data_dir.join("api-dev-studio").join("certs"))
+    Ok(data_dir.join("apidevstudio").join("certs"))
 }
 
 /// Generate a self-signed certificate for localhost

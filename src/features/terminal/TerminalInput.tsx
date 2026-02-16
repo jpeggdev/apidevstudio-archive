@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { useUiStore } from '@/shared/stores/uiStore';
 
 interface TerminalInputProps {
   onSubmit: (value: string) => void;
@@ -8,6 +9,7 @@ interface TerminalInputProps {
 }
 
 export function TerminalInput({ onSubmit, onNavigate, onComplete, addLine }: TerminalInputProps) {
+  const terminalFont = useUiStore((s) => s.terminalFont);
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -49,7 +51,7 @@ export function TerminalInput({ onSubmit, onNavigate, onComplete, addLine }: Ter
         alignItems: 'center',
         padding: '4px 12px 8px',
         fontFamily: 'var(--font-mono)',
-        fontSize: 13,
+        fontSize: terminalFont.fontSize,
         borderTop: '1px solid var(--border)',
       }}
     >

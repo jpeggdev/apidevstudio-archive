@@ -117,6 +117,16 @@ function isValidLayout(layout: unknown): layout is TileNode {
 
 // --- Store ---
 
+export interface TerminalFontSettings {
+  fontSize: number;
+  lineHeight: number;
+}
+
+const defaultTerminalFont: TerminalFontSettings = {
+  fontSize: 13,
+  lineHeight: 1.2,
+};
+
 interface UiState {
   layout: TileNode;
   activeSection: SidebarSection;
@@ -124,6 +134,7 @@ interface UiState {
   maximizedTileId: string | null;
   preMaximizeLayout: TileNode | null;
   detachedTiles: DetachedTile[];
+  terminalFont: TerminalFontSettings;
 
   setLayout: (layout: TileNode) => void;
   setActiveSection: (section: SidebarSection) => void;
@@ -137,6 +148,7 @@ interface UiState {
   reattachTile: (tileId: string) => void;
   moveTile: (tileId: string, targetSplitDirection: 'h' | 'v', targetIndex: number) => void;
   resetLayout: () => void;
+  setTerminalFont: (font: Partial<TerminalFontSettings>) => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
@@ -146,6 +158,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   maximizedTileId: null,
   preMaximizeLayout: null,
   detachedTiles: [],
+  terminalFont: defaultTerminalFont,
 
   setLayout: (layout) => {
     // Validate the layout is structurally sound before applying
@@ -267,4 +280,7 @@ export const useUiStore = create<UiState>((set, get) => ({
       });
     }
   },
+
+  setTerminalFont: (font) =>
+    set((s) => ({ terminalFont: { ...s.terminalFont, ...font } })),
 }));

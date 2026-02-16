@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { TerminalLine } from './useTerminalHistory';
+import { useUiStore } from '@/shared/stores/uiStore';
 
 const typeColors: Record<TerminalLine['type'], string> = {
   input: 'var(--text-1)',
@@ -14,6 +15,7 @@ interface TerminalOutputProps {
 }
 
 export function TerminalOutput({ lines }: TerminalOutputProps) {
+  const terminalFont = useUiStore((s) => s.terminalFont);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,8 +29,8 @@ export function TerminalOutput({ lines }: TerminalOutputProps) {
         overflowY: 'auto',
         padding: '8px 12px',
         fontFamily: 'var(--font-mono)',
-        fontSize: 13,
-        lineHeight: 1.5,
+        fontSize: terminalFont.fontSize,
+        lineHeight: terminalFont.lineHeight,
         whiteSpace: 'pre-wrap',
         wordBreak: 'break-all',
       }}

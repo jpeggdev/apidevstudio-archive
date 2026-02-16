@@ -560,7 +560,7 @@ impl LocalDatabase {
 /// Get the path for the local database (in app data directory, alongside the main db)
 pub fn get_local_db_path() -> Result<PathBuf, DbError> {
     let mut path = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
-    path.push("api-dev-studio");
+    path.push("apidevstudio");
     std::fs::create_dir_all(&path).map_err(|e| {
         DbError::InvalidInput(format!("Failed to create app data directory: {}", e))
     })?;
