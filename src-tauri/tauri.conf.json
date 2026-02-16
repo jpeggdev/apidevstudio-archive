@@ -1,6 +1,6 @@
 {
   "productName": "API Dev Studio",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "identifier": "com.apidevstudio.desktop",
   "build": {
     "frontendDist": "../dist",
