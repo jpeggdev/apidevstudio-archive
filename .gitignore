@@ -1,5 +1,26 @@
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
 target/
+
+# Environment
 .env
+.env.*
+
+# Lock files not used by this project (uses pnpm)
+bun.lock
+yarn.lock
+package-lock.json
+
+# Logs
 *.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor swap files
+*.swp
+*~
