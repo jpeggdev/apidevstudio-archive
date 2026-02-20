@@ -43,6 +43,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   },
 
   setTheme: async (theme) => {
-    await get().update({ theme })
+    applyTheme(theme)
+    const current = get().settings
+    if (current) {
+      set({ settings: { ...current, theme } })
+    }
+    try {
+      await get().update({ theme })
+    } catch (e) {
+      console.error('Failed to persist theme:', e)
+    }
   },
 }))
