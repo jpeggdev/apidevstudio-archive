@@ -91,16 +91,11 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
     e.preventDefault()
     if (!name.trim() || !path.trim()) return
 
-    if (!activeProject) {
-      setError('No active project. Create or select a project first.')
-      return
-    }
-
     setSubmitting(true)
     setError(null)
     try {
       await createEndpoint({
-        project_id: activeProject.id,
+        project_id: activeProject!.id,
         endpoint_type: type,
         name: name.trim(),
         path: path.startsWith('/') ? path.trim() : `/${path.trim()}`,

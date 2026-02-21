@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
-import { useEndpointStore } from '@/shared/stores'
+import { useEndpointStore, useProjectStore } from '@/shared/stores'
 import { EndpointGroup } from './EndpointGroup'
 import type { EndpointType } from '@/shared/types'
 
@@ -13,6 +13,7 @@ interface EndpointSidebarProps {
 }
 
 export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
+  const activeProject = useProjectStore((s) => s.activeProject)
   const endpoints = useEndpointStore((s) => s.endpoints)
   const search = useEndpointStore((s) => s.search)
   const setSearch = useEndpointStore((s) => s.setSearch)
@@ -52,6 +53,7 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
           size="icon"
           className="h-7 w-7 shrink-0"
           onClick={onCreateClick}
+          disabled={!activeProject}
           aria-label="Create endpoint"
         >
           <Plus size={16} />
