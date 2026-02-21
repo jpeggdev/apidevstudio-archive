@@ -1,192 +1,174 @@
 <div align="center">
 
-# 🔌 API Dev Studio
+# API Dev Studio
 
-**Mock APIs • Catch Webhooks • Proxy Requests**
+**Mock APIs -- Catch Webhooks -- Proxy Requests**
 
 A privacy-first desktop application for API development, built with Rust and Tauri.
 
-[![Tests](https://img.shields.io/badge/tests-655%20passing-brightgreen)](https://github.com/jpeggdev/api-dev-studio)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)]()
 [![Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri-orange)]()
-[![Discord](https://img.shields.io/discord/DISCORD_ID?label=Discord&logo=discord)](https://discord.gg/apidevstudio)
+[![Discord](https://img.shields.io/discord/1301702694997479484?label=Discord&logo=discord)](https://discord.gg/AYjMYk3w)
 
-[Website](https://apidevstudio.com) • [Download](https://apidevstudio.com/download) • [Documentation](https://apidevstudio.com/docs) • [Discord](https://discord.gg/apidevstudio)
+[Website](https://apidevstudio.com) · [Download](https://apidevstudio.com/download) · [Documentation](https://apidevstudio.com/docs) · [Discord](https://discord.gg/AYjMYk3w)
 
-<img src="docs/screenshots/hero.png" alt="API Dev Studio Screenshot" width="800">
+<!-- TODO: Add hero screenshot -->
+<!-- <img src="docs/screenshots/hero.png" alt="API Dev Studio Screenshot" width="800"> -->
 
 </div>
 
 ---
 
-## ✨ Features
+## About
 
-### 🎭 Mock Server
-Create mock API endpoints in seconds. Define responses with JSON, set status codes, add delays, and use dynamic templates with request data.
+API Dev Studio replaces the need for separate mock servers, proxy tools, and request inspectors. Configure endpoints once and switch between mock, proxy, and webhook modes without changing application code. The request feed is the primary interface -- every request and response is captured and inspectable in real time.
 
-### 🎣 Webhook Catcher
-Catch and inspect incoming webhooks locally — no tunnels required. See headers, body, and timing for every request.
+Everything runs locally. No cloud, no accounts, no telemetry.
 
-### 📡 Request Proxy
-Proxy requests to any backend. Inspect, modify, and replay traffic in real time.
+## Features
 
-### 📹 Recording Mode *(Unique)*
-**Record real API traffic and automatically generate mocks from it.** Point your app at the proxy, use it normally, and API Dev Studio captures every request/response pair as a reusable mock. No other tool does this.
+### Mock Server
+Create mock API endpoints in seconds. Define responses with JSON, set status codes, add delays, and use dynamic Handlebars templates with request data.
 
-### 🌐 Public API Registry
-Browse 100+ popular APIs across 13 categories at [apidevstudio.com/apis](https://apidevstudio.com/apis). One-click import into the desktop app via deep-link — instantly scaffold endpoints for Stripe, GitHub, OpenAI, Twilio, and more.
+### Webhook Catcher
+Catch and inspect incoming webhooks locally. See headers, body, and timing for every request.
 
-### 📋 OpenAPI Import/Export
-Import existing OpenAPI 3.0+ specs to generate mock endpoints automatically. Export your mocks back as valid OpenAPI specs to share with your team.
+### Request Proxy
+Forward requests to any backend. Inspect, modify, and replay traffic in real time.
 
-### 🎯 Conditional Responses
+### Recording Mode
+Record real API traffic and automatically generate mocks from it. Point your app at the proxy, use it normally, and API Dev Studio captures every request/response pair as a reusable mock.
+
+### Flow Graph
+Visual DAG editor for building multi-step API sequences with branching logic.
+
+### Environment Variables
+Manage variables per project. Switch between dev, staging, and production with one click. Import from `.env` files.
+
+### Import/Export
+Import from OpenAPI 3.0+, Postman, cURL, and JSON. Export your mocks back as valid OpenAPI specs.
+
+### Conditional Responses
 Define multiple response variations per endpoint with condition-based routing. Return different responses based on query params, headers, or request body values.
 
-### 📝 Dynamic Response Templates
-Use Handlebars-style template variables (`{{uuid}}`, `{{name}}`, `{{email}}`, `{{address}}`, etc.) powered by Faker data generation. Every mock response can return realistic, dynamic data.
+### Dynamic Templates
+Use Handlebars-style variables (`{{uuid}}`, `{{name}}`, `{{email}}`) powered by Faker data generation. Every mock can return realistic, dynamic data.
 
-### 💻 Code Snippet Generation
-Generate ready-to-use code snippets for any endpoint — curl, fetch, axios, and Python requests. Copy and paste directly into your project.
+### MCP Integration
+AI-powered tools via Model Context Protocol. Let your AI assistant create mocks, inspect webhooks, and manage your API environment.
 
-### 🔑 Environment Variables
-Manage variables per project or globally. Switch between environments (dev, staging, production) with one click. Import from `.env` files or Postman exports. Variables auto-substitute into request URLs, headers, and bodies.
-
-### ⌨️ Command Palette
-Navigate projects, endpoints, and actions instantly with `Ctrl+K`. Fast fuzzy search across your entire workspace.
-
-### ↩️ Undo/Redo
-Full undo/redo support for project, endpoint, and request operations with a 50-entry history stack.
-
-### 🔐 HTTPS / TLS
-Auto-generate self-signed certificates for localhost HTTPS. Trust instructions provided per OS for browser-warning-free local development.
-
-### 🌍 Cloudflare Tunnels
-Expose your local mock server to the internet with one click via Cloudflare Tunnel or ngrok. Share webhooks and mocks with teammates without deploying anything.
-
-### 🤖 MCP Integration
-18 AI-powered tools via Model Context Protocol. Let your AI assistant create mocks, inspect webhooks, and manage your API environment.
-
-### 🖥️ CLI
+### CLI
 Standalone command-line interface (`apidev`) for headless mock servers, CI/CD pipelines, and scripted workflows.
 
-### 🔄 Auto-Updater
-Desktop app checks for updates automatically and installs them with one click. Always stay on the latest version.
-
-### 🔒 Privacy-First
+### Privacy-First
 Everything runs locally. No cloud. No accounts. No telemetry. Your API data never leaves your machine.
 
-### 🦀 Built with Rust
-Powered by Rust + Axum on the backend, React on the frontend, packaged with Tauri. Fast, lightweight, and memory-efficient — not another Electron app.
-
 ---
 
-## 📦 Installation
-
-### Download
-Get the latest release for your platform:
-
-| Platform | Download |
-|----------|----------|
-| Windows (.msi) | [Download](https://apidevstudio.com/download) |
-| macOS (.dmg) | [Download](https://apidevstudio.com/download) |
-| Linux (.AppImage, .deb) | [Download](https://apidevstudio.com/download) |
-
-### Build from Source
-
-```bash
-# Prerequisites: Rust, Node.js 18+, Bun
-git clone https://github.com/jpeggdev/api-dev-studio.git
-cd api-dev-studio/desktop
-bun install
-bun run tauri:dev
-```
-
----
-
-## 🚀 Quick Start
-
-1. **Create a project** — Organize your mocks by project (e.g., "Payment API", "User Service")
-2. **Add an endpoint** — Define a path like `/api/users`, set the method, status code, and response body
-3. **Start the mock server** — One click. Your mock API is live at `localhost:PORT`
-4. **Point your app at it** — Replace your API base URL with the mock server address
-5. **Iterate** — Change responses instantly, no restart needed
-
-### Recording Mode (the killer feature)
-1. Start the proxy in recording mode
-2. Point your frontend at the proxy
-3. Use your app normally — every API call is captured
-4. Stop recording — all captured traffic is saved as mock endpoints
-5. Switch to mock mode — your recorded responses replay automatically
-
----
-
-## 🏗️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | Rust + Axum |
-| Frontend | React 19 + TypeScript |
-| Desktop | Tauri v2 |
-| CLI | Rust + Clap |
-| Database | SQLite (local) |
-| Tests | 655 tests (Rust + React) |
-
----
-
-## 📊 Free vs Pro
+## Free vs Pro
 
 | Feature | Free | Pro ($49) | Pro+ ($8/mo) |
-|---------|------|-----------|---------------|
+|-|-|-|-|
 | Projects | 3 | Unlimited | Unlimited |
-| Endpoints/project | 10 | Unlimited | Unlimited |
+| Endpoints per project | 10 | Unlimited | Unlimited |
 | Request history | 500 | Unlimited | Unlimited |
-| Mock server | ✅ | ✅ | ✅ |
-| Webhook catcher | ✅ | ✅ | ✅ |
-| Proxy + recording | ✅ | ✅ | ✅ |
-| Command palette | ✅ | ✅ | ✅ |
-| Undo/Redo | ✅ | ✅ | ✅ |
-| Code snippets | ✅ | ✅ | ✅ |
-| API Registry import | ❌ | ✅ | ✅ |
-| OpenAPI import/export | ❌ | ✅ | ✅ |
-| Conditional responses | ❌ | ✅ | ✅ |
-| MCP Integration | ❌ | ✅ | ✅ |
-| HTTPS / TLS | ❌ | ✅ | ✅ |
-| Tunneling | ❌ | ✅ | ✅ |
-| CI/CD + CLI | ❌ | ❌ | ✅ |
+| Mock server | Yes | Yes | Yes |
+| Webhook catcher | Yes | Yes | Yes |
+| Proxy + recording | Yes | Yes | Yes |
+| Command palette | Yes | Yes | Yes |
+| Code snippets | Yes | Yes | Yes |
+| API Registry import | -- | Yes | Yes |
+| OpenAPI import/export | -- | Yes | Yes |
+| Conditional responses | -- | Yes | Yes |
+| MCP integration | -- | Yes | Yes |
+| HTTPS / TLS | -- | Yes | Yes |
+| Tunneling | -- | Yes | Yes |
+| CI/CD + CLI | -- | -- | Yes |
 
 ---
 
-## 🤝 Contributing
+## Installation
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Download the latest release for your platform:
 
-### Development Setup
+| Platform | Format |
+|-|-|
+| Windows | `.exe` installer |
+| macOS | `.dmg` |
+| Linux | `.AppImage`, `.deb` |
+
+Downloads: [apidevstudio.com/download](https://apidevstudio.com/download)
+
+## Development Setup
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) >= 18
+- [pnpm](https://pnpm.io/) >= 9
+- [Rust](https://www.rust-lang.org/tools/install) (latest stable)
+- Platform-specific Tauri prerequisites: [Tauri v2 setup guide](https://v2.tauri.app/start/prerequisites/)
+
+### Build and run
+
 ```bash
-# Clone the repo
-git clone https://github.com/jpeggdev/api-dev-studio.git
-cd api-dev-studio/desktop
+git clone https://github.com/jpeggdev/apidevstudio.git
+cd apidevstudio
+pnpm install
 
-# Install dependencies
-bun install
+# Full desktop app (frontend + Rust backend)
+pnpm tauri dev
 
-# Run in development mode
-bun run tauri:dev
-
-# Run tests
-bun run test:all   # Frontend + Rust tests
+# Frontend only
+pnpm dev
 ```
 
----
+### Tests
 
-## 📝 License
+```bash
+pnpm test            # single run
+pnpm test:watch      # watch mode
+```
 
-MIT License — see [LICENSE](LICENSE) for details.
+### Type checking
 
----
+```bash
+npx tsc --noEmit
+```
 
-## 🙏 Acknowledgments
+### Production build
 
-Built solo by [Jeff Pegg](https://x.com/jpegg_dev) with 29 years of love for developer tools.
+```bash
+pnpm tauri build
+```
 
-If API Dev Studio saves you time, consider [buying Pro](https://apidevstudio.com) or starring the repo ⭐
+## Project Structure
+
+```
+src/                    React 19 frontend (TypeScript)
+src-tauri/              Tauri desktop shell (Rust)
+crates/core/            Shared Rust library (DB, models, HTTP server)
+crates/cli/             Standalone CLI binary
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|-|-|
+| Backend | Rust + Axum |
+| Frontend | React 19 + TypeScript + Tailwind CSS 4 |
+| Desktop | Tauri v2 |
+| Database | SQLite (local) |
+| Testing | Vitest + Testing Library |
+
+## Contributing
+
+Contributions are welcome. Please open an issue to discuss changes before submitting a PR.
+
+## Acknowledgments
+
+Built by [Jeff Pegg](https://x.com/jpegg_dev).
+
+## License
+
+MIT License -- see [LICENSE](LICENSE) for details.
