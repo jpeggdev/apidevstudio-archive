@@ -1,0 +1,72 @@
+import { create } from 'zustand'
+import { endpointCommands } from '@/services/tauri'
+import type { Endpoint } from '@/shared/types'
+import type { NewEndpoint, UpdateEndpointData } from '@/services/tauri/endpoints'
+
+interface EndpointState {
+  endpoints: Endpoint[]
+  selectedEndpointId: string | null
+  search: string
+  loading: boolean
+  loadEndpoints: (projectId: string) => Promise<void>
+  createEndpoint: (data: NewEndpoint) => Promise<void>
+  updateEndpoint: (id: string, data: UpdateEndpointData) => Promise<void>
+  deleteEndpoint: (id: string) => Promise<void>
+  toggleEnabled: (id: string) => Promise<void>
+  selectEndpoint: (id: string | null) => void
+  setSearch: (search: string) => void
+}
+
+export const useEndpointStore = create<EndpointState>((set, get) => ({
+  endpoints: [],
+  selectedEndpointId: null,
+  search: '',
+  loading: false,
+
+  loadEndpoints: async (projectId) => {
+    set({ loading: true, selectedEndpointId: null })
+    try {
+      const endpoints = await endpointCommands.list(projectId)
+      set({ endpoints, loading: false })
+    } catch (e) {
+      console.error('Failed to load endpoints:', e)
+      set({ loading: false })
+    }
+  },
+
+  createEndpoint: async (data) => {
+    const endpoint = await endpointCommands.create(data)
+    set((s) => ({
+      endpoints: [...s.endpoints, endpoint],
+      selectedEndpointId: endpoint.id,
+    }))
+  },
+
+  updateEndpoint: async (id, data) => {
+    const updated = await endpointCommands.update(id, data)
+    set((s) => ({
+      endpoints: s.endpoints.map((ep) => (ep.id === id ? updated : ep)),
+    }))
+  },
+
+  deleteEndpoint: async (id) => {
+    await endpointCommands.delete(id)
+    set((s) => ({
+      endpoints: s.endpoints.filter((ep) => ep.id !== id),
+      selectedEndpointId: s.selectedEndpointId === id ? null : s.selectedEndpointId,
+    }))
+  },
+
+  toggleEnabled: async (id) => {
+    const endpoint = get().endpoints.find((ep) => ep.id === id)
+    if (!endpoint) return
+    const updated = await endpointCommands.update(id, { enabled: !endpoint.enabled })
+    set((s) => ({
+      endpoints: s.endpoints.map((ep) => (ep.id === id ? updated : ep)),
+    }))
+  },
+
+  selectEndpoint: (id) => set({ selectedEndpointId: id }),
+
+  setSearch: (search) => set({ search }),
+}))
