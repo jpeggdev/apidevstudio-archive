@@ -110,7 +110,7 @@ describe('endpointStore', () => {
 
       await useEndpointStore.getState().updateEndpoint('ep-1', { name: 'Updated' })
 
-      expect(mockUpdate).toHaveBeenCalledWith('ep-1', { name: 'Updated' })
+      expect(mockUpdate).toHaveBeenCalledWith('ep-1', { name: 'Updated' }, 'mock')
       expect(useEndpointStore.getState().endpoints[0].name).toBe('Updated')
     })
   })
@@ -152,7 +152,7 @@ describe('endpointStore', () => {
 
       await useEndpointStore.getState().toggleEnabled('ep-1')
 
-      expect(mockUpdate).toHaveBeenCalledWith('ep-1', { enabled: false })
+      expect(mockUpdate).toHaveBeenCalledWith('ep-1', { enabled: false }, 'mock')
       expect(useEndpointStore.getState().endpoints[0].enabled).toBe(false)
     })
   })

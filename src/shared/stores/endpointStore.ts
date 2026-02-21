@@ -43,7 +43,9 @@ export const useEndpointStore = create<EndpointState>((set, get) => ({
   },
 
   updateEndpoint: async (id, data) => {
-    const updated = await endpointCommands.update(id, data)
+    const endpoint = get().endpoints.find((ep) => ep.id === id)
+    if (!endpoint) return
+    const updated = await endpointCommands.update(id, data, endpoint.endpoint_type)
     set((s) => ({
       endpoints: s.endpoints.map((ep) => (ep.id === id ? updated : ep)),
     }))
@@ -60,7 +62,7 @@ export const useEndpointStore = create<EndpointState>((set, get) => ({
   toggleEnabled: async (id) => {
     const endpoint = get().endpoints.find((ep) => ep.id === id)
     if (!endpoint) return
-    const updated = await endpointCommands.update(id, { enabled: !endpoint.enabled })
+    const updated = await endpointCommands.update(id, { enabled: !endpoint.enabled }, endpoint.endpoint_type)
     set((s) => ({
       endpoints: s.endpoints.map((ep) => (ep.id === id ? updated : ep)),
     }))
