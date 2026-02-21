@@ -76,6 +76,7 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
   const [path, setPath] = useState('/')
   const [method, setMethod] = useState<HttpMethod>('GET')
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const reset = () => {
     setType('mock')
@@ -83,13 +84,20 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
     setPath('/')
     setMethod('GET')
     setSubmitting(false)
+    setError(null)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!activeProject || !name.trim() || !path.trim()) return
+    if (!name.trim() || !path.trim()) return
+
+    if (!activeProject) {
+      setError('No active project. Create or select a project first.')
+      return
+    }
 
     setSubmitting(true)
+    setError(null)
     try {
       await createEndpoint({
         project_id: activeProject.id,
@@ -101,8 +109,8 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
       })
       reset()
       onOpenChange(false)
-    } catch (e) {
-      console.error('Failed to create endpoint:', e)
+    } catch (err) {
+      setError(String(err))
     } finally {
       setSubmitting(false)
     }
@@ -170,6 +178,9 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
             </div>
           </div>
 
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
           <DialogFooter>
             <Button type="submit" disabled={submitting || !name.trim() || !path.trim()}>
               {submitting ? 'Creating...' : 'Create'}
