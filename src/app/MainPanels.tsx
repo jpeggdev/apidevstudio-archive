@@ -1,4 +1,6 @@
 import { Group, Panel, Separator } from 'react-resizable-panels'
+import { useUiStore, useEndpointStore } from '@/shared/stores'
+import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
 
 function ResizeHandle({ orientation = 'horizontal' }: { orientation?: 'horizontal' | 'vertical' }) {
   const isHorizontal = orientation === 'horizontal'
@@ -26,6 +28,11 @@ function PanelPlaceholder({ name }: { name: string }) {
 }
 
 export function MainPanels() {
+  const activeSection = useUiStore((s) => s.activeSection)
+  const selectedEndpointId = useEndpointStore((s) => s.selectedEndpointId)
+
+  const showEndpointConfig = activeSection === 'endpoints' && selectedEndpointId
+
   return (
     <Group orientation="horizontal" className="flex-1">
       <Panel defaultSize={55} minSize={30}>
@@ -38,7 +45,7 @@ export function MainPanels() {
         <Group orientation="vertical">
           <Panel defaultSize={60} minSize={20}>
             <div className="h-full border-t border-border bg-bg-surface">
-              <PanelPlaceholder name="Inspector" />
+              {showEndpointConfig ? <EndpointConfig /> : <PanelPlaceholder name="Inspector" />}
             </div>
           </Panel>
           <ResizeHandle orientation="vertical" />

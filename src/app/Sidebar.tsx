@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { useUiStore } from '@/shared/stores'
+import { EndpointSidebar } from '@/features/endpoints/EndpointSidebar'
+import { CreateEndpointDialog } from '@/features/endpoints/CreateEndpointDialog'
 
 export function Sidebar() {
   const activeSection = useUiStore((s) => s.activeSection)
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed)
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
 
   if (sidebarCollapsed) return null
 
@@ -13,7 +17,15 @@ export function Sidebar() {
           {activeSection}
         </span>
       </div>
-      <div className="flex-1 overflow-y-auto" />
+      <div className="flex-1 overflow-y-auto">
+        {activeSection === 'endpoints' && (
+          <EndpointSidebar onCreateClick={() => setCreateDialogOpen(true)} />
+        )}
+      </div>
+      <CreateEndpointDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+      />
     </div>
   )
 }

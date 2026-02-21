@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react'
-import { useSettingsStore, useProjectStore } from '@/shared/stores'
+import { useSettingsStore, useProjectStore, useEndpointStore } from '@/shared/stores'
 
 export function useAppInit() {
   const [ready, setReady] = useState(false)
   const loadSettings = useSettingsStore((s) => s.load)
   const loadProjects = useProjectStore((s) => s.load)
+  const loadEndpoints = useEndpointStore((s) => s.loadEndpoints)
 
   useEffect(() => {
     async function init() {
       try {
         await loadSettings()
         await loadProjects()
+        const activeProject = useProjectStore.getState().activeProject
+        if (activeProject) {
+          await loadEndpoints(activeProject.id)
+        }
       } catch (e) {
         console.error('App init failed:', e)
       }
       setReady(true)
     }
     init()
-  }, [loadSettings, loadProjects])
+  }, [loadSettings, loadProjects, loadEndpoints])
 
   return ready
 }
