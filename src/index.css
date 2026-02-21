@@ -42,6 +42,10 @@
   --color-destructive: var(--red);
   --color-ring: var(--accent);
   --color-input: var(--border);
+  --color-popover: var(--bg-surface);
+  --color-popover-foreground: var(--text-0);
+  --color-secondary: var(--bg-raised);
+  --color-secondary-foreground: var(--text-0);
 }
 
 html,
