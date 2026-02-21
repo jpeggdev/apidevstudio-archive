@@ -31,6 +31,17 @@
   --color-purple-soft: var(--purple-soft);
   --color-teal: var(--teal);
   --color-teal-soft: var(--teal-soft);
+  /* shadcn/ui semantic mappings */
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-0);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #ffffff;
+  --color-muted: var(--bg-raised);
+  --color-muted-foreground: var(--text-2);
+  --color-accent-foreground: var(--text-0);
+  --color-destructive: var(--red);
+  --color-ring: var(--accent);
+  --color-input: var(--border);
 }
 
 html,
