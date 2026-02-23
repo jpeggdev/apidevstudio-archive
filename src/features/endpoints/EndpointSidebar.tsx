@@ -1,10 +1,17 @@
-import { useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { useEndpointStore, useProjectStore } from '@/shared/stores'
 import { EndpointGroup } from './EndpointGroup'
 import type { EndpointType } from '@/shared/types'
+
+const TAB_LABELS: Record<EndpointType, string> = {
+  mock: 'Mock',
+  proxy: 'Proxy',
+  webhook: 'Webhook',
+}
 
 const ENDPOINT_TYPES: EndpointType[] = ['mock', 'proxy', 'webhook']
 
@@ -17,6 +24,7 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
   const endpoints = useEndpointStore((s) => s.endpoints)
   const search = useEndpointStore((s) => s.search)
   const setSearch = useEndpointStore((s) => s.setSearch)
+  const [activeTab, setActiveTab] = useState<EndpointType>('mock')
 
   const filtered = useMemo(() => {
     if (!search) return endpoints
@@ -36,8 +44,33 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
     return map
   }, [filtered])
 
+  const activeEndpoints = grouped.get(activeTab) ?? []
+
   return (
     <div className="flex h-full flex-col">
+      <div className="px-2 pb-2">
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as EndpointType)}
+          className="gap-0"
+        >
+          <TabsList className="w-full">
+            {ENDPOINT_TYPES.map((type) => {
+              const count = grouped.get(type)?.length ?? 0
+              return (
+                <TabsTrigger key={type} value={type} className="text-xs">
+                  {TAB_LABELS[type]}
+                  {count > 0 && (
+                    <span className="ml-1 text-[10px] opacity-60">
+                      {count}
+                    </span>
+                  )}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
+        </Tabs>
+      </div>
       <div className="flex items-center gap-1 px-2 pb-2">
         <div className="relative flex-1">
           <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-text-3" />
@@ -60,13 +93,25 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
         </Button>
       </div>
       <div className="flex-1 overflow-y-auto px-1">
-        {ENDPOINT_TYPES.map((type) => (
-          <EndpointGroup
-            key={type}
-            type={type}
-            endpoints={grouped.get(type) ?? []}
-          />
-        ))}
+        {activeEndpoints.length > 0 ? (
+          <EndpointGroup endpoints={activeEndpoints} />
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+            <p className="text-xs text-text-3">
+              No {TAB_LABELS[activeTab].toLowerCase()} endpoints
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs"
+              onClick={onCreateClick}
+              disabled={!activeProject}
+            >
+              <Plus size={14} className="mr-1" />
+              Create {TAB_LABELS[activeTab].toLowerCase()}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )
