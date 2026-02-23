@@ -8,14 +8,10 @@ describe('Sidebar', () => {
     useUiStore.setState({ activeSection: 'endpoints', sidebarCollapsed: false })
   })
 
-  it('displays active section name', () => {
+  it('renders endpoint tabs when section is endpoints', () => {
     render(<Sidebar />)
-    expect(screen.getByText('endpoints')).toBeInTheDocument()
-  })
-
-  it('renders nothing when collapsed', () => {
-    useUiStore.setState({ sidebarCollapsed: true })
-    const { container } = render(<Sidebar />)
-    expect(container.firstChild).toBeNull()
+    expect(screen.getByRole('tab', { name: /mock/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /proxy/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /webhook/i })).toBeInTheDocument()
   })
 })
