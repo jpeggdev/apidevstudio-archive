@@ -1,16 +1,6 @@
 import { useEndpointStore } from '@/shared/stores'
-import { Badge } from '@/shared/components/ui/badge'
-import type { Endpoint, HttpMethod } from '@/shared/types'
-
-const METHOD_COLORS: Record<HttpMethod, string> = {
-  GET: 'bg-green-600 text-white',
-  POST: 'bg-blue-600 text-white',
-  PUT: 'bg-yellow-600 text-white',
-  PATCH: 'bg-orange-600 text-white',
-  DELETE: 'bg-red-600 text-white',
-  OPTIONS: 'bg-zinc-500 text-white',
-  HEAD: 'bg-zinc-500 text-white',
-}
+import type { Endpoint } from '@/shared/types'
+import { MethodBadge } from './MethodBadge'
 
 interface EndpointItemProps {
   endpoint: Endpoint
@@ -24,18 +14,18 @@ export function EndpointItem({ endpoint }: EndpointItemProps) {
 
   return (
     <button
-      className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm ${
+      className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] ${
         isSelected
           ? 'bg-accent text-accent-foreground'
           : 'text-text-1 hover:bg-bg-hover'
       } ${!endpoint.enabled ? 'opacity-50' : ''}`}
       onClick={() => selectEndpoint(endpoint.id)}
     >
-      <Badge
-        className={`${METHOD_COLORS[endpoint.method]} shrink-0 px-1 py-0 text-[10px] font-bold leading-4 rounded`}
-      >
-        {endpoint.method.slice(0, 3)}
-      </Badge>
+      <MethodBadge
+        method={endpoint.method}
+        isWebhook={endpoint.endpoint_type === 'webhook'}
+        enabled={endpoint.enabled}
+      />
       <span className="truncate flex-1">{endpoint.name || endpoint.path}</span>
       <button
         className={`shrink-0 h-3 w-6 rounded-full transition-colors ${

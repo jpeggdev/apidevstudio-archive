@@ -6,7 +6,7 @@ export default function App() {
 
   if (!ready) {
     return (
-      <div className="h-full flex items-center justify-center bg-bg-base">
+      <div className="h-full flex items-center justify-center bg-bg-surface">
         <div className="text-text-2 text-sm">Loading...</div>
       </div>
     )

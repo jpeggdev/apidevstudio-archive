@@ -18,7 +18,7 @@ export function Titlebar() {
   return (
     <div
       data-tauri-drag-region
-      className="flex h-[38px] shrink-0 items-center justify-between border-b border-border bg-bg-inset px-3"
+      className="flex h-9.5 shrink-0 items-center justify-between border-b border-border bg-bg-surface px-3"
     >
       <div className="flex items-center gap-2">
         <DropdownMenu>
