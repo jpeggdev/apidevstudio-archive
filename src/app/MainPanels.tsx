@@ -4,9 +4,12 @@ import {
   ResizablePanelGroup,
 } from "@/shared/components/ui/resizable"
 
-// import { Group, Panel, Separator } from 'react-resizable-panels'
-import { useUiStore, useEndpointStore } from '@/shared/stores'
+import { useUiStore, useEndpointStore, useProjectStore } from '@/shared/stores'
 import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
+import { SidebarTrigger } from '@/shared/components/ui/sidebar'
+import { Separator } from '@/shared/components/ui/separator'
+import { UrlPill } from "@/shared/components/ui/url-pill"
+import { ServerStatus } from '@/shared/components/ui/server-status'
 
 // function ResizeHandle({ orientation = 'horizontal' }: { orientation?: 'horizontal' | 'vertical' }) {
 //   const isHorizontal = orientation === 'horizontal'
@@ -40,9 +43,18 @@ export function MainPanels() {
   const showEndpointConfig = activeSection === 'endpoints' && selectedEndpointId
 
   return (
-    <ResizablePanelGroup orientation="horizontal">
+    <div className="flex h-full flex-col">
+      <header className="flex h-11 shrink-0 items-center gap-3 px-4 bg-bg-surface">
+        <SidebarTrigger />
+        <Separator orientation="vertical" className="h-4" />
+        <UrlPill />
+        <div className="ml-auto">
+          <ServerStatus />
+        </div>
+      </header>
+      <ResizablePanelGroup orientation="horizontal">
       <ResizablePanel defaultSize={55} minSize={30}>
-        <div className="h-full rounded-tl-lg border-l border-t border-border bg-bg-surface">
+        <div className="h-full border-t border-border bg-bg-surface">
           <PanelPlaceholder name="Primary Panel" />
         </div>
       </ResizablePanel>
@@ -63,5 +75,6 @@ export function MainPanels() {
         </ResizablePanelGroup>
       </ResizablePanel>
     </ResizablePanelGroup>
+    </div>
   )
 }

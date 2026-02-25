@@ -1,9 +1,11 @@
 @import "tailwindcss";
 @import "./styles/themes.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme {
-  --font-sans: "Inter", -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "SF Mono", "Cascadia Code", "JetBrains Mono", monospace;
+  --font-mono:'SF Mono','Cascadia Code','JetBrains Mono',monospace;
+  --font-sans:'Inter',-apple-system,'Segoe UI',sans-serif;
   --radius: 6px;
   --radius-tile: 8px;
   --radius-badge: 3px;
@@ -52,8 +54,7 @@ html,
 body {
   height: 100%;
   overflow: hidden;
-  font-size: 13px;
-  font-family: "SF Mono", "Cascadia Code", "JetBrains Mono", monospace;
+  font-size: 12px;
   background: var(--bg-base);
   color: var(--text-0);
 }
@@ -133,4 +134,27 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+[data-theme="dark"],
+[data-theme="light"] {
+  --sidebar: var(--bg-surface);
+  --sidebar-foreground: var(--text-0);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--bg-hover);
+  --sidebar-accent-foreground: var(--text-0);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--accent);
+}
+
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
