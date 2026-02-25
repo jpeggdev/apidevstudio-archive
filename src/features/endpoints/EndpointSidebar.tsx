@@ -61,7 +61,7 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
                 <TabsTrigger key={type} value={type} className="text-xs">
                   {TAB_LABELS[type]}
                   {count > 0 && (
-                    <span className="ml-1 text-[10px] opacity-60">
+                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 text-[10px] font-medium text-foreground/70">
                       {count}
                     </span>
                   )}

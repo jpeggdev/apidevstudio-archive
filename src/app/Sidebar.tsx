@@ -8,7 +8,7 @@ export function Sidebar() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
 
   return (
-    <div className="flex h-full flex-col bg-bg-base pt-2">
+    <div className="flex h-full flex-col bg-bg-surface pt-2">
       <div className="flex-1 overflow-y-auto">
         {activeSection === 'endpoints' && (
           <EndpointSidebar onCreateClick={() => setCreateDialogOpen(true)} />
