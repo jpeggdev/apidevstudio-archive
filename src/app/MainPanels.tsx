@@ -8,18 +8,11 @@ import { useUiStore, useEndpointStore } from '@/shared/stores'
 import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
 import { RequestFeed } from '@/features/feed/RequestFeed'
 import { InspectorPanel } from '@/features/inspector/InspectorPanel'
+import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { SidebarTrigger } from '@/shared/components/ui/sidebar'
 import { Separator } from '@/shared/components/ui/separator'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
-
-function PanelPlaceholder({ name }: { name: string }) {
-  return (
-    <div className="flex h-full items-center justify-center text-text-2">
-      {name}
-    </div>
-  )
-}
 
 export function MainPanels() {
   const activeSection = useUiStore((s) => s.activeSection)
@@ -54,7 +47,7 @@ export function MainPanels() {
           <ResizableHandle />
           <ResizablePanel defaultSize={40} minSize={15}>
             <div className="h-full border-t border-border bg-bg-surface">
-              <PanelPlaceholder name="Terminal" />
+              <TerminalPanel />
             </div>
           </ResizablePanel>
         </ResizablePanelGroup>
