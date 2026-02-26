@@ -2,12 +2,14 @@ import { AppShell } from './AppShell'
 import { useAppInit } from './useAppInit'
 import { useEventSubscriptions } from './useEventSubscriptions'
 import { useKeyboard } from './useKeyboard'
+import { useErrorReporting } from './useErrorReporting'
 import { CommandPalette } from '@/features/command-palette/CommandPalette'
 
 export default function App() {
   const ready = useAppInit()
   useEventSubscriptions()
   useKeyboard()
+  useErrorReporting()
 
   if (!ready) {
     return (
