@@ -10,7 +10,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/shared/components/ui/sidebar'
-import { useProjectStore } from '@/shared/stores'
+import { useProjectStore, useUiStore, useLicenseStore } from '@/shared/stores'
+import type { SidebarSection } from '@/shared/stores'
 import {
   ChevronDown,
   Box,
@@ -21,6 +22,9 @@ import {
   Globe,
   Settings,
   KeyRound,
+  Radio,
+  FileText,
+  type LucideIcon,
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -30,23 +34,34 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 
-const endpointItems = [
-  { label: 'Mock', icon: Box },
-  { label: 'Proxy', icon: ArrowRightLeft },
-  { label: 'Webhooks', icon: Webhook },
+interface SidebarItem {
+  label: string
+  icon: LucideIcon
+  section: SidebarSection
+}
+
+const endpointItems: SidebarItem[] = [
+  { label: 'Mock', icon: Box, section: 'endpoints' },
+  { label: 'Proxy', icon: ArrowRightLeft, section: 'endpoints' },
+  { label: 'Webhooks', icon: Webhook, section: 'endpoints' },
 ]
 
-const mainItems = [
-  { label: 'Flows', icon: GitBranch },
-  { label: 'Environments', icon: Layers },
-  { label: 'Tunnel', icon: Globe },
-  { label: 'Settings', icon: Settings },
+const mainItems: SidebarItem[] = [
+  { label: 'Flows', icon: GitBranch, section: 'flows' },
+  { label: 'Environments', icon: Layers, section: 'environments' },
+  { label: 'Recordings', icon: Radio, section: 'recordings' },
+  { label: 'Tunnel', icon: Globe, section: 'tunnel' },
+  { label: 'Contracts', icon: FileText, section: 'import-export' },
+  { label: 'Settings', icon: Settings, section: 'settings' },
 ]
 
 export function AppSidebar() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const projects = useProjectStore((s) => s.projects)
   const setActive = useProjectStore((s) => s.setActive)
+  const activeSection = useUiStore((s) => s.activeSection)
+  const setActiveSection = useUiStore((s) => s.setActiveSection)
+  const tier = useLicenseStore((s) => s.tier)
 
   return (
     <Sidebar variant='floating'>
@@ -98,7 +113,11 @@ export function AppSidebar() {
             <SidebarMenu>
               {endpointItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton tooltip={item.label}>
+                  <SidebarMenuButton
+                    tooltip={item.label}
+                    isActive={activeSection === item.section}
+                    onClick={() => setActiveSection(item.section)}
+                  >
                     <item.icon />
                     <span>{item.label}</span>
                   </SidebarMenuButton>
@@ -113,7 +132,11 @@ export function AppSidebar() {
             <SidebarMenu>
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton tooltip={item.label}>
+                  <SidebarMenuButton
+                    tooltip={item.label}
+                    isActive={activeSection === item.section}
+                    onClick={() => setActiveSection(item.section)}
+                  >
                     <item.icon />
                     <span>{item.label}</span>
                   </SidebarMenuButton>
@@ -129,7 +152,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="License">
               <KeyRound />
-              <span>License: Free</span>
+              <span>License: {tier === 'pro' ? 'Pro' : 'Free'}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
