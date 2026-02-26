@@ -4,8 +4,9 @@ import {
   ResizablePanelGroup,
 } from "@/shared/components/ui/resizable"
 
-import { useUiStore, useEndpointStore, useProjectStore } from '@/shared/stores'
+import { useUiStore, useEndpointStore } from '@/shared/stores'
 import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
+import { RequestFeed } from '@/features/feed/RequestFeed'
 import { SidebarTrigger } from '@/shared/components/ui/sidebar'
 import { Separator } from '@/shared/components/ui/separator'
 import { UrlPill } from "@/shared/components/ui/url-pill"
@@ -55,7 +56,7 @@ export function MainPanels() {
       <ResizablePanelGroup orientation="horizontal">
       <ResizablePanel defaultSize={55} minSize={30}>
         <div className="h-full border-t border-border bg-bg-surface">
-          <PanelPlaceholder name="Primary Panel" />
+          <RequestFeed />
         </div>
       </ResizablePanel>
       <ResizableHandle />

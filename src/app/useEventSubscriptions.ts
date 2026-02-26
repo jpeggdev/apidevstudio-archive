@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { useServerStore } from '@/shared/stores'
+import { useServerStore, useFeedStore } from '@/shared/stores'
+import type { RequestSummary } from '@/shared/types'
 
 interface ServerStatusPayload {
   running: boolean
@@ -10,8 +11,8 @@ interface ServerStatusPayload {
 
 /**
  * Subscribes to Tauri backend events and dispatches to stores.
- * Mount once at app root. Additional event types (request-logged,
- * tunnel-status-changed, etc.) will be added as their stores are built.
+ * Mount once at app root. Additional event types will be added
+ * as their stores are built.
  */
 export function useEventSubscriptions() {
   useEffect(() => {
@@ -21,11 +22,13 @@ export function useEventSubscriptions() {
       unlisteners.push(
         await listen<ServerStatusPayload>('server-status-changed', (event) => {
           useServerStore.getState().setStatus(event.payload)
+        }),
+        await listen<RequestSummary>('request-logged', (event) => {
+          useFeedStore.getState().addRequest(event.payload)
         })
       )
 
-      // Future event subscriptions will be added here as stores are created:
-      // - 'request-logged' -> feedStore.addRequest
+      // Future event subscriptions:
       // - 'tunnel-status-changed' -> tunnelStore.setStatus
       // - 'flow-step-progress' -> flowStore.updateStepProgress
       // - 'recording-capture' -> recordingStore.addCapture

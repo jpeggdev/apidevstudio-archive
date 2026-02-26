@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSettingsStore, useProjectStore, useEndpointStore, useServerStore } from '@/shared/stores'
+import { useSettingsStore, useProjectStore, useEndpointStore, useServerStore, useFeedStore } from '@/shared/stores'
 
 export function useAppInit() {
   const [ready, setReady] = useState(false)
@@ -7,6 +7,7 @@ export function useAppInit() {
   const loadProjects = useProjectStore((s) => s.load)
   const loadEndpoints = useEndpointStore((s) => s.loadEndpoints)
   const checkServerStatus = useServerStore((s) => s.checkStatus)
+  const loadFeed = useFeedStore((s) => s.load)
 
   useEffect(() => {
     async function init() {
@@ -18,6 +19,7 @@ export function useAppInit() {
           await Promise.all([
             loadEndpoints(activeProject.id),
             checkServerStatus(activeProject.id),
+            loadFeed(activeProject.id),
           ])
         }
       } catch (e) {
@@ -26,7 +28,7 @@ export function useAppInit() {
       setReady(true)
     }
     init()
-  }, [loadSettings, loadProjects, loadEndpoints, checkServerStatus])
+  }, [loadSettings, loadProjects, loadEndpoints, checkServerStatus, loadFeed])
 
   return ready
 }
