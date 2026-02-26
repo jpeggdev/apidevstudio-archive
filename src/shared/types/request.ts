@@ -36,8 +36,8 @@ export interface RequestSummary {
 export interface RequestFilter {
   method?: HttpMethod;
   status_code?: number;
-  is_starred?: boolean;
-  limit?: number;
+  starred_only: boolean;
+  limit: number;
 }
 
 export interface RecordingSession {

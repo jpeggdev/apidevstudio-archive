@@ -1,8 +1,17 @@
 import { AppShell } from './AppShell'
 import { useAppInit } from './useAppInit'
+import { useEventSubscriptions } from './useEventSubscriptions'
+import { useKeyboard } from './useKeyboard'
+import { useErrorReporting } from './useErrorReporting'
+import { CommandPalette } from '@/features/command-palette/CommandPalette'
+import { ImportDialog } from '@/features/import-export/ImportDialog'
+import { ExportDialog } from '@/features/import-export/ExportDialog'
 
 export default function App() {
   const ready = useAppInit()
+  useEventSubscriptions()
+  useKeyboard()
+  useErrorReporting()
 
   if (!ready) {
     return (
@@ -12,5 +21,12 @@ export default function App() {
     )
   }
 
-  return <AppShell />
+  return (
+    <>
+      <AppShell />
+      <CommandPalette />
+      <ImportDialog />
+      <ExportDialog />
+    </>
+  )
 }
