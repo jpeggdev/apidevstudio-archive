@@ -1,40 +1,19 @@
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/shared/components/ui/resizable"
+import { SidebarProvider } from '@/shared/components/ui/sidebar'
 import { Titlebar } from './Titlebar'
-import { ActivityRail } from './ActivityRail'
-import { Sidebar } from './Sidebar'
+import { AppSidebar } from './AppSidebar'
 import { MainPanels } from './MainPanels'
 import { StatusBar } from './StatusBar'
-import { useUiStore } from '@/shared/stores'
 
 export function AppShell() {
-  const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed)
-
   return (
-    <div className="h-full flex flex-col bg-bg-base">
+    <div className="flex flex-col h-screen">
       <Titlebar />
-      <div className="flex flex-1 min-h-0">
-        <ActivityRail />
-        <ResizablePanelGroup orientation="horizontal" className="flex-1">
-          <ResizablePanel
-            collapsible
-            collapsedSize={0}
-            defaultSize="15%"
-            minSize="10%"
-            maxSize="25%"
-            className={sidebarCollapsed ? 'hidden' : ''}
-          >
-            <Sidebar />
-          </ResizablePanel>
-          {!sidebarCollapsed && <ResizableHandle />}
-          <ResizablePanel minSize="40%">
-            <MainPanels />
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
+      <SidebarProvider style={{"--sidebar-width": "19rem",} as React.CSSProperties} className='flex-1 min-h-0'>
+        <AppSidebar />
+        <main className="flex-1 min-w-0">
+          <MainPanels />
+        </main>
+      </SidebarProvider>
       <StatusBar />
     </div>
   )
