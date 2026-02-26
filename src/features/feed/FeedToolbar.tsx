@@ -7,7 +7,7 @@ const TYPE_FILTERS: EndpointTypeFilter[] = ['mock', 'proxy', 'webhook']
 export function FeedToolbar() {
   const isRunning = useServerStore((s) => s.isRunning)
   const requestCount = useFeedStore((s) => s.requests.length)
-  const filteredCount = useFeedStore((s) => s.getFiltered().length)
+  const filteredCount = useFeedStore((s) => s.filtered.length)
   const filters = useFeedStore((s) => s.filters)
   const setFilters = useFeedStore((s) => s.setFilters)
   const deleteAll = useFeedStore((s) => s.deleteAll)

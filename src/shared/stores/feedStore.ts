@@ -12,6 +12,7 @@ interface FeedFilters {
 
 interface FeedState {
   requests: RequestSummary[]
+  filtered: RequestSummary[]
   selectedId: string | null
   filters: FeedFilters
   loading: boolean
@@ -21,7 +22,6 @@ interface FeedState {
   setFilters: (filters: Partial<FeedFilters>) => void
   star: (id: string) => Promise<void>
   deleteAll: (projectId: string) => Promise<void>
-  getFiltered: () => RequestSummary[]
 }
 
 function toSummary(req: ApiRequest): RequestSummary {
@@ -61,8 +61,13 @@ function matchesFilters(req: RequestSummary, filters: FeedFilters): boolean {
   return true
 }
 
+function applyFilters(requests: RequestSummary[], filters: FeedFilters): RequestSummary[] {
+  return requests.filter((r) => matchesFilters(r, filters))
+}
+
 export const useFeedStore = create<FeedState>((set, get) => ({
   requests: [],
+  filtered: [],
   selectedId: null,
   filters: { types: [], errorsOnly: false, search: '' },
   loading: false,
@@ -70,9 +75,13 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   load: async (projectId) => {
     set({ loading: true })
     try {
-      const results = await requestCommands.list(projectId, {})
+      const results = await requestCommands.list(projectId, {
+        starred_only: false,
+        limit: 1000,
+      })
       const summaries = results.map(toSummary)
-      set({ requests: summaries, loading: false })
+      const { filters } = get()
+      set({ requests: summaries, filtered: applyFilters(summaries, filters), loading: false })
     } catch (e) {
       console.error('Failed to load requests:', e)
       set({ loading: false })
@@ -80,37 +89,35 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   },
 
   addRequest: (request) => {
-    set((s) => ({
-      requests: [request, ...s.requests],
-    }))
+    set((s) => {
+      const requests = [request, ...s.requests]
+      return { requests, filtered: applyFilters(requests, s.filters) }
+    })
   },
 
   select: (id) => set({ selectedId: id }),
 
   setFilters: (partial) => {
-    set((s) => ({
-      filters: { ...s.filters, ...partial },
-    }))
+    set((s) => {
+      const filters = { ...s.filters, ...partial }
+      return { filters, filtered: applyFilters(s.requests, filters) }
+    })
   },
 
   star: async (id) => {
     const req = get().requests.find((r) => r.id === id)
     if (!req) return
     await requestCommands.star(id, !req.is_starred)
-    set((s) => ({
-      requests: s.requests.map((r) =>
+    set((s) => {
+      const requests = s.requests.map((r) =>
         r.id === id ? { ...r, is_starred: !r.is_starred } : r
-      ),
-    }))
+      )
+      return { requests, filtered: applyFilters(requests, s.filters) }
+    })
   },
 
   deleteAll: async (projectId) => {
     await requestCommands.deleteAll(projectId)
-    set({ requests: [], selectedId: null })
-  },
-
-  getFiltered: () => {
-    const { requests, filters } = get()
-    return requests.filter((r) => matchesFilters(r, filters))
+    set({ requests: [], filtered: [], selectedId: null })
   },
 }))

@@ -8,7 +8,7 @@ import { Inbox } from 'lucide-react'
 const ROW_HEIGHT = 36
 
 export function RequestFeed() {
-  const filtered = useFeedStore((s) => s.getFiltered())
+  const filtered = useFeedStore((s) => s.filtered)
   const selectedId = useFeedStore((s) => s.selectedId)
   const select = useFeedStore((s) => s.select)
   const star = useFeedStore((s) => s.star)

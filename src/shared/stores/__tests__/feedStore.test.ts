@@ -32,6 +32,7 @@ describe('feedStore', () => {
     vi.clearAllMocks()
     useFeedStore.setState({
       requests: [],
+      filtered: [],
       selectedId: null,
       filters: { types: [], errorsOnly: false, search: '' },
       loading: false,
@@ -64,9 +65,13 @@ describe('feedStore', () => {
 
       await useFeedStore.getState().load('proj-1')
 
-      expect(mockList).toHaveBeenCalledWith('proj-1', {})
+      expect(mockList).toHaveBeenCalledWith('proj-1', {
+        starred_only: false,
+        limit: 1000,
+      })
       expect(useFeedStore.getState().requests).toHaveLength(1)
       expect(useFeedStore.getState().requests[0].id).toBe('req-1')
+      expect(useFeedStore.getState().filtered).toHaveLength(1)
       expect(useFeedStore.getState().loading).toBe(false)
     })
 
@@ -80,24 +85,26 @@ describe('feedStore', () => {
   })
 
   describe('addRequest', () => {
-    it('prepends new request', () => {
+    it('prepends new request and updates filtered', () => {
       const existing = makeRequest({ id: 'req-old' })
-      useFeedStore.setState({ requests: [existing] })
+      useFeedStore.setState({ requests: [existing], filtered: [existing] })
 
       const newReq = makeRequest({ id: 'req-new', path: '/api/orders' })
       useFeedStore.getState().addRequest(newReq)
 
-      const requests = useFeedStore.getState().requests
+      const { requests, filtered } = useFeedStore.getState()
       expect(requests).toHaveLength(2)
       expect(requests[0].id).toBe('req-new')
       expect(requests[1].id).toBe('req-old')
+      expect(filtered).toHaveLength(2)
     })
   })
 
   describe('star', () => {
     it('toggles star state', async () => {
       mockStar.mockResolvedValue(undefined)
-      useFeedStore.setState({ requests: [makeRequest()] })
+      const req = makeRequest()
+      useFeedStore.setState({ requests: [req], filtered: [req] })
 
       await useFeedStore.getState().star('req-1')
 
@@ -107,7 +114,8 @@ describe('feedStore', () => {
 
     it('unstars a starred request', async () => {
       mockStar.mockResolvedValue(undefined)
-      useFeedStore.setState({ requests: [makeRequest({ is_starred: true })] })
+      const req = makeRequest({ is_starred: true })
+      useFeedStore.setState({ requests: [req], filtered: [req] })
 
       await useFeedStore.getState().star('req-1')
 
@@ -119,8 +127,10 @@ describe('feedStore', () => {
   describe('deleteAll', () => {
     it('clears all requests and selection', async () => {
       mockDeleteAll.mockResolvedValue(undefined)
+      const req = makeRequest()
       useFeedStore.setState({
-        requests: [makeRequest()],
+        requests: [req],
+        filtered: [req],
         selectedId: 'req-1',
       })
 
@@ -128,11 +138,12 @@ describe('feedStore', () => {
 
       expect(mockDeleteAll).toHaveBeenCalledWith('proj-1')
       expect(useFeedStore.getState().requests).toEqual([])
+      expect(useFeedStore.getState().filtered).toEqual([])
       expect(useFeedStore.getState().selectedId).toBeNull()
     })
   })
 
-  describe('getFiltered', () => {
+  describe('filtering', () => {
     const requests = [
       makeRequest({ id: '1', method: 'GET', path: '/api/users', status_code: 200, endpoint_type: 'mock' }),
       makeRequest({ id: '2', method: 'POST', path: '/api/users', status_code: 201, endpoint_type: 'mock' }),
@@ -141,44 +152,44 @@ describe('feedStore', () => {
     ]
 
     beforeEach(() => {
-      useFeedStore.setState({ requests })
+      useFeedStore.setState({ requests, filtered: requests })
     })
 
     it('returns all requests with no filters', () => {
-      expect(useFeedStore.getState().getFiltered()).toHaveLength(4)
+      expect(useFeedStore.getState().filtered).toHaveLength(4)
     })
 
     it('filters by endpoint type', () => {
-      useFeedStore.setState({ filters: { types: ['mock'], errorsOnly: false, search: '' } })
-      const filtered = useFeedStore.getState().getFiltered()
+      useFeedStore.getState().setFilters({ types: ['mock'] })
+      const filtered = useFeedStore.getState().filtered
       expect(filtered).toHaveLength(2)
       expect(filtered.every((r) => r.endpoint_type === 'mock')).toBe(true)
     })
 
     it('filters errors only', () => {
-      useFeedStore.setState({ filters: { types: [], errorsOnly: true, search: '' } })
-      const filtered = useFeedStore.getState().getFiltered()
+      useFeedStore.getState().setFilters({ errorsOnly: true })
+      const filtered = useFeedStore.getState().filtered
       expect(filtered).toHaveLength(2)
       expect(filtered.every((r) => r.status_code >= 400)).toBe(true)
     })
 
     it('filters by method keyword in search', () => {
-      useFeedStore.setState({ filters: { types: [], errorsOnly: false, search: 'GET' } })
-      const filtered = useFeedStore.getState().getFiltered()
+      useFeedStore.getState().setFilters({ search: 'GET' })
+      const filtered = useFeedStore.getState().filtered
       expect(filtered).toHaveLength(2)
       expect(filtered.every((r) => r.method === 'GET')).toBe(true)
     })
 
     it('filters by path in search', () => {
-      useFeedStore.setState({ filters: { types: [], errorsOnly: false, search: 'orders' } })
-      const filtered = useFeedStore.getState().getFiltered()
+      useFeedStore.getState().setFilters({ search: 'orders' })
+      const filtered = useFeedStore.getState().filtered
       expect(filtered).toHaveLength(1)
       expect(filtered[0].path).toBe('/api/orders')
     })
 
     it('combines method and path in search', () => {
-      useFeedStore.setState({ filters: { types: [], errorsOnly: false, search: 'GET users' } })
-      const filtered = useFeedStore.getState().getFiltered()
+      useFeedStore.getState().setFilters({ search: 'GET users' })
+      const filtered = useFeedStore.getState().filtered
       expect(filtered).toHaveLength(1)
       expect(filtered[0].method).toBe('GET')
       expect(filtered[0].path).toBe('/api/users')
