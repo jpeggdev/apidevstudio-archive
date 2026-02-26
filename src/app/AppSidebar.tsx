@@ -12,6 +12,7 @@ import {
 } from '@/shared/components/ui/sidebar'
 import { useProjectStore, useUiStore, useLicenseStore } from '@/shared/stores'
 import type { SidebarSection } from '@/shared/stores'
+import type { EndpointType } from '@/shared/types'
 import {
   ChevronDown,
   Box,
@@ -40,10 +41,16 @@ interface SidebarItem {
   section: SidebarSection
 }
 
-const endpointItems: SidebarItem[] = [
-  { label: 'Mock', icon: Box, section: 'endpoints' },
-  { label: 'Proxy', icon: ArrowRightLeft, section: 'endpoints' },
-  { label: 'Webhooks', icon: Webhook, section: 'endpoints' },
+interface EndpointSidebarItem {
+  label: string
+  icon: LucideIcon
+  endpointType: EndpointType
+}
+
+const endpointItems: EndpointSidebarItem[] = [
+  { label: 'Mock', icon: Box, endpointType: 'mock' },
+  { label: 'Proxy', icon: ArrowRightLeft, endpointType: 'proxy' },
+  { label: 'Webhooks', icon: Webhook, endpointType: 'webhook' },
 ]
 
 const mainItems: SidebarItem[] = [
@@ -115,8 +122,8 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton
                     tooltip={item.label}
-                    isActive={activeSection === item.section}
-                    onClick={() => setActiveSection(item.section)}
+                    isActive={activeSection === 'endpoints'}
+                    onClick={() => setActiveSection('endpoints')}
                   >
                     <item.icon />
                     <span>{item.label}</span>
