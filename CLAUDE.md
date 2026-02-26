@@ -1,103 +1,145 @@
-# CLAUDE.md
+# API Dev Studio -- Frontend Rebuild
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## What This Is
 
-## Project Overview
+Tauri 2.10 desktop app for local API mocking, proxying, and webhook capture. The Rust backend is built. This project rebuilds the React frontend from scratch using shadcn/ui while keeping the IPC service layer and TypeScript types as the contract with the backend.
 
-API Dev Studio is a **Tauri 2.0 desktop application** for simulating, proxying, and inspecting APIs during local development. Developers point their code at `localhost:{port}` to get mock responses, proxy to real APIs, or capture webhooks. The **request feed is the primary experience** — endpoint configuration is secondary.
+## Architecture
+
+```
+React 19 + shadcn/ui (Frontend -- THIS IS WHAT WE'RE BUILDING)
+    |
+    | Tauri IPC (invoke/emit, ~70 commands)
+    |
+Tauri Desktop Layer (Rust) -- ALREADY BUILT
+    |
+Core Library (Rust, shared) -- ALREADY BUILT
+    |
+CLI Binary (Rust) -- ALREADY BUILT
+```
+
+## What We Keep (DO NOT DELETE)
+
+- `src/services/tauri/` (17 files) -- Typed IPC command wrappers for all ~70 backend commands
+- `src/shared/types/` (7 files) -- TypeScript types matching Rust models
+
+These are the contract with the backend. Read them to understand what commands exist and what types are used.
+
+## What We Rebuild (DELETE EVERYTHING ELSE IN src/)
+
+All UI components, stores, layout, app shell, hooks, CSS. Built fresh with shadcn/ui.
+
+## Tech Stack
+
+| Layer | Choice |
+|-|-|
+| Components | shadcn/ui + Radix primitives |
+| Styling | Tailwind CSS 4 |
+| State | Zustand 5 |
+| Panels | react-resizable-panels |
+| Flow editor | @xyflow/react |
+| Virtual scroll | react-window |
+| Build | Vite 7 |
+| Test | Vitest |
 
 ## Commands
 
 ```bash
-# Frontend dev server
-bun run vite
-
-# Full desktop app (frontend + Rust backend)
-bun run tauri dev
-
-# Build for production
-bun run tauri build
-
-# TypeScript check (no linter configured)
-npx tsc --noEmit
-
-# Tests (vitest — infrastructure ready, few tests written)
-bun run test          # single run
-bun run test:watch    # watch mode
-
-# Rust backend only
-cd src-tauri && cargo build
-cd src-tauri && cargo check
+pnpm install          # Install dependencies
+pnpm dev              # Vite dev server (frontend only, no Tauri)
+pnpm tauri dev        # Full Tauri dev (frontend + backend)
+pnpm build            # Vite production build
+pnpm tauri build      # Full production build
+pnpm test             # Run Vitest
+pnpm dlx shadcn@latest add <component>  # Add shadcn component
 ```
 
-## Architecture
-
-### Workspace Structure
+## Key Paths
 
 ```
-├── src/                    # React 19 frontend (TypeScript)
-├── src-tauri/              # Tauri desktop shell (Rust) — IPC commands, managers
-├── crates/core/            # Shared Rust library — DB, models, HTTP server, import/export
-├── crates/cli/             # Standalone CLI binary (reuses core)
-└── docs-internal/          # Architecture specs (Frontend-Architexture.md, Backend-Architexture.md)
+application/
+  src/
+    app/                    # App shell, providers, initialization
+    features/               # One folder per feature (self-contained)
+    shared/
+      components/ui/        # shadcn/ui components
+      stores/               # Zustand stores (one per domain)
+      types/                # TypeScript types (KEPT -- read-only)
+      hooks/                # Shared React hooks
+      lib/                  # Utilities (cn(), etc.)
+    services/
+      tauri/                # IPC bridge layer (KEPT -- read-only)
+  src-tauri/                # Rust backend (DO NOT MODIFY unless needed for events)
+  crates/core/              # Rust core library (DO NOT MODIFY)
 ```
 
-Three Rust crates: `apidevstudio-core` (business logic), `apidevstudio` (Tauri shell), `apidev` (CLI). The core library is the foundation — both desktop and CLI import it.
+## Critical Patterns
 
-### Frontend (`src/`)
+### IPC Layer
 
-**Framework:** React 19 + Zustand + Tailwind CSS 4 + Vite 7
+All backend communication goes through `src/services/tauri/`. Never call `invoke()` directly from components. The service layer adds breadcrumb tracking.
 
-**Organization:** Feature-first under `src/features/`, shared code under `src/shared/`.
+```typescript
+// CORRECT: Use service layer
+import { projectCommands } from '@/services/tauri'
+const projects = await projectCommands.list()
 
-Key areas:
-- `src/features/` — Domain modules: `feed/`, `endpoints/` (with `mock/`, `proxy/`, `webhook/` subtypes), `flows/`, `inspector/`, `terminal/`, `settings/`, `sidebar/`, `environments/`, `contracts/`, `import-export/`, `mcp/`, `tunnel/`, `licensing/`
-- `src/shared/stores/` — 17 Zustand stores (one per domain). No prop drilling; components read from stores directly.
-- `src/shared/tiling/` — Custom tiling window manager (recursive `TileNode` tree, flex-based splits with drag resize)
-- `src/shared/types/` — TypeScript type definitions shared across features
-- `src/services/tauri/` — IPC bridge layer with typed `invoke()` wrapper that tracks breadcrumbs
-- `src/app/` — App shell, initialization (`useAppInit`), event subscriptions
+// WRONG: Direct invoke
+import { invoke } from '@tauri-apps/api/core'
+const projects = await invoke('list_projects')
+```
 
-**Path alias:** `@/` maps to `./src/` (configured in both vite.config.ts and tsconfig.json).
+### Store Pattern
 
-**Default tiling layout:** Feed (1.5x flex) | [Inspector (1.2x) / Terminal (1x)]
+Zustand stores call IPC commands and hold frontend state:
 
-### Backend (`src-tauri/` + `crates/core/`)
+```typescript
+const useProjectStore = create<ProjectState>((set, get) => ({
+  projects: [],
+  load: async () => {
+    const projects = await projectCommands.list()
+    set({ projects })
+  },
+}))
+```
 
-**Stack:** Axum HTTP server + rusqlite (bundled SQLite) + Tokio async runtime
+### Event-Driven Updates
 
-**Two databases:**
-- `project.db` — Projects, endpoints, flows, environments, settings (shareable)
-- `local.db` — Requests, recordings (contains auth headers — not shareable)
+The backend emits Tauri events for real-time updates. Subscribe at app root, dispatch to stores:
 
-**IPC pattern:** All Tauri commands accept `State<>` for DB/breadcrumb access, return `Result<T, String>`, wrapped in `track_command()` for breadcrumb collection. ~70 commands organized into modules under `src-tauri/src/commands/`.
+| Event | Store Consumer |
+|-|-|
+| `request-logged` | feedStore |
+| `server-status-changed` | serverStore |
+| `flow-step-progress` | flowStore |
+| `tunnel-status-changed` | tunnelStore |
+| `recording-capture` | recordingStore |
+| `endpoint-reloaded` | endpointStore |
 
-**Three managers** (each `Arc<Mutex<HashMap>>`): ServerManager, McpManager, TunnelManager.
+### Feature-Sliced Architecture
 
-**Critical deadlock rule:** Always drop the database lock before calling any method that acquires it.
+Each feature is self-contained under `src/features/`. Features own their components, hooks, and logic. Shared state lives in `src/shared/stores/`. Cross-feature communication goes through stores (never direct imports between features).
 
-### Flow Graph Model
+## Data Model Summary
 
-Flows use a **DAG graph model** (nodes + edges), not linear steps. Node types: Trigger, Response, Branch, Action. Frontend uses `@xyflow/react` for visual editing with conversion functions `backendToXyflow()` / `xyflowToBackend()`. Drafts auto-save to localStorage; manual save commits to backend.
+Read the full types in `src/shared/types/`. Key concepts:
 
-### UI State Persistence
+- **Project**: Has a port, settings, and contains endpoints/environments/flows
+- **Endpoint**: Three types (Mock, Proxy, Webhook), each with different config shapes
+- **Mock responses**: 4 modes (static, sequential, random, conditional) with variations
+- **Proxy**: Live (forward to real API) or Mock (replay recordings) mode
+- **Environment**: Key-value variables with `{{env.VAR}}` substitution, global or project-scoped
+- **Flow**: DAG of trigger/response/branch/action nodes
 
-UI state syncs to localStorage key `apidevstudio-ui-state` via `useStatePersistence` hook with 1-second debounce.
+## Licensing
 
-## Key Patterns
+Freemium model. Free tier has quantity limits (3 projects, 10 endpoints, 500 requests). Pro unlocks unlimited + flows, environments, contracts, tunnels, multiple windows.
 
-- **IPC calls** go through `src/services/tauri/invoke.ts` — never call Tauri's invoke directly
-- **Endpoint types** are discriminated by `endpoint_type`: `mock`, `webhook`, `proxy` — each has its own config shape stored as a JSON blob in the `config` column
-- **Color semantics are fixed:** GET=green, POST=blue/accent, PUT=yellow, DELETE=red, webhooks=purple, proxy=teal
-- **Dark/light theme** via `data-theme` attribute on `<html>`, CSS custom properties for all colors
-- **Virtual scrolling** via `react-window` for the request feed
-- **SSRF validation** on all outbound requests (proxy, webhook, callbacks, remote spec fetch)
-- **Breadcrumb tracking** (1000-entry ring buffer) for error reporting on both frontend and backend
+Feature gating: `licenseStore.canUse(feature)` checks tier before rendering pro-only features.
 
-## Endpoint Types
+## Design Documents
 
-| Type | Purpose | Handler |
-|------|---------|---------|
-| Mock | Return fake responses (static, sequential, random, conditional) with Handlebars templates | Renders template with request context + env vars |
-| Proxy | Forward to real APIs, optionally record for replay | Live mode forwards; mock mode serves recordings |
-| Webhook | Capture incoming requests, optionally forward | Logs everything, auto-responds with 200 |
+Read these in order before implementing:
+
+1. `design-specification.md` -- Complete UI/UX spec (what to build)
+2. `implementation-plan.md` -- Phase-by-phase plan (how to build it)
