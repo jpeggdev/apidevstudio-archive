@@ -1,8 +1,10 @@
 import { AppShell } from './AppShell'
 import { useAppInit } from './useAppInit'
+import { useEventSubscriptions } from './useEventSubscriptions'
 
 export default function App() {
   const ready = useAppInit()
+  useEventSubscriptions()
 
   if (!ready) {
     return (

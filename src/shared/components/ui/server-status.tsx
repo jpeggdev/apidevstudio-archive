@@ -1,27 +1,22 @@
-import { useProjectStore } from '@/shared/stores'
-import { serverCommands } from '@/services/tauri/server'
-import { projectCommands } from '@/services/tauri/projects'
+import { useProjectStore, useServerStore } from '@/shared/stores'
+import { Loader2 } from 'lucide-react'
 
 export function ServerStatus() {
   const activeProject = useProjectStore((s) => s.activeProject)
-  const load = useProjectStore((s) => s.load)
+  const { isRunning, starting, stopping, start, stop } = useServerStore()
 
   if (!activeProject) return null
 
-  const isRunning = activeProject.is_running
+  const busy = starting || stopping
 
-  async function startServer() {
+  async function handleStart() {
     if (!activeProject) return
-    await serverCommands.start(activeProject.id)
-    await projectCommands.updateRunningStatus(activeProject.id, true)
-    await load()
+    await start(activeProject.id)
   }
 
-  async function stopServer() {
+  async function handleStop() {
     if (!activeProject) return
-    await serverCommands.stop(activeProject.id)
-    await projectCommands.updateRunningStatus(activeProject.id, false)
-    await load()
+    await stop(activeProject.id)
   }
 
   return isRunning ? (
@@ -31,19 +26,21 @@ export function ServerStatus() {
         <span className="text-[11px] text-green">Running</span>
       </span>
       <button
-        className="rounded-[var(--radius)] bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-red hover:bg-red-soft hover:text-red"
+        className="rounded-[var(--radius)] bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-red hover:bg-red-soft hover:text-red disabled:opacity-50"
         style={{ border: '1px solid rgba(248,113,113,.3)' }}
-        onClick={stopServer}
+        onClick={handleStop}
+        disabled={busy}
       >
-        Stop Server
+        {stopping ? <Loader2 size={12} className="animate-spin" /> : 'Stop Server'}
       </button>
     </div>
   ) : (
     <button
-      className="rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-text-1 hover:border-border-active hover:text-text-0"
-      onClick={startServer}
+      className="rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-text-1 hover:border-border-active hover:text-text-0 disabled:opacity-50"
+      onClick={handleStart}
+      disabled={busy}
     >
-      Start Server
+      {starting ? <Loader2 size={12} className="animate-spin" /> : 'Start Server'}
     </button>
   )
 }

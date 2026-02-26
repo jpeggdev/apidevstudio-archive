@@ -38,7 +38,7 @@ vi.mock('@/services/tauri', () => ({
 
 // Import after mocks
 const { StatusBar } = await import('../StatusBar')
-const { useSettingsStore } = await import('@/shared/stores')
+const { useSettingsStore, useServerStore, useEndpointStore } = await import('@/shared/stores')
 
 describe('StatusBar', () => {
   beforeEach(() => {
@@ -46,6 +46,48 @@ describe('StatusBar', () => {
       settings: { ...mockSettings },
       loading: false,
     })
+    useServerStore.setState({
+      isRunning: false,
+      port: null,
+      https: false,
+      starting: false,
+      stopping: false,
+    })
+    useEndpointStore.setState({
+      endpoints: [],
+    })
+  })
+
+  it('shows Stopped when server is not running', () => {
+    render(<StatusBar />)
+    expect(screen.getByText('Stopped')).toBeInTheDocument()
+  })
+
+  it('shows Running and port when server is running', () => {
+    useServerStore.setState({ isRunning: true, port: 3000 })
+    render(<StatusBar />)
+    expect(screen.getByText('Running')).toBeInTheDocument()
+    expect(screen.getByText(':3000')).toBeInTheDocument()
+  })
+
+  it('shows endpoint count', () => {
+    useEndpointStore.setState({
+      endpoints: [
+        { id: '1' } as never,
+        { id: '2' } as never,
+        { id: '3' } as never,
+      ],
+    })
+    render(<StatusBar />)
+    expect(screen.getByText('3 endpoints')).toBeInTheDocument()
+  })
+
+  it('shows singular endpoint when count is 1', () => {
+    useEndpointStore.setState({
+      endpoints: [{ id: '1' } as never],
+    })
+    render(<StatusBar />)
+    expect(screen.getByText('1 endpoint')).toBeInTheDocument()
   })
 
   it('shows current theme in aria-label', () => {
