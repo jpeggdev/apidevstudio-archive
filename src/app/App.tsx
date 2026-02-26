@@ -4,6 +4,8 @@ import { useEventSubscriptions } from './useEventSubscriptions'
 import { useKeyboard } from './useKeyboard'
 import { useErrorReporting } from './useErrorReporting'
 import { CommandPalette } from '@/features/command-palette/CommandPalette'
+import { ImportDialog } from '@/features/import-export/ImportDialog'
+import { ExportDialog } from '@/features/import-export/ExportDialog'
 
 export default function App() {
   const ready = useAppInit()
@@ -23,6 +25,8 @@ export default function App() {
     <>
       <AppShell />
       <CommandPalette />
+      <ImportDialog />
+      <ExportDialog />
     </>
   )
 }
