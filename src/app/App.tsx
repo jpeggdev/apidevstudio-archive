@@ -1,10 +1,13 @@
 import { AppShell } from './AppShell'
 import { useAppInit } from './useAppInit'
 import { useEventSubscriptions } from './useEventSubscriptions'
+import { useKeyboard } from './useKeyboard'
+import { CommandPalette } from '@/features/command-palette/CommandPalette'
 
 export default function App() {
   const ready = useAppInit()
   useEventSubscriptions()
+  useKeyboard()
 
   if (!ready) {
     return (
@@ -14,5 +17,10 @@ export default function App() {
     )
   }
 
-  return <AppShell />
+  return (
+    <>
+      <AppShell />
+      <CommandPalette />
+    </>
+  )
 }
