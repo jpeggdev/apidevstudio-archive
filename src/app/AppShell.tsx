@@ -1,6 +1,5 @@
 import { Titlebar } from './Titlebar'
-import { ActivityRail } from './ActivityRail'
-import { ContentSidebar } from './ContentSidebar'
+import { Sidebar } from './Sidebar'
 import { MainPanels } from './MainPanels'
 import { StatusBar } from './StatusBar'
 import { useProjectStore } from '@/shared/stores'
@@ -14,8 +13,7 @@ export function AppShell() {
     <div className="flex h-screen flex-col bg-bg-base">
       <Titlebar />
       <div className="flex flex-1 min-h-0">
-        <ActivityRail />
-        <ContentSidebar />
+        <Sidebar />
         <main className="flex-1 min-w-0">
           <MainPanels />
         </main>
