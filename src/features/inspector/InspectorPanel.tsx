@@ -8,6 +8,7 @@ import { OverviewTab } from './tabs/OverviewTab'
 import { RequestTab } from './tabs/RequestTab'
 import { ResponseTab } from './tabs/ResponseTab'
 import { MatchedRuleTab } from './tabs/MatchedRuleTab'
+import { MethodBadge } from './badges'
 
 export function InspectorPanel() {
   const selectedId = useFeedStore((s) => s.selectedId)
@@ -45,27 +46,39 @@ export function InspectorPanel() {
   }
 
   return (
-    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex h-full flex-col">
-      <TabsList className="mx-3 mt-1.5 h-7 w-fit">
-        <TabsTrigger value="overview" className="h-6 px-2 text-[11px]">Overview</TabsTrigger>
-        <TabsTrigger value="request" className="h-6 px-2 text-[11px]">Request</TabsTrigger>
-        <TabsTrigger value="response" className="h-6 px-2 text-[11px]">Response</TabsTrigger>
-        <TabsTrigger value="rule" className="h-6 px-2 text-[11px]">Matched Rule</TabsTrigger>
-      </TabsList>
-      <ScrollArea className="flex-1 min-h-0">
-        <TabsContent value="overview" className="mt-0">
-          <OverviewTab request={selectedRequest} />
-        </TabsContent>
-        <TabsContent value="request" className="mt-0">
-          <RequestTab request={selectedRequest} />
-        </TabsContent>
-        <TabsContent value="response" className="mt-0">
-          <ResponseTab request={selectedRequest} />
-        </TabsContent>
-        <TabsContent value="rule" className="mt-0">
-          <MatchedRuleTab request={selectedRequest} />
-        </TabsContent>
-      </ScrollArea>
-    </Tabs>
+    <div className="flex h-full flex-col">
+      {/* Context line */}
+      <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
+        <MethodBadge method={selectedRequest.method} />
+        <span className="font-mono text-[12px] font-medium text-text-0">
+          {selectedRequest.path}
+        </span>
+      </div>
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex min-h-0 flex-1 flex-col">
+        <TabsList variant="line" className="mx-3 h-8 gap-0">
+          <TabsTrigger value="overview" className="h-7 px-3 text-[11px]">Overview</TabsTrigger>
+          <TabsTrigger value="request" className="h-7 px-3 text-[11px]">Request</TabsTrigger>
+          <TabsTrigger value="response" className="h-7 px-3 text-[11px]">Response</TabsTrigger>
+          <TabsTrigger value="rule" className="h-7 px-3 text-[11px]">Matched Rule</TabsTrigger>
+        </TabsList>
+        <div className="border-b border-border" />
+        <ScrollArea className="min-h-0 flex-1">
+          <TabsContent value="overview" className="mt-0">
+            <OverviewTab request={selectedRequest} />
+          </TabsContent>
+          <TabsContent value="request" className="mt-0">
+            <RequestTab request={selectedRequest} />
+          </TabsContent>
+          <TabsContent value="response" className="mt-0">
+            <ResponseTab request={selectedRequest} />
+          </TabsContent>
+          <TabsContent value="rule" className="mt-0">
+            <MatchedRuleTab request={selectedRequest} />
+          </TabsContent>
+        </ScrollArea>
+      </Tabs>
+    </div>
   )
 }
