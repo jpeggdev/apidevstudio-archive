@@ -9,8 +9,6 @@ import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
 import { RequestFeed } from '@/features/feed/RequestFeed'
 import { InspectorPanel } from '@/features/inspector/InspectorPanel'
 import { TerminalPanel } from '@/features/terminal/TerminalPanel'
-import { SidebarTrigger } from '@/shared/components/ui/sidebar'
-import { Separator } from '@/shared/components/ui/separator'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
 
@@ -23,8 +21,6 @@ export function MainPanels() {
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center gap-3 px-4 bg-bg-surface">
-        <SidebarTrigger />
-        <Separator orientation="vertical" className="h-4" />
         <UrlPill />
         <div className="ml-auto">
           <ServerStatus />

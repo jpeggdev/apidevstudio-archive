@@ -1,6 +1,6 @@
-import { SidebarProvider } from '@/shared/components/ui/sidebar'
 import { Titlebar } from './Titlebar'
-import { AppSidebar } from './AppSidebar'
+import { ActivityRail } from './ActivityRail'
+import { ContentSidebar } from './ContentSidebar'
 import { MainPanels } from './MainPanels'
 import { StatusBar } from './StatusBar'
 import { useProjectStore } from '@/shared/stores'
@@ -11,14 +11,15 @@ export function AppShell() {
   useStatePersistence(activeProjectId)
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex h-screen flex-col bg-bg-base">
       <Titlebar />
-      <SidebarProvider style={{"--sidebar-width": "19rem",} as React.CSSProperties} className='flex-1 min-h-0'>
-        <AppSidebar />
+      <div className="flex flex-1 min-h-0">
+        <ActivityRail />
+        <ContentSidebar />
         <main className="flex-1 min-w-0">
           <MainPanels />
         </main>
-      </SidebarProvider>
+      </div>
       <StatusBar />
     </div>
   )
