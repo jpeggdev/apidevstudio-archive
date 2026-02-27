@@ -11,11 +11,11 @@ export function KeyValueGrid({ entries, emptyMessage = 'None' }: KeyValueGridPro
   }
 
   return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
+    <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[12px]">
       {keys.map((key) => (
         <div key={key} className="contents">
-          <span className="font-mono text-text-2">{key}</span>
-          <span className="font-mono text-text-0 break-all">{entries[key] ?? 'null'}</span>
+          <span className="text-text-2">{key}</span>
+          <span className="font-mono font-semibold text-text-0 break-all">{entries[key] ?? 'null'}</span>
         </div>
       ))}
     </div>

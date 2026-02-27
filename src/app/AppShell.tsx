@@ -10,7 +10,7 @@ export function AppShell() {
   useStatePersistence(activeProjectId)
 
   return (
-    <div className="flex h-screen flex-col bg-bg-base">
+    <div className="flex h-screen flex-col bg-bg-surface">
       <Titlebar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />
