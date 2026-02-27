@@ -1,4 +1,5 @@
 import type { ApiRequest } from '@/shared/types'
+import { Badge } from '@/shared/components/ui/badge'
 
 interface MatchedRuleTabProps {
   request: ApiRequest
@@ -30,9 +31,9 @@ export function MatchedRuleTab({ request }: MatchedRuleTabProps) {
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Tags</h3>
           <div className="flex flex-wrap gap-1">
             {request.tags.map((tag) => (
-              <span key={tag} className="rounded bg-bg-raised px-2 py-0.5 text-[11px] text-text-1">
+              <Badge key={tag} variant="secondary" className="text-[11px]">
                 {tag}
-              </span>
+              </Badge>
             ))}
           </div>
         </section>

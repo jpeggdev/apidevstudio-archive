@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useUiStore, useFeedStore, useEndpointStore } from '@/shared/stores'
+import { useUiStore, useFeedStore, useEndpointStore, type PanelId, type PanelState } from '@/shared/stores'
 
 const STORAGE_KEY_PREFIX = 'apidevstudio-ui-'
 
@@ -8,6 +8,7 @@ interface PersistedState {
   sidebarCollapsed: boolean
   selectedEndpointId: string | null
   feedFilters: { types: string[]; errorsOnly: boolean; search: string }
+  panels?: Record<PanelId, PanelState>
 }
 
 export function useStatePersistence(projectId: string | null) {
@@ -25,6 +26,7 @@ export function useStatePersistence(projectId: string | null) {
       if (state.sidebarCollapsed !== undefined) useUiStore.getState().setSidebarCollapsed(state.sidebarCollapsed)
       if (state.selectedEndpointId) useEndpointStore.getState().selectEndpoint(state.selectedEndpointId)
       if (state.feedFilters) useFeedStore.getState().setFilters(state.feedFilters as any)
+      if (state.panels) useUiStore.setState({ panels: { ...useUiStore.getState().panels, ...state.panels } })
     } catch {
       // Ignore corrupt state
     }
@@ -55,6 +57,7 @@ export function useStatePersistence(projectId: string | null) {
         sidebarCollapsed: uiState.sidebarCollapsed,
         selectedEndpointId: endpointState.selectedEndpointId,
         feedFilters: feedState.filters,
+        panels: uiState.panels,
       }
 
       localStorage.setItem(STORAGE_KEY_PREFIX + pid, JSON.stringify(state))

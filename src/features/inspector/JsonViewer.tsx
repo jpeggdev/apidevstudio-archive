@@ -1,70 +1,74 @@
-import { useState, useCallback } from 'react'
-import { ChevronRight, ChevronDown } from 'lucide-react'
+import { Fragment } from 'react'
 
 interface JsonViewerProps {
   data: unknown
-  collapsed?: boolean
 }
 
-export function JsonViewer({ data, collapsed = false }: JsonViewerProps) {
+export function JsonViewer({ data }: JsonViewerProps) {
   const parsed = typeof data === 'string' ? tryParse(data) : data
 
   if (parsed === undefined || parsed === null) {
-    return <span className="font-mono text-[12px] text-text-2">null</span>
+    return <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px] text-text-2">null</pre>
   }
 
   if (typeof parsed !== 'object') {
-    return <span className="font-mono text-[12px]">{formatPrimitive(parsed)}</span>
-  }
-
-  return <JsonNode value={parsed} defaultCollapsed={collapsed} depth={0} />
-}
-
-function JsonNode({ value, defaultCollapsed, depth }: { value: object; defaultCollapsed: boolean; depth: number }) {
-  const [collapsed, setCollapsed] = useState(defaultCollapsed || depth > 2)
-  const toggle = useCallback(() => setCollapsed((c) => !c), [])
-
-  const isArray = Array.isArray(value)
-  const entries = Object.entries(value)
-  const bracket = isArray ? ['[', ']'] : ['{', '}']
-
-  if (entries.length === 0) {
-    return <span className="font-mono text-[12px] text-text-2">{bracket[0]}{bracket[1]}</span>
+    return (
+      <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px]">
+        <Primitive value={parsed} />
+      </pre>
+    )
   }
 
   return (
-    <div className="font-mono text-[12px]">
-      <button onClick={toggle} className="inline-flex items-center text-text-2 hover:text-text-1">
-        {collapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-        <span className="text-text-2">
-          {bracket[0]}{collapsed && <span className="text-text-2"> {entries.length} items {bracket[1]}</span>}
-        </span>
-      </button>
-      {!collapsed && (
-        <div className="ml-4 border-l border-border pl-2">
-          {entries.map(([key, val]) => (
-            <div key={key} className="py-px">
-              <span className="text-accent">{isArray ? '' : `"${key}"`}{isArray ? '' : ': '}</span>
-              {typeof val === 'object' && val !== null ? (
-                <JsonNode value={val} defaultCollapsed={depth > 1} depth={depth + 1} />
-              ) : (
-                <span>{formatPrimitive(val)}</span>
-              )}
-            </div>
-          ))}
-          <span className="text-text-2">{bracket[1]}</span>
-        </div>
-      )}
-    </div>
+    <pre className="overflow-x-auto rounded-md bg-bg-inset p-3 font-mono text-[12px] leading-[1.7] text-text-1">
+      <code><Value value={parsed} depth={0} isLast /></code>
+    </pre>
   )
 }
 
-function formatPrimitive(value: unknown): string {
-  if (typeof value === 'string') return `"${value}"`
-  if (typeof value === 'boolean') return String(value)
-  if (typeof value === 'number') return String(value)
-  if (value === null) return 'null'
-  return String(value)
+function Value({ value, depth, isLast }: { value: unknown; depth: number; isLast: boolean }) {
+  const comma = isLast ? '' : ','
+
+  if (value === null) return <><span className="text-text-2">null</span>{comma}</>
+  if (typeof value === 'string') return <><span className="text-green">&quot;{value}&quot;</span>{comma}</>
+  if (typeof value === 'number') return <><span className="text-yellow">{value}</span>{comma}</>
+  if (typeof value === 'boolean') return <><span className="text-purple">{String(value)}</span>{comma}</>
+
+  const isArray = Array.isArray(value)
+  const entries = Object.entries(value as Record<string, unknown>)
+  const open = isArray ? '[' : '{'
+  const close = isArray ? ']' : '}'
+  const indent = '  '.repeat(depth + 1)
+  const closingIndent = '  '.repeat(depth)
+
+  if (entries.length === 0) {
+    return <>{open}{close}{comma}</>
+  }
+
+  return (
+    <>
+      {open}{'\n'}
+      {entries.map(([key, val], i) => {
+        const last = i === entries.length - 1
+        return (
+          <Fragment key={key}>
+            {indent}
+            {!isArray && <><span className="text-accent">&quot;{key}&quot;</span>{': '}</>}
+            <Value value={val} depth={depth + 1} isLast={last} />
+            {'\n'}
+          </Fragment>
+        )
+      })}
+      {closingIndent}{close}{comma}
+    </>
+  )
+}
+
+function Primitive({ value }: { value: unknown }) {
+  if (typeof value === 'string') return <span className="text-green">&quot;{value}&quot;</span>
+  if (typeof value === 'number') return <span className="text-yellow">{value}</span>
+  if (typeof value === 'boolean') return <span className="text-purple">{String(value)}</span>
+  return <span className="text-text-2">{String(value)}</span>
 }
 
 function tryParse(str: string): unknown {

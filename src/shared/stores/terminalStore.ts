@@ -14,10 +14,12 @@ interface TerminalState {
   commandHistory: string[]
   historyIndex: number
   activeTab: TerminalTab
+  unread: boolean
   addEntry: (type: TerminalEntry['type'], text: string) => void
   addCommand: (command: string) => void
   navigateHistory: (direction: 'up' | 'down') => string
   setActiveTab: (tab: TerminalTab) => void
+  markRead: () => void
   clear: () => void
 }
 
@@ -28,6 +30,7 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   commandHistory: [],
   historyIndex: -1,
   activeTab: 'console',
+  unread: false,
 
   addEntry: (type, text) => {
     const entry: TerminalEntry = {
@@ -36,7 +39,10 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       text,
       timestamp: new Date().toISOString(),
     }
-    set((s) => ({ entries: [...s.entries, entry] }))
+    set((s) => ({
+      entries: [...s.entries, entry],
+      unread: true,
+    }))
   },
 
   addCommand: (command) => {
@@ -60,5 +66,7 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
 
   setActiveTab: (tab) => set({ activeTab: tab }),
 
-  clear: () => set({ entries: [], historyIndex: -1 }),
+  markRead: () => set({ unread: false }),
+
+  clear: () => set({ entries: [], historyIndex: -1, unread: false }),
 }))

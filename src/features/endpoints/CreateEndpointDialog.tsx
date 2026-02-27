@@ -25,7 +25,7 @@ const DEFAULT_MOCK_CONFIG: MockConfig = {
   response_type: 'static',
   status_code: 200,
   headers: { 'Content-Type': 'application/json' },
-  body: '{}',
+  body: '{\n\n}',
   delay: null,
   variations: [],
   strict_templates: false,
