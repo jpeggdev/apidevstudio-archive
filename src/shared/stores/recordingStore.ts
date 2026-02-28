@@ -73,7 +73,12 @@ export const useRecordingStore = create<RecordingState>((set, get) => ({
   },
 
   deleteSession: async (sessionId) => {
-    await recordingCommands.deleteAll(sessionId)
+    // No backend "delete session" command -- fetch recordings and delete each
+    let recordings = get().sessionRecordings[sessionId]
+    if (!recordings) {
+      recordings = await recordingCommands.getSessionRecordings(sessionId)
+    }
+    await Promise.all(recordings.map((r) => recordingCommands.delete(r.id)))
     set((s) => {
       const { [sessionId]: _, ...rest } = s.sessionRecordings
       const next = new Set(s.expandedSessionIds)
