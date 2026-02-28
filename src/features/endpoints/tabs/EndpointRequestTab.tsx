@@ -1,48 +1,48 @@
-import type { Endpoint, MockConfig, ProxyConfig } from '@/shared/types'
-import { KeyValueGrid } from '@/features/inspector/KeyValueGrid'
+import { useState, useEffect } from 'react'
+import type { Endpoint, ApiRequest } from '@/shared/types'
+import { requestCommands } from '@/services/tauri'
 
 export function EndpointRequestTab({ endpoint }: { endpoint: Endpoint }) {
-  const config = endpoint.config
+  const [request, setRequest] = useState<ApiRequest | null>(null)
+
+  useEffect(() => {
+    requestCommands
+      .list(endpoint.project_id, { starred_only: false, limit: 100 })
+      .then((requests) => {
+        const match = requests.find((r) => r.endpoint_id === endpoint.id)
+        setRequest(match ?? null)
+      })
+      .catch(() => {})
+  }, [endpoint.id, endpoint.project_id])
 
   return (
-    <div className="space-y-4 p-3">
-      <section>
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Endpoint</h3>
-        <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-          <span className="font-mono text-text-2">Method</span>
-          <span className="font-mono text-text-0">{endpoint.method}</span>
-          <span className="font-mono text-text-2">Path</span>
-          <span className="font-mono text-text-0">{endpoint.path}</span>
-          <span className="font-mono text-text-2">Type</span>
-          <span className="font-mono text-text-0 capitalize">{endpoint.endpoint_type}</span>
-        </div>
-      </section>
+    <div className="p-3">
+      <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[12px]">
+        <span className="font-mono text-text-2">Method</span>
+        <span className="font-mono font-semibold text-text-0">
+          {request?.method ?? endpoint.method}
+        </span>
 
-      {endpoint.endpoint_type === 'mock' && (
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Request Headers</h3>
-          <KeyValueGrid
-            entries={(config as MockConfig).headers}
-            emptyMessage="No headers configured"
-          />
-        </section>
-      )}
+        <span className="font-mono text-text-2">URL</span>
+        <span className="font-mono font-semibold text-text-0">
+          {request?.path ?? endpoint.path}
+        </span>
 
-      {endpoint.endpoint_type === 'proxy' && (
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Proxy Settings</h3>
-          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-            <span className="font-mono text-text-2">Target</span>
-            <span className="font-mono text-text-0">{(config as ProxyConfig).target_url}</span>
-            <span className="font-mono text-text-2">Timeout</span>
-            <span className="font-mono text-text-0">{(config as ProxyConfig).timeout}ms</span>
-            <span className="font-mono text-text-2">Change Origin</span>
-            <span className="font-mono text-text-0">{(config as ProxyConfig).change_origin ? 'Yes' : 'No'}</span>
-            <span className="font-mono text-text-2">Follow Redirects</span>
-            <span className="font-mono text-text-0">{(config as ProxyConfig).follow_redirects ? 'Yes' : 'No'}</span>
+        {request && Object.entries(request.headers).map(([key, value]) => (
+          <div key={key} className="contents">
+            <span className="font-mono text-text-2">{key}</span>
+            <span className="font-mono font-semibold text-text-0 break-all">{value}</span>
           </div>
-        </section>
-      )}
+        ))}
+
+        {!request && (
+          <div className="contents">
+            <span className="col-span-2 pt-2 text-[11px] text-text-2">
+              No captured requests yet
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

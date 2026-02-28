@@ -1,9 +1,18 @@
-import { Globe, Folder, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Globe, Folder, Plus, Layers } from 'lucide-react'
 import { useEnvironmentStore } from '@/shared/stores/environmentStore'
 import { useProjectStore } from '@/shared/stores'
 import { ListPanel, type ListPanelGroup } from '@/shared/components/ListPanel'
 import { Button } from '@/shared/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/components/ui/tooltip'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from '@/shared/components/ui/empty'
 import type { Environment } from '@/shared/types'
 
 export function EnvironmentListView() {
@@ -13,6 +22,7 @@ export function EnvironmentListView() {
   const selectEnvironment = useEnvironmentStore((s) => s.selectEnvironment)
   const createEnv = useEnvironmentStore((s) => s.create)
   const activeProject = useProjectStore((s) => s.activeProject)
+  const [creating, setCreating] = useState(false)
 
   const globalEnvs = environments.filter((e) => e.project_id === null)
   const projectEnvs = environments.filter((e) => e.project_id !== null)
@@ -22,13 +32,30 @@ export function EnvironmentListView() {
     { key: 'project', label: 'Project', icon: <Folder size={12} />, items: projectEnvs },
   ]
 
+  function uniqueName(base: string, projectId: string | null): string {
+    const scopeEnvs = environments.filter((e) => e.project_id === projectId)
+    const names = new Set(scopeEnvs.map((e) => e.name))
+    if (!names.has(base)) return base
+    let i = 2
+    while (names.has(`${base} ${i}`)) i++
+    return `${base} ${i}`
+  }
+
   async function handleCreate() {
-    const env = await createEnv({
-      name: 'New Environment',
-      project_id: activeProject?.id ?? null,
-      variables: [],
-    })
-    selectEnvironment(env.id)
+    if (creating) return
+    setCreating(true)
+    try {
+      const projectId = activeProject?.id ?? null
+      const name = uniqueName('New Environment', projectId)
+      const env = await createEnv({
+        name,
+        project_id: projectId,
+        variables: [],
+      })
+      selectEnvironment(env.id)
+    } finally {
+      setCreating(false)
+    }
   }
 
   return (
@@ -58,14 +85,32 @@ export function EnvironmentListView() {
                 onClick={handleCreate}
                 aria-label="New environment"
               >
-                <Plus size={14} />
+                <Plus size={14} aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>New environment</TooltipContent>
           </Tooltip>
         </div>
       }
-      emptyState="No environments yet"
+      emptyState={
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Layers aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>No environments</EmptyTitle>
+            <EmptyDescription>
+              Environments let you define variables like API keys and base URLs that can be swapped per context.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button size="sm" onClick={handleCreate}>
+              <Plus size={14} aria-hidden="true" />
+              Create New Environment
+            </Button>
+          </EmptyContent>
+        </Empty>
+      }
     />
   )
 }

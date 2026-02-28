@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import { useProjectStore } from '@/shared/stores'
+import { useEnvironmentStore } from '@/shared/stores/environmentStore'
 
 export function UrlPill() {
   const activeProject = useProjectStore((s) => s.activeProject)
+  const activeEnvId = useEnvironmentStore((s) => s.activeEnvironmentId)
+  const activeEnv = useEnvironmentStore((s) =>
+    s.environments.find((e) => e.id === s.activeEnvironmentId)
+  )
   const [copied, setCopied] = useState(false)
 
   const url = activeProject ? `http://localhost:${activeProject.port}` : null
@@ -29,9 +34,11 @@ export function UrlPill() {
           {copied ? 'Copied!' : 'Click to copy'}
         </span>
       </button>
-      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
-        staging
-      </span>
+      {activeEnv && (
+        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
+          {activeEnv.name}
+        </span>
+      )}
     </>
   )
 }
