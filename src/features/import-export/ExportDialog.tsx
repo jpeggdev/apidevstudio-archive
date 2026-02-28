@@ -1,110 +1,168 @@
-import { useState } from 'react'
-import { FileDown, FileText, Archive, Container } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog'
 import { useImportExportStore } from '@/shared/stores/importExportStore'
 import { useProjectStore } from '@/shared/stores'
+import { useLicenseStore } from '@/shared/stores/licenseStore'
 import { exportCommands } from '@/services/tauri'
+import { save } from '@tauri-apps/plugin-dialog'
+import { ExportFormatStep } from './export-steps/export-format-step'
+import { OpenapiExportPreview } from './export-steps/openapi-preview'
+import { ArchiveOptions } from './export-steps/archive-options'
+import { DockerOptions } from './export-steps/docker-options'
+import { ExportProgress } from './export-steps/export-progress'
+import { ExportResultView } from './export-steps/export-result'
+import type { ExportFormat } from '@/shared/stores/importExportStore'
 
-type ExportFormat = 'openapi-json' | 'openapi-yaml' | 'archive' | 'docker'
-
-const FORMAT_OPTIONS: { value: ExportFormat; label: string; icon: React.ReactNode }[] = [
-  { value: 'openapi-json', label: 'OpenAPI (JSON)', icon: <FileText size={16} /> },
-  { value: 'openapi-yaml', label: 'OpenAPI (YAML)', icon: <FileText size={16} /> },
-  { value: 'archive', label: 'Project Archive', icon: <Archive size={16} /> },
-  { value: 'docker', label: 'Docker Package', icon: <Container size={16} /> },
-]
+const STEP_TITLES: Record<string, string> = {
+  format: 'Export',
+  options: 'Options',
+  preview: 'Preview',
+  exporting: 'Exporting',
+  done: 'Result',
+}
 
 export function ExportDialog() {
   const isOpen = useImportExportStore((s) => s.exportOpen)
   const format = useImportExportStore((s) => s.exportFormat)
+  const step = useImportExportStore((s) => s.exportStep)
+  const exportResult = useImportExportStore((s) => s.exportResult)
   const closeExport = useImportExportStore((s) => s.closeExport)
   const setFormat = useImportExportStore((s) => s.setExportFormat)
+  const setStep = useImportExportStore((s) => s.setExportStep)
+  const setExportResult = useImportExportStore((s) => s.setExportResult)
+  const goBack = useImportExportStore((s) => s.exportGoBack)
   const activeProject = useProjectStore((s) => s.activeProject)
-  const [exporting, setExporting] = useState(false)
-  const [result, setResult] = useState<string | null>(null)
+  const canUse = useLicenseStore((s) => s.canUse)
 
-  async function handleExport() {
-    if (!format || !activeProject) return
-    setExporting(true)
-    try {
-      if (format === 'openapi-json' || format === 'openapi-yaml') {
-        const fmtStr = format === 'openapi-json' ? 'json' : 'yaml'
-        const exportResult = await exportCommands.openapi({
-          projectId: activeProject.id,
-          format: fmtStr,
-          filePath: '',
-        })
-        setResult(`Exported ${exportResult.endpointCount} endpoint(s) to ${exportResult.filePath}`)
-      } else if (format === 'archive') {
-        const exportResult = await exportCommands.archive({
-          projectId: activeProject.id,
-          includeRecordings: false,
-          includeRequests: false,
-          filePath: '',
-        })
-        setResult(`Exported project archive (${Math.round(exportResult.archiveSize / 1024)}KB)`)
-      } else if (format === 'docker') {
-        const exportResult = await exportCommands.docker({
-          projectId: activeProject.id,
-          directoryPath: '',
-          files: [],
-        })
-        setResult(`Docker package exported to ${exportResult.directoryPath}`)
-      }
-    } catch (e) {
-      setResult(`Error: ${e instanceof Error ? e.message : String(e)}`)
+  function handleFormatSelect(fmt: ExportFormat) {
+    if (!canUse('import_export')) return
+    setFormat(fmt)
+    // OpenAPI goes to preview step, others go to options
+    if (fmt === 'openapi-json' || fmt === 'openapi-yaml') {
+      setStep('preview')
     }
-    setExporting(false)
   }
+
+  async function handleOpenapiSave() {
+    if (!activeProject || !format) return
+    const fmtStr = format === 'openapi-json' ? 'json' : 'yaml'
+    const ext = fmtStr === 'json' ? 'json' : 'yaml'
+    const safeName = activeProject.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const filePath = await save({
+      defaultPath: `${safeName}.openapi.${ext}`,
+      filters: [{ name: `OpenAPI ${ext.toUpperCase()}`, extensions: [ext] }],
+    })
+    if (!filePath) return
+
+    setStep('exporting')
+    try {
+      const result = await exportCommands.openapi({
+        projectId: activeProject.id,
+        format: fmtStr,
+        filePath,
+      })
+      setExportResult({
+        success: result.success,
+        message: `Exported ${result.endpointCount} endpoint${result.endpointCount !== 1 ? 's' : ''} to ${result.filePath}`,
+      })
+    } catch (e) {
+      setExportResult({ success: false, message: e instanceof Error ? e.message : String(e) })
+    }
+    setStep('done')
+  }
+
+  async function handleArchiveExport(options: { includeRecordings: boolean; includeRequests: boolean }) {
+    if (!activeProject) return
+    const safeName = activeProject.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const filePath = await save({
+      defaultPath: `${safeName}.apidev.zip`,
+      filters: [{ name: 'Project Archive', extensions: ['zip'] }],
+    })
+    if (!filePath) return
+
+    setStep('exporting')
+    try {
+      const result = await exportCommands.archive({
+        projectId: activeProject.id,
+        includeRecordings: options.includeRecordings,
+        includeRequests: options.includeRequests,
+        filePath,
+      })
+      const size = result.archiveSize >= 1024 * 1024
+        ? `${(result.archiveSize / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.round(result.archiveSize / 1024)} KB`
+      setExportResult({
+        success: result.success,
+        message: `Exported to ${result.filePath} (${size}, ${result.endpointCount} endpoints${result.recordingCount ? `, ${result.recordingCount} recordings` : ''}${result.requestCount ? `, ${result.requestCount} requests` : ''})`,
+      })
+    } catch (e) {
+      setExportResult({ success: false, message: e instanceof Error ? e.message : String(e) })
+    }
+    setStep('done')
+  }
+
+  async function handleDockerExport(directoryPath: string) {
+    if (!activeProject) return
+    setStep('exporting')
+    try {
+      const result = await exportCommands.docker({
+        projectId: activeProject.id,
+        directoryPath,
+        files: [],
+      })
+      setExportResult({
+        success: result.success,
+        message: `Docker package exported to ${result.directoryPath} (${result.fileCount} file${result.fileCount !== 1 ? 's' : ''})`,
+      })
+    } catch (e) {
+      setExportResult({ success: false, message: e instanceof Error ? e.message : String(e) })
+    }
+    setStep('done')
+  }
+
+  const canGoBack = step === 'options' || step === 'preview'
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && closeExport()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-[14px]">Export</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-[14px]">
+            {canGoBack && (
+              <button type="button" onClick={goBack} className="rounded p-0.5 hover:bg-bg-hover" aria-label="Go back">
+                <ArrowLeft size={14} aria-hidden="true" />
+              </button>
+            )}
+            {STEP_TITLES[step] ?? 'Export'}
+          </DialogTitle>
         </DialogHeader>
 
-        {!format && !result && (
-          <div className="grid grid-cols-2 gap-2">
-            {FORMAT_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setFormat(opt.value)}
-                className="flex items-center gap-2 rounded-md border border-border p-3 text-left text-[12px] text-text-1 hover:border-accent hover:bg-accent/5"
-              >
-                {opt.icon}
-                {opt.label}
-              </button>
-            ))}
-          </div>
+        {step === 'format' && (
+          <ExportFormatStep onSelect={handleFormatSelect} />
         )}
 
-        {format && !result && (
-          <div className="space-y-3">
-            <p className="text-[12px] text-text-1">
-              Export as {FORMAT_OPTIONS.find((o) => o.value === format)?.label}
-            </p>
-            <button
-              onClick={handleExport}
-              disabled={exporting}
-              className="flex w-full items-center justify-center gap-2 rounded bg-accent px-3 py-2 text-[12px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
-            >
-              <FileDown size={14} />
-              {exporting ? 'Exporting...' : 'Export'}
-            </button>
-          </div>
+        {step === 'preview' && (format === 'openapi-json' || format === 'openapi-yaml') && activeProject && (
+          <OpenapiExportPreview
+            projectId={activeProject.id}
+            format={format === 'openapi-json' ? 'json' : 'yaml'}
+            onSave={handleOpenapiSave}
+            onBack={goBack}
+          />
         )}
 
-        {result && (
-          <div className="space-y-3">
-            <p className="text-[12px] text-text-0">{result}</p>
-            <button
-              onClick={closeExport}
-              className="w-full rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90"
-            >
-              Done
-            </button>
-          </div>
+        {step === 'options' && format === 'archive' && (
+          <ArchiveOptions onConfirm={handleArchiveExport} onBack={goBack} />
+        )}
+
+        {step === 'options' && format === 'docker' && (
+          <DockerOptions onConfirm={handleDockerExport} onBack={goBack} />
+        )}
+
+        {step === 'exporting' && (
+          <ExportProgress />
+        )}
+
+        {step === 'done' && exportResult && (
+          <ExportResultView result={exportResult} onClose={closeExport} />
         )}
       </DialogContent>
     </Dialog>
