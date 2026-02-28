@@ -11,6 +11,7 @@ interface RecordingState {
   loading: boolean
 
   load: (projectId: string) => Promise<void>
+  refresh: (projectId: string) => Promise<void>
   selectSession: (sessionId: string) => void
   selectRecording: (sessionId: string, recordingId: string) => void
   expandSession: (sessionId: string) => Promise<void>
@@ -35,6 +36,15 @@ export const useRecordingStore = create<RecordingState>((set, get) => ({
     } catch (e) {
       console.error('Failed to load recording sessions:', e)
       set({ loading: false })
+    }
+  },
+
+  refresh: async (projectId) => {
+    try {
+      const sessions = await recordingCommands.getSessions(projectId)
+      set({ sessions })
+    } catch {
+      // Silent refresh -- ignore errors
     }
   },
 
