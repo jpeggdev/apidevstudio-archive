@@ -1,10 +1,19 @@
+import { useState } from 'react'
 import { useRecordingStore } from '@/shared/stores'
 import { DetailPanel, DetailEmptyState } from '@/shared/components/DetailPanel'
 import { MethodBadge, StatusBadge } from '@/features/inspector/badges'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { Button } from '@/shared/components/ui/button'
+import { ReplayDialog } from './ReplayDialog'
+import { GenerateMockDialog } from './GenerateMockDialog'
 
-function SessionSummary({ sessionId }: { sessionId: string }) {
+interface SessionSummaryProps {
+  sessionId: string
+  onReplay: (sessionId: string) => void
+  onGenerateMock: (endpointId: string) => void
+}
+
+function SessionSummary({ sessionId, onReplay, onGenerateMock }: SessionSummaryProps) {
   const session = useRecordingStore((s) =>
     s.sessions.find((sess) => sess.session_id === sessionId)
   )
@@ -24,6 +33,16 @@ function SessionSummary({ sessionId }: { sessionId: string }) {
         <div>
           <div className="mb-1 text-[10px] font-semibold uppercase text-text-2">Endpoints</div>
           <div className="text-text-1">{session.endpoint_ids.length} endpoint(s)</div>
+        </div>
+        <div className="flex gap-2 border-t border-border pt-3">
+          <Button size="sm" onClick={() => onReplay(sessionId)}>
+            Replay Session
+          </Button>
+          {session.endpoint_ids[0] && (
+            <Button size="sm" variant="outline" onClick={() => onGenerateMock(session.endpoint_ids[0])}>
+              Generate Mock
+            </Button>
+          )}
         </div>
       </div>
     </DetailPanel>
@@ -59,7 +78,13 @@ function BodyBlock({ body, label }: { body: string | null; label: string }) {
   )
 }
 
-function RecordingDetail({ recordingId, sessionId }: { recordingId: string; sessionId: string }) {
+interface RecordingDetailProps {
+  recordingId: string
+  sessionId: string
+  onGenerateMock: (endpointId: string) => void
+}
+
+function RecordingDetail({ recordingId, sessionId, onGenerateMock }: RecordingDetailProps) {
   const recording = useRecordingStore((s) =>
     s.sessionRecordings[sessionId]?.find((r) => r.id === recordingId)
   )
@@ -93,10 +118,20 @@ function RecordingDetail({ recordingId, sessionId }: { recordingId: string; sess
             <span className="text-[10px] text-text-2">
               {new Date(recording.timestamp).toLocaleString()}
             </span>
+            {recording.endpoint_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                onClick={() => onGenerateMock(recording.endpoint_id!)}
+              >
+                Generate Mock
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
-              className="ml-auto text-red hover:text-red"
+              className={recording.endpoint_id ? 'text-red hover:text-red' : 'ml-auto text-red hover:text-red'}
               onClick={() => deleteRecording(recordingId, sessionId)}
             >
               Delete
@@ -111,14 +146,47 @@ function RecordingDetail({ recordingId, sessionId }: { recordingId: string; sess
 export function RecordingDetailView() {
   const selectedSessionId = useRecordingStore((s) => s.selectedSessionId)
   const selectedRecordingId = useRecordingStore((s) => s.selectedRecordingId)
+  const [replaySessionId, setReplaySessionId] = useState<string | null>(null)
+  const [mockEndpointId, setMockEndpointId] = useState<string | null>(null)
 
+  let content: React.ReactNode
   if (selectedRecordingId && selectedSessionId) {
-    return <RecordingDetail recordingId={selectedRecordingId} sessionId={selectedSessionId} />
+    content = (
+      <RecordingDetail
+        recordingId={selectedRecordingId}
+        sessionId={selectedSessionId}
+        onGenerateMock={(eid) => setMockEndpointId(eid)}
+      />
+    )
+  } else if (selectedSessionId) {
+    content = (
+      <SessionSummary
+        sessionId={selectedSessionId}
+        onReplay={(sid) => setReplaySessionId(sid)}
+        onGenerateMock={(eid) => setMockEndpointId(eid)}
+      />
+    )
+  } else {
+    content = <DetailEmptyState message="Select a session or recording" />
   }
 
-  if (selectedSessionId) {
-    return <SessionSummary sessionId={selectedSessionId} />
-  }
-
-  return <DetailEmptyState message="Select a session or recording" />
+  return (
+    <>
+      {content}
+      {replaySessionId && (
+        <ReplayDialog
+          open={!!replaySessionId}
+          onOpenChange={(open) => { if (!open) setReplaySessionId(null) }}
+          sessionId={replaySessionId}
+        />
+      )}
+      {mockEndpointId && (
+        <GenerateMockDialog
+          open={!!mockEndpointId}
+          onOpenChange={(open) => { if (!open) setMockEndpointId(null) }}
+          proxyEndpointId={mockEndpointId}
+        />
+      )}
+    </>
+  )
 }

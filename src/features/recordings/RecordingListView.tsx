@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChevronRight, ChevronDown } from 'lucide-react'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import {
@@ -8,6 +9,8 @@ import {
 } from '@/shared/components/ui/context-menu'
 import { MethodBadge } from '@/features/inspector/badges'
 import { useRecordingStore } from '@/shared/stores'
+import { ReplayDialog } from './ReplayDialog'
+import { GenerateMockDialog } from './GenerateMockDialog'
 import type { RecordingSession } from '@/shared/types'
 
 function formatDate(iso: string): string {
@@ -19,7 +22,13 @@ function formatDate(iso: string): string {
   })
 }
 
-function SessionRow({ session }: { session: RecordingSession }) {
+interface SessionRowProps {
+  session: RecordingSession
+  onReplay: (sessionId: string) => void
+  onGenerateMock: (endpointId: string) => void
+}
+
+function SessionRow({ session, onReplay, onGenerateMock }: SessionRowProps) {
   const selectedSessionId = useRecordingStore((s) => s.selectedSessionId)
   const expandedSessionIds = useRecordingStore((s) => s.expandedSessionIds)
   const selectSession = useRecordingStore((s) => s.selectSession)
@@ -120,6 +129,11 @@ function SessionRow({ session }: { session: RecordingSession }) {
                   </button>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
+                  {rec.endpoint_id && (
+                    <ContextMenuItem onClick={() => onGenerateMock(rec.endpoint_id!)}>
+                      Generate Mock
+                    </ContextMenuItem>
+                  )}
                   <ContextMenuItem
                     onClick={() =>
                       deleteRecording(rec.id, session.session_id)
@@ -133,6 +147,14 @@ function SessionRow({ session }: { session: RecordingSession }) {
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <ContextMenuItem onClick={() => onReplay(session.session_id)}>
+          Replay Session
+        </ContextMenuItem>
+        {session.endpoint_ids[0] && (
+          <ContextMenuItem onClick={() => onGenerateMock(session.endpoint_ids[0])}>
+            Generate Mock
+          </ContextMenuItem>
+        )}
         <ContextMenuItem onClick={() => deleteSession(session.session_id)}>
           Delete Session
         </ContextMenuItem>
@@ -144,6 +166,8 @@ function SessionRow({ session }: { session: RecordingSession }) {
 export function RecordingListView() {
   const sessions = useRecordingStore((s) => s.sessions)
   const loading = useRecordingStore((s) => s.loading)
+  const [replaySessionId, setReplaySessionId] = useState<string | null>(null)
+  const [mockEndpointId, setMockEndpointId] = useState<string | null>(null)
 
   if (loading) {
     return (
@@ -168,11 +192,30 @@ export function RecordingListView() {
             </div>
           ) : (
             sessions.map((session) => (
-              <SessionRow key={session.session_id} session={session} />
+              <SessionRow
+                key={session.session_id}
+                session={session}
+                onReplay={(sid) => setReplaySessionId(sid)}
+                onGenerateMock={(eid) => setMockEndpointId(eid)}
+              />
             ))
           )}
         </div>
       </ScrollArea>
+      {replaySessionId && (
+        <ReplayDialog
+          open={!!replaySessionId}
+          onOpenChange={(open) => { if (!open) setReplaySessionId(null) }}
+          sessionId={replaySessionId}
+        />
+      )}
+      {mockEndpointId && (
+        <GenerateMockDialog
+          open={!!mockEndpointId}
+          onOpenChange={(open) => { if (!open) setMockEndpointId(null) }}
+          proxyEndpointId={mockEndpointId}
+        />
+      )}
     </div>
   )
 }
