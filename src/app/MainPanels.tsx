@@ -3,11 +3,12 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/shared/components/ui/resizable"
-import { Rnd } from 'react-rnd'
-import { useUiStore, useEndpointStore, type PanelId, type PanelMode } from '@/shared/stores'
+import { useUiStore, type PanelId, type PanelMode } from '@/shared/stores'
 import { PanelWrapper } from '@/shared/components/PanelWrapper'
-import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
+import { EndpointSidebar } from '@/features/endpoints/EndpointSidebar'
 import { RequestFeed } from '@/features/feed/RequestFeed'
+import { EnvironmentListView } from '@/features/environments/EnvironmentListView'
+import { RecordingListView } from '@/features/recordings/RecordingListView'
 import { InspectorPanel } from '@/features/inspector/InspectorPanel'
 import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
@@ -22,13 +23,18 @@ const panelTitles: Record<PanelId, string> = {
 
 function MainViewContent() {
   const activeSection = useUiStore((s) => s.activeSection)
-  const selectedEndpointId = useEndpointStore((s) => s.selectedEndpointId)
 
-  if (activeSection === 'endpoints' && selectedEndpointId) {
-    return <EndpointConfig />
+  if (activeSection === 'endpoints') {
+    return <EndpointSidebar />
   }
   if (activeSection === 'feed') {
     return <RequestFeed />
+  }
+  if (activeSection === 'environments') {
+    return <EnvironmentListView />
+  }
+  if (activeSection === 'recordings') {
+    return <RecordingListView />
   }
   return (
     <div className="flex h-full items-center justify-center text-[12px] text-text-2">
@@ -62,77 +68,12 @@ function MinimizedTabs() {
   )
 }
 
-function DetachedPanelOverlay({ id }: { id: PanelId }) {
-  const panel = useUiStore((s) => s.panels[id])
-  const updateDetachedRect = useUiStore((s) => s.updateDetachedRect)
-
-  if (panel.mode !== 'detached' || !panel.detachedRect) return null
-
-  const { x, y, width, height } = panel.detachedRect
-
-  return (
-    <Rnd
-      position={{ x, y }}
-      size={{ width, height }}
-      minWidth={300}
-      minHeight={200}
-      bounds="parent"
-      className="z-50 overflow-hidden rounded-lg border border-border bg-bg-surface shadow-lg"
-      onDragStop={(_e, d) => {
-        updateDetachedRect(id, { x: d.x, y: d.y, width, height })
-      }}
-      onResizeStop={(_e, _dir, ref, _delta, pos) => {
-        updateDetachedRect(id, {
-          x: pos.x,
-          y: pos.y,
-          width: parseInt(ref.style.width, 10),
-          height: parseInt(ref.style.height, 10),
-        })
-      }}
-      dragHandleClassName="panel-drag-handle"
-    >
-      <PanelWrapper id={id} title={panelTitles[id]} dragHandle>
-        {id === 'main' && <MainViewContent />}
-        {id === 'inspector' && <InspectorPanel />}
-        {id === 'terminal' && <TerminalPanel />}
-      </PanelWrapper>
-    </Rnd>
-  )
-}
-
 export function MainPanels() {
   const panels = useUiStore((s) => s.panels)
 
   const mainMode = panels.main.mode
   const inspectorMode = panels.inspector.mode
   const terminalMode = panels.terminal.mode
-
-  // If any panel is maximized, only render that panel
-  const maximizedId = (Object.entries(panels) as [PanelId, { mode: PanelMode }][])
-    .find(([, p]) => p.mode === 'maximized')?.[0]
-
-  if (maximizedId) {
-    return (
-      <div className="flex h-full flex-col">
-        <header className="flex h-11 shrink-0 items-center gap-3 px-4 bg-bg-surface">
-          <UrlPill />
-          <div className="ml-auto"><ServerStatus /></div>
-        </header>
-        <div className="relative min-h-0 flex-1">
-          <PanelWrapper id={maximizedId} title={panelTitles[maximizedId]}>
-            {maximizedId === 'main' && <MainViewContent />}
-            {maximizedId === 'inspector' && <InspectorPanel />}
-            {maximizedId === 'terminal' && <TerminalPanel />}
-          </PanelWrapper>
-
-          {panels.main.mode === 'detached' && <DetachedPanelOverlay id="main" />}
-          {panels.inspector.mode === 'detached' && <DetachedPanelOverlay id="inspector" />}
-          {panels.terminal.mode === 'detached' && <DetachedPanelOverlay id="terminal" />}
-        </div>
-        <MinimizedTabs />
-      </div>
-    )
-  }
 
   const showMain = mainMode === 'normal'
   const showInspector = inspectorMode === 'normal'
@@ -141,7 +82,7 @@ export function MainPanels() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-11 shrink-0 items-center gap-3 px-4 bg-bg-surface">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-4 bg-bg-surface">
         <UrlPill />
         <div className="ml-auto"><ServerStatus /></div>
       </header>
@@ -167,9 +108,6 @@ export function MainPanels() {
           </PanelWrapper>
         ) : null}
 
-        {panels.main.mode === 'detached' && <DetachedPanelOverlay id="main" />}
-        {panels.inspector.mode === 'detached' && <DetachedPanelOverlay id="inspector" />}
-        {panels.terminal.mode === 'detached' && <DetachedPanelOverlay id="terminal" />}
       </div>
 
       <MinimizedTabs />
