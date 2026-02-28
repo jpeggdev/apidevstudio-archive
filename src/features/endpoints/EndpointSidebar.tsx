@@ -5,6 +5,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { useEndpointStore, useProjectStore } from '@/shared/stores'
 import { EndpointGroup } from './EndpointGroup'
+import { CreateEndpointDialog } from './CreateEndpointDialog'
 import type { EndpointType } from '@/shared/types'
 
 const TAB_LABELS: Record<EndpointType, string> = {
@@ -15,11 +16,8 @@ const TAB_LABELS: Record<EndpointType, string> = {
 
 const ENDPOINT_TYPES: EndpointType[] = ['mock', 'proxy', 'webhook']
 
-interface EndpointSidebarProps {
-  onCreateClick: () => void
-}
-
-export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
+export function EndpointSidebar() {
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const activeProject = useProjectStore((s) => s.activeProject)
   const endpoints = useEndpointStore((s) => s.endpoints)
   const search = useEndpointStore((s) => s.search)
@@ -85,7 +83,7 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
           variant="ghost"
           size="icon"
           className="h-7 w-7 shrink-0"
-          onClick={onCreateClick}
+          onClick={() => setCreateDialogOpen(true)}
           disabled={!activeProject}
           aria-label="Create endpoint"
         >
@@ -104,7 +102,7 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
               variant="outline"
               size="sm"
               className="text-xs"
-              onClick={onCreateClick}
+              onClick={() => setCreateDialogOpen(true)}
               disabled={!activeProject}
             >
               <Plus size={14} className="mr-1" />
@@ -113,6 +111,10 @@ export function EndpointSidebar({ onCreateClick }: EndpointSidebarProps) {
           </div>
         )}
       </div>
+      <CreateEndpointDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+      />
     </div>
   )
 }

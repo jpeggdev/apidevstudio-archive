@@ -179,16 +179,15 @@ export function RecordingListView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-2">
-          Recordings
-        </span>
-      </div>
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-1 py-1">
           {sessions.length === 0 ? (
-            <div className="px-3 py-6 text-center text-[12px] text-text-2">
-              No recording sessions
+            <div className="px-3 py-8 text-center text-[12px] leading-relaxed text-text-2">
+              <p className="mb-2 font-medium text-text-1">No recordings yet</p>
+              <p>
+                Enable <span className="font-medium text-text-1">Record Responses</span> on
+                a Proxy endpoint, then send requests through it while the server is running.
+              </p>
             </div>
           ) : (
             sessions.map((session) => (

@@ -14,9 +14,9 @@ export function EndpointItem({ endpoint }: EndpointItemProps) {
 
   return (
     <button
-      className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] ${
+      className={`group flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] ${
         isSelected
-          ? 'bg-accent text-accent-foreground'
+          ? 'bg-accent/10 text-text-0'
           : 'text-text-1 hover:bg-bg-hover'
       } ${!endpoint.enabled ? 'opacity-50' : ''}`}
       onClick={() => selectEndpoint(endpoint.id)}
@@ -26,11 +26,11 @@ export function EndpointItem({ endpoint }: EndpointItemProps) {
         isWebhook={endpoint.endpoint_type === 'webhook'}
         enabled={endpoint.enabled}
       />
-      <span className="truncate flex-1">{endpoint.name || endpoint.path}</span>
+      <span className="truncate flex-1 font-mono">{endpoint.path || endpoint.name}</span>
       <button
         className={`shrink-0 h-3 w-6 rounded-full transition-colors ${
-          endpoint.enabled ? 'bg-green-500' : 'bg-zinc-400'
-        }`}
+          isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        } ${endpoint.enabled ? 'bg-green-500' : 'bg-zinc-400'}`}
         onClick={(e) => {
           e.stopPropagation()
           toggleEnabled(endpoint.id)

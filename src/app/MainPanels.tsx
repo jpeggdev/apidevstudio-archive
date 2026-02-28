@@ -14,6 +14,17 @@ import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
 
+const sectionTitles: Record<string, string> = {
+  endpoints: 'Endpoints',
+  feed: 'Request Feed',
+  recordings: 'Recordings',
+  flows: 'Flows',
+  environments: 'Environments',
+  'import-export': 'Import / Export',
+  tunnel: 'Tunnel',
+  settings: 'Settings',
+}
+
 const panelTitles: Record<PanelId, string> = {
   main: 'Main View',
   inspector: 'Inspector',
@@ -46,6 +57,7 @@ function MainViewContent() {
 function MinimizedTabs() {
   const panels = useUiStore((s) => s.panels)
   const restorePanel = useUiStore((s) => s.restorePanel)
+  const activeSection = useUiStore((s) => s.activeSection)
 
   const minimized = (Object.entries(panels) as [PanelId, { mode: PanelMode }][])
     .filter(([, p]) => p.mode === 'minimized')
@@ -61,7 +73,7 @@ function MinimizedTabs() {
           onClick={() => restorePanel(id)}
           className="rounded-md px-2 py-0.5 text-[11px] text-text-2 hover:bg-bg-hover hover:text-text-0"
         >
-          {panelTitles[id]}
+          {id === 'main' ? (sectionTitles[activeSection] ?? panelTitles[id]) : panelTitles[id]}
         </button>
       ))}
     </div>
@@ -116,11 +128,14 @@ export function MainPanels() {
 }
 
 function TopRow({ showMain, showInspector }: { showMain: boolean; showInspector: boolean }) {
+  const activeSection = useUiStore((s) => s.activeSection)
+  const mainTitle = sectionTitles[activeSection] ?? 'Main View'
+
   if (showMain && showInspector) {
     return (
       <ResizablePanelGroup orientation="horizontal">
         <ResizablePanel defaultSize={55} minSize={30}>
-          <PanelWrapper id="main" title="Main View">
+          <PanelWrapper id="main" title={mainTitle}>
             <MainViewContent />
           </PanelWrapper>
         </ResizablePanel>
@@ -136,7 +151,7 @@ function TopRow({ showMain, showInspector }: { showMain: boolean; showInspector:
 
   if (showMain) {
     return (
-      <PanelWrapper id="main" title="Main View">
+      <PanelWrapper id="main" title={mainTitle}>
         <MainViewContent />
       </PanelWrapper>
     )

@@ -1,5 +1,5 @@
 export { useUiStore } from './uiStore'
-export type { SidebarSection, PanelId, PanelMode, PanelState, DetachedRect } from './uiStore'
+export type { SidebarSection, PanelId, PanelMode, PanelState } from './uiStore'
 export { useSettingsStore } from './settingsStore'
 export { useProjectStore } from './projectStore'
 export { useEndpointStore } from './endpointStore'
