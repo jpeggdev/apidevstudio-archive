@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { useServerStore, useFeedStore } from '@/shared/stores'
+import { useServerStore, useFeedStore, useRecordingStore, useProjectStore } from '@/shared/stores'
 import type { RequestSummary } from '@/shared/types'
 
 interface ServerStatusPayload {
@@ -25,13 +25,16 @@ export function useEventSubscriptions() {
         }),
         await listen<RequestSummary>('request-logged', (event) => {
           useFeedStore.getState().addRequest(event.payload)
+        }),
+        await listen('recording-capture', () => {
+          const projectId = useProjectStore.getState().activeProject?.id
+          if (projectId) useRecordingStore.getState().load(projectId)
         })
       )
 
       // Future event subscriptions:
       // - 'tunnel-status-changed' -> tunnelStore.setStatus
       // - 'flow-step-progress' -> flowStore.updateStepProgress
-      // - 'recording-capture' -> recordingStore.addCapture
       // - 'endpoint-reloaded' -> endpointStore.reloadEndpoint
     }
 
