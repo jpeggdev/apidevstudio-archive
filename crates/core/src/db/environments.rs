@@ -208,6 +208,23 @@ impl Database {
             )?;
         }
 
+        if let Some(project_id) = &data.project_id {
+            match project_id {
+                Some(pid) => {
+                    conn.execute(
+                        "UPDATE environments SET project_id = ?1, updated_at = ?2 WHERE id = ?3",
+                        params![pid, &now, id_str],
+                    )?;
+                }
+                None => {
+                    conn.execute(
+                        "UPDATE environments SET project_id = NULL, updated_at = ?1 WHERE id = ?2",
+                        params![&now, id_str],
+                    )?;
+                }
+            }
+        }
+
         drop(conn);
         self.get_environment(id_str)
     }

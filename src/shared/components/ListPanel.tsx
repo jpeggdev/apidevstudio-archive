@@ -15,7 +15,7 @@ interface ListPanelProps<T> {
   renderItem: (item: T) => ReactNode
   getItemId: (item: T) => string
   toolbar?: ReactNode
-  emptyState?: string
+  emptyState?: ReactNode
 }
 
 export function ListPanel<T>({
@@ -39,9 +39,9 @@ export function ListPanel<T>({
             </div>
           )}
           {!hasItems && (
-            <div className="px-3 py-6 text-center text-[12px] text-text-2">
-              {emptyState}
-            </div>
+            typeof emptyState === 'string'
+              ? <div className="px-3 py-6 text-center text-[12px] text-text-2">{emptyState}</div>
+              : emptyState
           )}
 
           {groups.map((group) => {

@@ -1,91 +1,61 @@
-import type { Endpoint, MockConfig, ProxyConfig, WebhookConfig } from '@/shared/types'
-import { KeyValueGrid } from '@/features/inspector/KeyValueGrid'
-import { JsonViewer } from '@/features/inspector/JsonViewer'
+import { useState, useEffect } from 'react'
+import type { Endpoint, ApiRequest } from '@/shared/types'
+import { requestCommands } from '@/services/tauri'
+
+const STATUS_TEXT: Record<number, string> = {
+  200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content',
+  301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified',
+  400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden',
+  404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict',
+  422: 'Unprocessable Entity', 429: 'Too Many Requests',
+  500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable',
+}
+
+function statusColor(code: number): string {
+  if (code >= 500) return 'text-red'
+  if (code >= 400) return 'text-yellow'
+  if (code >= 300) return 'text-text-1'
+  return 'text-green'
+}
 
 export function EndpointResponseTab({ endpoint }: { endpoint: Endpoint }) {
-  const config = endpoint.config
+  const [request, setRequest] = useState<ApiRequest | null>(null)
 
-  if (endpoint.endpoint_type === 'mock') {
-    const mock = config as MockConfig
+  useEffect(() => {
+    requestCommands
+      .list(endpoint.project_id, { starred_only: false, limit: 100 })
+      .then((requests) => {
+        const match = requests.find((r) => r.endpoint_id === endpoint.id)
+        setRequest(match ?? null)
+      })
+      .catch(() => {})
+  }, [endpoint.id, endpoint.project_id])
+
+  if (!request) {
     return (
-      <div className="space-y-4 p-3">
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Response</h3>
-          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-            <span className="font-mono text-text-2">Status</span>
-            <span className="font-mono text-text-0">{mock.status_code}</span>
-            <span className="font-mono text-text-2">Type</span>
-            <span className="font-mono text-text-0 capitalize">{mock.response_type}</span>
-            {mock.delay !== null && (
-              <>
-                <span className="font-mono text-text-2">Delay</span>
-                <span className="font-mono text-text-0">{mock.delay}ms</span>
-              </>
-            )}
-          </div>
-        </section>
-
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Response Headers</h3>
-          <KeyValueGrid entries={mock.headers} emptyMessage="No headers" />
-        </section>
-
-        {mock.body && (
-          <section>
-            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Response Body</h3>
-            <JsonViewer data={mock.body} />
-          </section>
-        )}
+      <div className="p-3 text-[11px] text-text-2">
+        No captured responses yet
       </div>
     )
   }
 
-  if (endpoint.endpoint_type === 'proxy') {
-    const proxy = config as ProxyConfig
-    return (
-      <div className="space-y-4 p-3">
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Proxy Response</h3>
-          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-            <span className="font-mono text-text-2">Mode</span>
-            <span className="font-mono text-text-0 capitalize">{proxy.mode}</span>
-            <span className="font-mono text-text-2">Recording</span>
-            <span className="font-mono text-text-0">{proxy.record_responses ? 'Enabled' : 'Disabled'}</span>
-            {proxy.path_rewrite && (
-              <>
-                <span className="font-mono text-text-2">Path Rewrite</span>
-                <span className="font-mono text-text-0">{proxy.path_rewrite}</span>
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-    )
-  }
+  const statusText = STATUS_TEXT[request.status_code] ?? ''
 
-  const webhook = config as WebhookConfig
   return (
-    <div className="space-y-4 p-3">
-      <section>
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Webhook Response</h3>
-        <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-          <span className="font-mono text-text-2">Auto Respond</span>
-          <span className="font-mono text-text-0">{webhook.auto_respond ? 'Yes' : 'No'}</span>
-          {webhook.forward_to && (
-            <>
-              <span className="font-mono text-text-2">Forward To</span>
-              <span className="font-mono text-text-0">{webhook.forward_to}</span>
-            </>
-          )}
-        </div>
-      </section>
+    <div className="p-3">
+      <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[12px]">
+        <span className="font-mono text-text-2">Status</span>
+        <span className={`font-mono font-bold ${statusColor(request.status_code)}`}>
+          {request.status_code}{statusText ? ` ${statusText}` : ''}
+        </span>
 
-      {webhook.response_body && (
-        <section>
-          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-2">Response Body</h3>
-          <JsonViewer data={webhook.response_body} />
-        </section>
-      )}
+        {request.response_headers && Object.entries(request.response_headers).map(([key, value]) => (
+          <div key={key} className="contents">
+            <span className="font-mono text-text-2">{key}</span>
+            <span className="font-mono font-semibold text-text-0 break-all">{value}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

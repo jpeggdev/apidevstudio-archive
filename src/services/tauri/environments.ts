@@ -12,6 +12,7 @@ export interface NewEnvironment {
 export interface UpdateEnvironmentData {
   name?: string;
   variables?: EnvironmentVariable[];
+  project_id?: string | null;
 }
 
 export const environmentCommands = {
