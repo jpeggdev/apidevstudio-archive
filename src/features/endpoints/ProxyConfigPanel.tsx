@@ -74,16 +74,9 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{endpoint.name}</span>
-          <span className="text-xs text-text-3">{endpoint.method} {endpoint.path}</span>
-        </div>
-        {dirty && <span className="text-xs text-yellow-500">Unsaved</span>}
-      </div>
-
+    <div>
       <div className="space-y-4 p-4">
+        {dirty && <span className="text-xs text-yellow-500">Unsaved</span>}
         <div className="space-y-2">
           <Label>Target URL</Label>
           <Input

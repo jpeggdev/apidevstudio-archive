@@ -6,12 +6,14 @@ import type { NewEnvironment, UpdateEnvironmentData } from '@/services/tauri/env
 interface EnvironmentState {
   environments: Environment[]
   activeEnvironmentId: string | null
+  selectedEnvironmentId: string | null
   loading: boolean
   load: (projectId?: string | null) => Promise<void>
   create: (data: NewEnvironment) => Promise<Environment>
   update: (id: string, data: UpdateEnvironmentData) => Promise<void>
   delete: (id: string) => Promise<void>
   setActive: (projectId: string, environmentId: string | null) => Promise<void>
+  selectEnvironment: (id: string | null) => void
   duplicate: (id: string, newName: string) => Promise<Environment>
   getResolvedVariables: () => Record<string, string>
 }
@@ -19,6 +21,7 @@ interface EnvironmentState {
 export const useEnvironmentStore = create<EnvironmentState>((set, get) => ({
   environments: [],
   activeEnvironmentId: null,
+  selectedEnvironmentId: null,
   loading: false,
 
   load: async (projectId) => {
@@ -56,12 +59,17 @@ export const useEnvironmentStore = create<EnvironmentState>((set, get) => ({
     set((s) => ({
       environments: s.environments.filter((e) => e.id !== id),
       activeEnvironmentId: s.activeEnvironmentId === id ? null : s.activeEnvironmentId,
+      selectedEnvironmentId: s.selectedEnvironmentId === id ? null : s.selectedEnvironmentId,
     }))
   },
 
   setActive: async (projectId, environmentId) => {
     await environmentCommands.setActive(projectId, environmentId)
     set({ activeEnvironmentId: environmentId })
+  },
+
+  selectEnvironment: (id) => {
+    set({ selectedEnvironmentId: id })
   },
 
   duplicate: async (id, newName) => {

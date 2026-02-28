@@ -1,7 +1,29 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Plus, Trash2, Eye, EyeOff } from 'lucide-react'
 import { useEnvironmentStore } from '@/shared/stores/environmentStore'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { Switch } from '@/shared/components/ui/switch'
+import { ScrollArea } from '@/shared/components/ui/scroll-area'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/components/ui/tooltip'
 import type { Environment, EnvironmentVariable } from '@/shared/types'
+
+interface InternalVariable extends EnvironmentVariable {
+  _id: string
+}
+
+let nextVarId = 0
+function assignId(): string {
+  return `var-${++nextVarId}`
+}
+
+function toInternal(vars: EnvironmentVariable[]): InternalVariable[] {
+  return vars.map((v) => ({ ...v, _id: assignId() }))
+}
+
+function toExternal(vars: InternalVariable[]): EnvironmentVariable[] {
+  return vars.map(({ _id: _, ...rest }) => rest)
+}
 
 interface EnvironmentEditorProps {
   environment: Environment
@@ -9,17 +31,17 @@ interface EnvironmentEditorProps {
 
 export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
   const update = useEnvironmentStore((s) => s.update)
-  const [variables, setVariables] = useState<EnvironmentVariable[]>(environment.variables)
+  const [variables, setVariables] = useState<InternalVariable[]>(() => toInternal(environment.variables))
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
-    setVariables(environment.variables)
+    setVariables(toInternal(environment.variables))
   }, [environment.id, environment.variables])
 
-  const save = useCallback((vars: EnvironmentVariable[]) => {
+  const save = useCallback((vars: InternalVariable[]) => {
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
-      update(environment.id, { variables: vars })
+      update(environment.id, { variables: toExternal(vars) })
     }, 500)
   }, [environment.id, update])
 
@@ -30,7 +52,7 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
   }
 
   function addVar() {
-    const next = [...variables, { key: '', value: '', is_secret: false, enabled: true }]
+    const next = [...variables, { _id: assignId(), key: '', value: '', is_secret: false, enabled: true }]
     setVariables(next)
   }
 
@@ -42,14 +64,7 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <h2 className="text-[13px] font-semibold text-text-0">{environment.name}</h2>
-        <span className="text-[11px] text-text-2">
-          {environment.project_id ? 'Project' : 'Global'}
-        </span>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <ScrollArea className="flex-1 min-h-0">
         <table className="w-full text-[12px]">
           <thead>
             <tr className="border-b border-border text-left text-[11px] text-text-2">
@@ -63,7 +78,7 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
           <tbody>
             {variables.map((v, i) => (
               <VariableRow
-                key={i}
+                key={v._id}
                 variable={v}
                 onChange={(patch) => updateVar(i, patch)}
                 onRemove={() => removeVar(i)}
@@ -77,16 +92,18 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
             No variables. Click + to add one.
           </div>
         )}
-      </div>
+      </ScrollArea>
 
       <div className="border-t border-border px-4 py-2">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs text-accent"
           onClick={addVar}
-          className="flex items-center gap-1 rounded px-2 py-1 text-[11px] text-accent hover:bg-accent/10"
         >
-          <Plus size={12} />
+          <Plus size={12} className="mr-1" />
           Add Variable
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -106,63 +123,70 @@ function VariableRow({
   return (
     <tr className="group border-b border-border">
       <td className="px-4 py-1">
-        <input
-          type="text"
+        <Input
+          className="h-7 border-none bg-transparent font-mono text-xs shadow-none"
           value={variable.key}
           onChange={(e) => onChange({ key: e.target.value })}
           placeholder="KEY"
-          className="w-full bg-transparent font-mono text-text-0 placeholder:text-text-2 focus:outline-none"
           spellCheck={false}
         />
       </td>
       <td className="px-2 py-1">
         <div className="flex items-center gap-1">
-          <input
+          <Input
             type={showValue ? 'text' : 'password'}
+            className="h-7 flex-1 border-none bg-transparent font-mono text-xs shadow-none"
             value={variable.value}
             onChange={(e) => onChange({ value: e.target.value })}
             placeholder="value"
-            className="flex-1 bg-transparent font-mono text-text-0 placeholder:text-text-2 focus:outline-none"
             spellCheck={false}
           />
           {variable.is_secret && (
-            <button
-              onClick={() => setShowValue(!showValue)}
-              className="text-text-2 hover:text-text-1"
-              aria-label={showValue ? 'Hide value' : 'Show value'}
-            >
-              {showValue ? <EyeOff size={12} /> : <Eye size={12} />}
-            </button>
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setShowValue(!showValue)}
+                  aria-label={showValue ? 'Hide value' : 'Show value'}
+                >
+                  {showValue ? <EyeOff size={12} /> : <Eye size={12} />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{showValue ? 'Hide value' : 'Show value'}</TooltipContent>
+            </Tooltip>
           )}
         </div>
       </td>
       <td className="px-2 py-1 text-center">
-        <input
-          type="checkbox"
+        <Switch
+          size="sm"
           checked={variable.is_secret}
-          onChange={(e) => {
-            onChange({ is_secret: e.target.checked })
-            if (e.target.checked) setShowValue(false)
+          onCheckedChange={(checked) => {
+            onChange({ is_secret: checked })
+            if (checked) setShowValue(false)
           }}
-          className="accent-accent"
+          aria-label="Toggle secret"
         />
       </td>
       <td className="px-2 py-1 text-center">
-        <input
-          type="checkbox"
+        <Switch
+          size="sm"
           checked={variable.enabled}
-          onChange={(e) => onChange({ enabled: e.target.checked })}
-          className="accent-accent"
+          onCheckedChange={(checked) => onChange({ enabled: checked })}
+          aria-label="Toggle enabled"
         />
       </td>
       <td className="px-1 py-1">
-        <button
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="text-transparent group-hover:text-text-2 hover:!text-red-500"
           onClick={onRemove}
-          className="flex h-5 w-5 items-center justify-center rounded text-transparent group-hover:text-text-2 hover:!text-red"
           aria-label="Remove variable"
         >
           <Trash2 size={12} />
-        </button>
+        </Button>
       </td>
     </tr>
   )

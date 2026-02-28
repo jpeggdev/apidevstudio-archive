@@ -6,6 +6,7 @@
 @theme {
   --font-mono:'SF Mono','Cascadia Code','JetBrains Mono',monospace;
   --font-sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --font-size: 13px;
   --radius: 6px;
   --radius-tile: 8px;
   --radius-badge: 3px;
@@ -54,7 +55,8 @@ html,
 body {
   height: 100%;
   overflow: hidden;
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--font-size);
   background: var(--bg-base);
   color: var(--text-0);
 }

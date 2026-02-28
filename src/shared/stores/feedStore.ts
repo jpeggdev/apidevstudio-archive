@@ -17,6 +17,7 @@ interface FeedState {
   filters: FeedFilters
   loading: boolean
   load: (projectId: string) => Promise<void>
+  refresh: (projectId: string) => Promise<void>
   addRequest: (request: RequestSummary) => void
   select: (id: string | null) => void
   setFilters: (filters: Partial<FeedFilters>) => void
@@ -85,6 +86,20 @@ export const useFeedStore = create<FeedState>((set, get) => ({
     } catch (e) {
       console.error('Failed to load requests:', e)
       set({ loading: false })
+    }
+  },
+
+  refresh: async (projectId) => {
+    try {
+      const results = await requestCommands.list(projectId, {
+        starred_only: false,
+        limit: 1000,
+      })
+      const summaries = results.map(toSummary)
+      const { filters } = get()
+      set({ requests: summaries, filtered: applyFilters(summaries, filters) })
+    } catch {
+      // Silent refresh -- ignore errors
     }
   },
 
