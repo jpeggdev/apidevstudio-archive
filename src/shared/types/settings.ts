@@ -26,7 +26,7 @@ export interface AppSettings {
   machine_id: string | null;
 }
 
-export type ProFeature = 'flows' | 'environments' | 'contracts' | 'tunnels' | 'multiple_windows';
+export type ProFeature = 'flows' | 'environments' | 'contracts' | 'tunnels' | 'multiple_windows' | 'import_export';
 
 export interface ServerStatus {
   is_running: boolean;
