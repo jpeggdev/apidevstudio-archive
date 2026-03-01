@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -65,21 +65,26 @@ function getDefaultConfig(type: EndpointType) {
 interface CreateEndpointDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  defaultType?: EndpointType
 }
 
-export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialogProps) {
+export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' }: CreateEndpointDialogProps) {
   const createEndpoint = useEndpointStore((s) => s.createEndpoint)
   const activeProject = useProjectStore((s) => s.activeProject)
 
-  const [type, setType] = useState<EndpointType>('mock')
+  const [type, setType] = useState<EndpointType>(defaultType)
   const [name, setName] = useState('')
   const [path, setPath] = useState('/')
   const [method, setMethod] = useState<HttpMethod>('GET')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (open) setType(defaultType)
+  }, [open, defaultType])
+
   const reset = () => {
-    setType('mock')
+    setType(defaultType)
     setName('')
     setPath('/')
     setMethod('GET')
