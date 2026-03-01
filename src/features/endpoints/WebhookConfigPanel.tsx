@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { Switch } from '@/shared/components/ui/switch'
+import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { useEndpointStore } from '@/shared/stores'
 import { MonacoBodyEditor } from './MonacoBodyEditor'
 import type { Endpoint, WebhookConfig } from '@/shared/types'
@@ -29,77 +31,63 @@ export function WebhookConfigPanel({ endpoint }: { endpoint: Endpoint }) {
     [endpoint.id, updateEndpoint]
   )
 
-  const update = (patch: Partial<WebhookConfig>) => {
-    const updated = { ...local, ...patch }
-    setLocal(updated)
-    setDirty(true)
-    save(updated)
-  }
+  const update = useCallback((patch: Partial<WebhookConfig>) => {
+    setLocal((prev) => {
+      const updated = { ...prev, ...patch }
+      setDirty(true)
+      save(updated)
+      return updated
+    })
+  }, [save])
 
   return (
-    <div>
-      <div className="space-y-4 p-4">
-        {dirty && <span className="text-xs text-yellow-500">Unsaved</span>}
-        <div className="space-y-2">
-          <Label>Forward To (optional)</Label>
-          <Input
-            value={local.forward_to ?? ''}
-            onChange={(e) => update({ forward_to: e.target.value || null })}
-            placeholder="https://your-service.com/webhook"
-          />
+    <div className="flex min-h-0 flex-1 flex-col">
+      {dirty && (
+        <div className="flex shrink-0 items-center px-4 pt-2">
+          <span className="ml-auto text-[10px] text-yellow-500">Unsaved</span>
         </div>
+      )}
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="space-y-4 p-4">
+          <div className="space-y-2">
+            <Label className="text-[11px]">Forward To (optional)</Label>
+            <Input
+              value={local.forward_to ?? ''}
+              onChange={(e) => update({ forward_to: e.target.value || null })}
+              placeholder="https://your-service.com/webhook"
+            />
+          </div>
 
-        <div className="flex gap-4">
-          <ToggleRow
-            label="Forward Headers"
-            checked={local.forward_headers}
-            onChange={(v) => update({ forward_headers: v })}
-          />
-          <ToggleRow
-            label="Auto-Respond (200 OK)"
-            checked={local.auto_respond}
-            onChange={(v) => update({ auto_respond: v })}
-          />
+          <div className="space-y-3">
+            <Label className="text-[11px]">Options</Label>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="forward-headers"
+                checked={local.forward_headers}
+                onCheckedChange={(checked) => update({ forward_headers: checked })}
+              />
+              <Label htmlFor="forward-headers" className="text-[11px]">Forward Headers</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="auto-respond"
+                checked={local.auto_respond}
+                onCheckedChange={(checked) => update({ auto_respond: checked })}
+              />
+              <Label htmlFor="auto-respond" className="text-[11px]">Auto-Respond (200 OK)</Label>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-[11px]">Custom Response Body (optional)</Label>
+            <MonacoBodyEditor
+              value={local.response_body ?? ''}
+              onChange={(v) => update({ response_body: v || null })}
+              height="200px"
+            />
+          </div>
         </div>
-
-        <div className="space-y-2">
-          <Label>Custom Response Body (optional)</Label>
-          <MonacoBodyEditor
-            value={local.response_body ?? ''}
-            onChange={(v) => update({ response_body: v || null })}
-            height="200px"
-          />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ToggleRow({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string
-  checked: boolean
-  onChange: (v: boolean) => void
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        className={`h-4 w-8 rounded-full transition-colors ${
-          checked ? 'bg-accent' : 'bg-zinc-400'
-        }`}
-        onClick={() => onChange(!checked)}
-        aria-label={`Toggle ${label}`}
-      >
-        <span
-          className={`block h-3 w-3 rounded-full bg-white shadow transition-transform ${
-            checked ? 'translate-x-4' : 'translate-x-0.5'
-          }`}
-        />
-      </button>
-      <span className="text-xs text-text-2">{label}</span>
+      </ScrollArea>
     </div>
   )
 }
