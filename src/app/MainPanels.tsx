@@ -11,6 +11,7 @@ import { EnvironmentListView } from '@/features/environments/EnvironmentListView
 import { RecordingListView } from '@/features/recordings/RecordingListView'
 import { InspectorPanel } from '@/features/inspector/InspectorPanel'
 import { TerminalPanel } from '@/features/terminal/TerminalPanel'
+import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
 
@@ -46,6 +47,9 @@ function MainViewContent() {
   }
   if (activeSection === 'recordings') {
     return <RecordingListView />
+  }
+  if (activeSection === 'import-export') {
+    return <ImportExportPanel />
   }
   return (
     <div className="flex h-full items-center justify-center text-[12px] text-text-2">
