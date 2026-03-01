@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -65,24 +65,31 @@ function getDefaultConfig(type: EndpointType) {
 interface CreateEndpointDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  defaultType?: EndpointType
 }
 
-export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialogProps) {
+export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' }: CreateEndpointDialogProps) {
   const createEndpoint = useEndpointStore((s) => s.createEndpoint)
   const activeProject = useProjectStore((s) => s.activeProject)
 
-  const [type, setType] = useState<EndpointType>('mock')
+  const [type, setType] = useState<EndpointType>(defaultType)
   const [name, setName] = useState('')
   const [path, setPath] = useState('/')
   const [method, setMethod] = useState<HttpMethod>('GET')
+  const [targetUrl, setTargetUrl] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (open) setType(defaultType)
+  }, [open, defaultType])
+
   const reset = () => {
-    setType('mock')
+    setType(defaultType)
     setName('')
     setPath('/')
     setMethod('GET')
+    setTargetUrl('')
     setSubmitting(false)
     setError(null)
   }
@@ -90,17 +97,22 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !path.trim()) return
+    if (type === 'proxy' && !targetUrl.trim()) return
 
     setSubmitting(true)
     setError(null)
     try {
+      const config = getDefaultConfig(type)
+      if (type === 'proxy') {
+        ;(config as ProxyConfig).target_url = targetUrl.trim()
+      }
       await createEndpoint({
         project_id: activeProject!.id,
         endpoint_type: type,
         name: name.trim(),
         path: path.startsWith('/') ? path.trim() : `/${path.trim()}`,
         method,
-        config: getDefaultConfig(type),
+        config,
       })
       reset()
       onOpenChange(false)
@@ -173,11 +185,24 @@ export function CreateEndpointDialog({ open, onOpenChange }: CreateEndpointDialo
             </div>
           </div>
 
+          {type === 'proxy' && (
+            <div className="space-y-2">
+              <Label htmlFor="ep-target">Target URL</Label>
+              <Input
+                id="ep-target"
+                value={targetUrl}
+                onChange={(e) => setTargetUrl(e.target.value)}
+                placeholder="https://api.example.com"
+                required
+              />
+            </div>
+          )}
+
           {error && (
             <p className="text-sm text-destructive">{error}</p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={submitting || !name.trim() || !path.trim()}>
+            <Button type="submit" disabled={submitting || !name.trim() || !path.trim() || (type === 'proxy' && !targetUrl.trim())}>
               {submitting ? 'Creating...' : 'Create'}
             </Button>
           </DialogFooter>

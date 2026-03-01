@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { Switch } from '@/shared/components/ui/switch'
+import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -48,12 +50,14 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
     [endpoint.id, updateEndpoint]
   )
 
-  const update = (patch: Partial<ProxyConfig>) => {
-    const updated = { ...local, ...patch }
-    setLocal(updated)
-    setDirty(true)
-    save(updated)
-  }
+  const update = useCallback((patch: Partial<ProxyConfig>) => {
+    setLocal((prev) => {
+      const updated = { ...prev, ...patch }
+      setDirty(true)
+      save(updated)
+      return updated
+    })
+  }, [save])
 
   const authType = getAuthType(local.auth)
 
@@ -74,204 +78,217 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
   }
 
   return (
-    <div>
-      <div className="space-y-4 p-4">
-        {dirty && <span className="text-xs text-yellow-500">Unsaved</span>}
-        <div className="space-y-2">
-          <Label>Target URL</Label>
-          <Input
-            value={local.target_url}
-            onChange={(e) => update({ target_url: e.target.value })}
-            placeholder="https://api.example.com"
-          />
+    <div className="flex min-h-0 flex-1 flex-col">
+      {dirty && (
+        <div className="flex shrink-0 items-center px-4 pt-2">
+          <span className="ml-auto text-[10px] text-yellow-500">Unsaved</span>
         </div>
+      )}
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="space-y-4 p-4">
+          {/* Target & Mode */}
+          <div className="space-y-2">
+            <Label className="text-[11px]">Target URL</Label>
+            <Input
+              value={local.target_url}
+              onChange={(e) => update({ target_url: e.target.value })}
+              placeholder="https://api.example.com"
+            />
+          </div>
 
-        <div className="flex gap-4">
-          <div className="space-y-2 flex-1">
-            <Label>Mode</Label>
-            <Select
-              value={local.mode}
-              onValueChange={(v) => update({ mode: v as ProxyMode })}
-            >
+          <div className="flex gap-4">
+            <div className="flex-1 space-y-2">
+              <Label className="text-[11px]">Mode</Label>
+              <Select
+                value={local.mode}
+                onValueChange={(v) => update({ mode: v as ProxyMode })}
+              >
+                <SelectTrigger className="h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="live">Live</SelectItem>
+                  <SelectItem value="mock">Mock (Replay)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="w-28 space-y-2">
+              <Label className="text-[11px]">Timeout (ms)</Label>
+              <Input
+                className="h-8 text-sm"
+                type="number"
+                min={0}
+                value={local.timeout}
+                onChange={(e) => update({ timeout: Number(e.target.value) })}
+              />
+            </div>
+          </div>
+
+          {/* Authentication */}
+          <div className="space-y-2">
+            <Label className="text-[11px]">Authentication</Label>
+            <Select value={authType} onValueChange={(v) => setAuthType(v as AuthType)}>
               <SelectTrigger className="h-8">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="live">Live</SelectItem>
-                <SelectItem value="mock">Mock (Replay)</SelectItem>
+                {AUTH_TYPES.map((a) => (
+                  <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2 w-28">
-            <Label>Timeout (ms)</Label>
-            <Input
-              className="h-8 text-sm"
-              type="number"
-              min={0}
-              value={local.timeout}
-              onChange={(e) => update({ timeout: Number(e.target.value) })}
-            />
-          </div>
-        </div>
 
-        <div className="space-y-2">
-          <Label>Authentication</Label>
-          <Select value={authType} onValueChange={(v) => setAuthType(v as AuthType)}>
-            <SelectTrigger className="h-8">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {AUTH_TYPES.map((a) => (
-                <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {local.auth?.type === 'bearer' && (
-          <div className="space-y-2">
-            <Label>Bearer Token</Label>
-            <Input
-              type="password"
-              value={local.auth.token}
-              onChange={(e) =>
-                update({ auth: { type: 'bearer', token: e.target.value } })
-              }
-              placeholder="Token"
-            />
-          </div>
-        )}
-
-        {local.auth?.type === 'basic' && (
-          <div className="flex gap-2">
-            <div className="space-y-2 flex-1">
-              <Label>Username</Label>
-              <Input
-                value={local.auth.username}
-                onChange={(e) => {
-                  const current = local.auth as { type: 'basic'; username: string; password: string }
-                  update({ auth: { type: 'basic', username: e.target.value, password: current.password } })
-                }}
-              />
-            </div>
-            <div className="space-y-2 flex-1">
-              <Label>Password</Label>
-              <Input
-                type="password"
-                value={local.auth.password}
-                onChange={(e) => {
-                  const current = local.auth as { type: 'basic'; username: string; password: string }
-                  update({ auth: { type: 'basic', username: current.username, password: e.target.value } })
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {local.auth?.type === 'api_key' && (
-          <div className="flex gap-2">
-            <div className="space-y-2 flex-1">
-              <Label>Header Name</Label>
-              <Input
-                value={local.auth.header_name}
-                onChange={(e) => {
-                  const current = local.auth as { type: 'api_key'; header_name: string; token: string }
-                  update({ auth: { type: 'api_key', header_name: e.target.value, token: current.token } })
-                }}
-              />
-            </div>
-            <div className="space-y-2 flex-1">
-              <Label>API Key</Label>
+          {local.auth?.type === 'bearer' && (
+            <div className="space-y-2">
+              <Label className="text-[11px]">Bearer Token</Label>
               <Input
                 type="password"
                 value={local.auth.token}
-                onChange={(e) => {
-                  const current = local.auth as { type: 'api_key'; header_name: string; token: string }
-                  update({ auth: { type: 'api_key', header_name: current.header_name, token: e.target.value } })
-                }}
+                onChange={(e) =>
+                  update({ auth: { type: 'bearer', token: e.target.value } })
+                }
+                placeholder="Token"
               />
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="space-y-2">
-          <Label>Path Rewrite</Label>
-          <Input
-            value={local.path_rewrite ?? ''}
-            onChange={(e) =>
-              update({ path_rewrite: e.target.value || null })
-            }
-            placeholder="/api/v2 (optional)"
-          />
-        </div>
+          {local.auth?.type === 'basic' && (
+            <div className="flex gap-2">
+              <div className="flex-1 space-y-2">
+                <Label className="text-[11px]">Username</Label>
+                <Input
+                  value={local.auth.username}
+                  onChange={(e) => {
+                    const current = local.auth as { type: 'basic'; username: string; password: string }
+                    update({ auth: { type: 'basic', username: e.target.value, password: current.password } })
+                  }}
+                />
+              </div>
+              <div className="flex-1 space-y-2">
+                <Label className="text-[11px]">Password</Label>
+                <Input
+                  type="password"
+                  value={local.auth.password}
+                  onChange={(e) => {
+                    const current = local.auth as { type: 'basic'; username: string; password: string }
+                    update({ auth: { type: 'basic', username: current.username, password: e.target.value } })
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
-        <div className="flex gap-4">
-          <ToggleRow
-            label="Record Responses"
-            checked={local.record_responses}
-            onChange={(v) => update({ record_responses: v })}
-          />
-          <ToggleRow
-            label="Change Origin"
-            checked={local.change_origin}
-            onChange={(v) => update({ change_origin: v })}
-          />
-          <ToggleRow
-            label="Follow Redirects"
-            checked={local.follow_redirects}
-            onChange={(v) => update({ follow_redirects: v })}
-          />
-        </div>
+          {local.auth?.type === 'api_key' && (
+            <div className="flex gap-2">
+              <div className="flex-1 space-y-2">
+                <Label className="text-[11px]">Header Name</Label>
+                <Input
+                  value={local.auth.header_name}
+                  onChange={(e) => {
+                    const current = local.auth as { type: 'api_key'; header_name: string; token: string }
+                    update({ auth: { type: 'api_key', header_name: e.target.value, token: current.token } })
+                  }}
+                />
+              </div>
+              <div className="flex-1 space-y-2">
+                <Label className="text-[11px]">API Key</Label>
+                <Input
+                  type="password"
+                  value={local.auth.token}
+                  onChange={(e) => {
+                    const current = local.auth as { type: 'api_key'; header_name: string; token: string }
+                    update({ auth: { type: 'api_key', header_name: current.header_name, token: e.target.value } })
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
-        {local.mode === 'mock' && (
+          {/* Path Rewrite */}
           <div className="space-y-2">
-            <Label>Mock Selection</Label>
-            <Select
-              value={local.mock_selection}
-              onValueChange={(v) => update({ mock_selection: v as MockSelection })}
-            >
-              <SelectTrigger className="h-8">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="most_recent">Most Recent</SelectItem>
-                <SelectItem value="random">Random</SelectItem>
-                <SelectItem value="sequential">Sequential</SelectItem>
-                <SelectItem value="match_field">Match Field</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label className="text-[11px]">Path Rewrite</Label>
+            <Input
+              value={local.path_rewrite ?? ''}
+              onChange={(e) =>
+                update({ path_rewrite: e.target.value || null })
+              }
+              placeholder="/api/v2 (optional)"
+            />
           </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
-function ToggleRow({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string
-  checked: boolean
-  onChange: (v: boolean) => void
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        className={`h-4 w-8 rounded-full transition-colors ${
-          checked ? 'bg-accent' : 'bg-zinc-400'
-        }`}
-        onClick={() => onChange(!checked)}
-        aria-label={`Toggle ${label}`}
-      >
-        <span
-          className={`block h-3 w-3 rounded-full bg-white shadow transition-transform ${
-            checked ? 'translate-x-4' : 'translate-x-0.5'
-          }`}
-        />
-      </button>
-      <span className="text-xs text-text-2">{label}</span>
+          {/* Request Options */}
+          <div className="space-y-3">
+            <Label className="text-[11px]">Request Options</Label>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="record-responses"
+                checked={local.record_responses}
+                onCheckedChange={(checked) => update({ record_responses: checked })}
+              />
+              <Label htmlFor="record-responses" className="text-[11px]">Record Responses</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="change-origin"
+                checked={local.change_origin}
+                onCheckedChange={(checked) => update({ change_origin: checked })}
+              />
+              <Label htmlFor="change-origin" className="text-[11px]">Change Origin</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="preserve-host"
+                checked={local.preserve_host_header}
+                onCheckedChange={(checked) => update({ preserve_host_header: checked })}
+              />
+              <Label htmlFor="preserve-host" className="text-[11px]">Preserve Host Header</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="follow-redirects"
+                checked={local.follow_redirects}
+                onCheckedChange={(checked) => update({ follow_redirects: checked })}
+              />
+              <Label htmlFor="follow-redirects" className="text-[11px]">Follow Redirects</Label>
+            </div>
+            {local.follow_redirects && (
+              <div className="w-28 space-y-2 pl-10">
+                <Label className="text-[11px]">Max Redirects</Label>
+                <Input
+                  className="h-8 text-sm"
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={local.max_redirects}
+                  onChange={(e) => update({ max_redirects: Number(e.target.value) })}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Mock Replay (conditional) */}
+          {local.mode === 'mock' && (
+            <div className="space-y-2">
+              <Label className="text-[11px]">Mock Selection</Label>
+              <Select
+                value={local.mock_selection}
+                onValueChange={(v) => update({ mock_selection: v as MockSelection })}
+              >
+                <SelectTrigger className="h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="most_recent">Most Recent</SelectItem>
+                  <SelectItem value="random">Random</SelectItem>
+                  <SelectItem value="sequential">Sequential</SelectItem>
+                  <SelectItem value="match_field">Match Field</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
     </div>
   )
 }

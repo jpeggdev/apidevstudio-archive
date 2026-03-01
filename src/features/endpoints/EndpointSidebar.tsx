@@ -114,6 +114,7 @@ export function EndpointSidebar() {
       <CreateEndpointDialog
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
+        defaultType={activeTab}
       />
     </div>
   )
