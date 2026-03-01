@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Globe, Folder, Plus, Layers } from 'lucide-react'
 import { useEnvironmentStore } from '@/shared/stores/environmentStore'
 import { useProjectStore } from '@/shared/stores'
@@ -24,8 +24,8 @@ export function EnvironmentListView() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const [creating, setCreating] = useState(false)
 
-  const globalEnvs = environments.filter((e) => e.project_id === null)
-  const projectEnvs = environments.filter((e) => e.project_id !== null)
+  const globalEnvs = useMemo(() => environments.filter((e) => e.project_id === null), [environments])
+  const projectEnvs = useMemo(() => environments.filter((e) => e.project_id !== null), [environments])
 
   const groups: ListPanelGroup<Environment>[] = [
     { key: 'global', label: 'Global', icon: <Globe size={12} />, items: globalEnvs },

@@ -26,7 +26,7 @@ describe('importExportStore', () => {
     useImportExportStore.getState().openImport()
     useImportExportStore.getState().setPreviewData({
       type: 'openapi',
-      data: { title: 'Test API', version: '1.0', description: '', endpoints: [] },
+      data: { title: 'Test API', version: '1.0', paths: [] },
     })
     expect(useImportExportStore.getState().previewData?.type).toBe('openapi')
 

@@ -29,8 +29,7 @@ export function FeedToolbar() {
     <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
       <span className="flex items-center gap-1.5">
         <span
-          className={`inline-block h-1.5 w-1.5 rounded-full ${isRunning ? 'bg-green' : 'bg-gray-500'}`}
-          style={isRunning ? { animation: 'pulse 1.5s infinite' } : undefined}
+          className={`inline-block h-1.5 w-1.5 rounded-full ${isRunning ? 'bg-green animate-[pulse_1.5s_infinite]' : 'bg-gray-500'}`}
         />
         <span className="text-[11px] font-medium text-text-1">
           {filteredCount !== requestCount
