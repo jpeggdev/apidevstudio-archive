@@ -10,6 +10,8 @@ import {
   ChevronDown,
   PanelLeft,
   Plus,
+  Import,
+  FileOutput,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -25,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { useUiStore, useProjectStore } from '@/shared/stores'
+import { useImportExportStore } from '@/shared/stores/importExportStore'
 import type { SidebarSection } from '@/shared/stores'
 
 interface NavItem {
@@ -51,6 +54,8 @@ function ProjectDropdown() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const projects = useProjectStore((s) => s.projects)
   const setActive = useProjectStore((s) => s.setActive)
+  const openImport = useImportExportStore((s) => s.openImport)
+  const openExport = useImportExportStore((s) => s.openExport)
 
   return (
     <DropdownMenu>
@@ -94,6 +99,15 @@ function ProjectDropdown() {
         >
           <Plus size={14} />
           <span>New Project</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={openImport}>
+          <Import size={14} />
+          <span>Import</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={openExport} disabled={!activeProject}>
+          <FileOutput size={14} />
+          <span>Export Project</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
