@@ -15,6 +15,7 @@ import { useEndpointStore } from '@/shared/stores'
 import { HeadersEditor } from './HeadersEditor'
 import { MonacoBodyEditor } from './MonacoBodyEditor'
 import { CallbacksTab } from './tabs/callbacks-tab'
+import { VariationsTab } from './tabs/variations-tab'
 import type { Endpoint, MockConfig, ResponseType } from '@/shared/types'
 
 type MockTab = 'config' | 'variations' | 'callbacks'
@@ -80,7 +81,11 @@ export function MockConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           <ConfigTab local={local} update={update} />
         </TabsContent>
         <TabsContent value="variations" className="mt-0">
-          <div className="p-4 text-[12px] text-text-2">Variations tab (Task 3)</div>
+          <VariationsTab
+            variations={local.variations}
+            responseType={local.response_type}
+            onChange={(variations) => update({ variations })}
+          />
         </TabsContent>
         <TabsContent value="callbacks" className="mt-0">
           <CallbacksTab
