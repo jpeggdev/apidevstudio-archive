@@ -4,6 +4,8 @@ import type { RequestSummary } from '@/shared/types'
 import type { HttpMethod } from '@/shared/types'
 import { MethodBadge } from '@/features/endpoints/MethodBadge'
 
+const GRID_STYLE = { gridTemplateColumns: '60px 48px 1fr 48px 56px 24px' } as const
+
 const STATUS_COLORS: Record<string, string> = {
   '2': 'text-green',
   '3': 'text-yellow',
@@ -39,7 +41,7 @@ export const FeedRow = memo(function FeedRow({ request, selected, onSelect, onSt
       className={`group grid h-9 cursor-pointer select-none items-center gap-2 px-3 text-[12px] ${
         selected ? 'bg-accent/10 text-text-0' : 'text-text-1 hover:bg-bg-hover'
       }`}
-      style={{ gridTemplateColumns: '60px 48px 1fr 48px 56px 24px' }}
+      style={GRID_STYLE}
       onClick={() => onSelect(request.id)}
       role="row"
       tabIndex={0}

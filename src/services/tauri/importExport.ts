@@ -33,8 +33,30 @@ export interface ImportError {
 export interface ParsedSpec {
   title: string;
   version: string;
-  description: string;
-  endpoints: ParsedEndpoint[];
+  paths: ParsedPath[];
+  webhooks?: ParsedPath[];
+}
+
+export interface ParsedPath {
+  path: string;
+  methods: ParsedMethod[];
+}
+
+export interface ParsedMethod {
+  method: string;
+  operation_id: string | null;
+  summary: string | null;
+  description: string | null;
+  folder_path: string | null;
+  responses: ParsedResponse[];
+}
+
+export interface ParsedResponse {
+  status_code: number;
+  description: string | null;
+  content_type: string | null;
+  example: string | null;
+  schema: unknown | null;
 }
 
 export interface ParsedEndpoint {
@@ -44,10 +66,51 @@ export interface ParsedEndpoint {
   operation_id: string | null;
 }
 
+/** Flatten nested paths/methods into a flat endpoint list for preview display */
+export function flattenSpecEndpoints(spec: ParsedSpec): ParsedEndpoint[] {
+  const endpoints: ParsedEndpoint[] = []
+  for (const p of spec.paths ?? []) {
+    for (const m of p.methods) {
+      endpoints.push({ path: p.path, method: m.method, summary: m.summary ?? '', operation_id: m.operation_id })
+    }
+  }
+  for (const p of spec.webhooks ?? []) {
+    for (const m of p.methods) {
+      endpoints.push({ path: p.path, method: m.method, summary: m.summary ?? '', operation_id: m.operation_id })
+    }
+  }
+  return endpoints
+}
+
 export interface PostmanPreview {
   name: string;
-  description: string;
-  endpoints: ParsedEndpoint[];
+  description: string | null;
+  request_count: number;
+  folder_count: number;
+  folders: PostmanFolderPreview[];
+  requests: PostmanRequestPreview[];
+  variables: PostmanVariablePreview[];
+  unmapped_variables: string[];
+}
+
+export interface PostmanFolderPreview {
+  name: string;
+  path: string;
+  request_count: number;
+  requests: PostmanRequestPreview[];
+}
+
+export interface PostmanRequestPreview {
+  name: string;
+  method: string;
+  path: string;
+  folder_path: string;
+}
+
+export interface PostmanVariablePreview {
+  key: string;
+  value: string | null;
+  mapped_to: string | null;
 }
 
 export interface ParsedCurl {

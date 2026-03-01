@@ -13,13 +13,16 @@ export function EndpointItem({ endpoint }: EndpointItemProps) {
   const isSelected = selectedId === endpoint.id
 
   return (
-    <button
-      className={`group flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] ${
+    <div
+      role="button"
+      tabIndex={0}
+      className={`group flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] cursor-default ${
         isSelected
           ? 'bg-accent/10 text-text-0'
           : 'text-text-1 hover:bg-bg-hover'
       } ${!endpoint.enabled ? 'opacity-50' : ''}`}
       onClick={() => selectEndpoint(endpoint.id)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectEndpoint(endpoint.id) } }}
     >
       <MethodBadge
         method={endpoint.method}
@@ -43,6 +46,6 @@ export function EndpointItem({ endpoint }: EndpointItemProps) {
           }`}
         />
       </button>
-    </button>
+    </div>
   )
 }

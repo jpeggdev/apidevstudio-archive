@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { EndpointItem } from './EndpointItem'
 import type { Endpoint } from '@/shared/types'
 
@@ -6,20 +7,19 @@ interface EndpointGroupProps {
 }
 
 export function EndpointGroup({ endpoints }: EndpointGroupProps) {
-  // Group by folder_path
-  const folders = new Map<string, Endpoint[]>()
-  for (const ep of endpoints) {
-    const folder = ep.folder_path || ''
-    if (!folders.has(folder)) folders.set(folder, [])
-    folders.get(folder)!.push(ep)
-  }
-
-  // Sort folders: root first, then alphabetically
-  const sortedFolders = [...folders.entries()].sort(([a], [b]) => {
-    if (a === '') return -1
-    if (b === '') return 1
-    return a.localeCompare(b)
-  })
+  const sortedFolders = useMemo(() => {
+    const folders = new Map<string, Endpoint[]>()
+    for (const ep of endpoints) {
+      const folder = ep.folder_path || ''
+      if (!folders.has(folder)) folders.set(folder, [])
+      folders.get(folder)!.push(ep)
+    }
+    return [...folders.entries()].sort(([a], [b]) => {
+      if (a === '') return -1
+      if (b === '') return 1
+      return a.localeCompare(b)
+    })
+  }, [endpoints])
 
   return (
     <>

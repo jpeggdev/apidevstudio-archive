@@ -17,20 +17,27 @@ interface ServerStatusPayload {
 export function useEventSubscriptions() {
   useEffect(() => {
     const unlisteners: Array<() => void> = []
+    let cancelled = false
 
     async function subscribe() {
-      unlisteners.push(
-        await listen<ServerStatusPayload>('server-status-changed', (event) => {
+      const listeners = await Promise.all([
+        listen<ServerStatusPayload>('server-status-changed', (event) => {
           useServerStore.getState().setStatus(event.payload)
         }),
-        await listen<RequestSummary>('request-logged', (event) => {
+        listen<RequestSummary>('request-logged', (event) => {
           useFeedStore.getState().addRequest(event.payload)
         }),
-        await listen('recording-capture', () => {
+        listen('recording-capture', () => {
           const projectId = useProjectStore.getState().activeProject?.id
           if (projectId) useRecordingStore.getState().load(projectId)
-        })
-      )
+        }),
+      ])
+
+      if (cancelled) {
+        listeners.forEach((unlisten) => unlisten())
+      } else {
+        unlisteners.push(...listeners)
+      }
 
       // Future event subscriptions:
       // - 'tunnel-status-changed' -> tunnelStore.setStatus
@@ -41,6 +48,7 @@ export function useEventSubscriptions() {
     subscribe()
 
     return () => {
+      cancelled = true
       unlisteners.forEach((unlisten) => unlisten())
     }
   }, [])
