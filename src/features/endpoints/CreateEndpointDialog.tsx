@@ -159,19 +159,6 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
             />
           </div>
 
-          {type === 'proxy' && (
-            <div className="space-y-2">
-              <Label htmlFor="ep-target">Target URL</Label>
-              <Input
-                id="ep-target"
-                value={targetUrl}
-                onChange={(e) => setTargetUrl(e.target.value)}
-                placeholder="https://api.example.com"
-                required
-              />
-            </div>
-          )}
-
           <div className="flex gap-2">
             <div className="space-y-2 w-28">
               <Label>Method</Label>
@@ -197,6 +184,19 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
               />
             </div>
           </div>
+
+          {type === 'proxy' && (
+            <div className="space-y-2">
+              <Label htmlFor="ep-target">Target URL</Label>
+              <Input
+                id="ep-target"
+                value={targetUrl}
+                onChange={(e) => setTargetUrl(e.target.value)}
+                placeholder="https://api.example.com"
+                required
+              />
+            </div>
+          )}
 
           {error && (
             <p className="text-sm text-destructive">{error}</p>
