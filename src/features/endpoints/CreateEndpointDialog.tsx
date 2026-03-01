@@ -76,6 +76,7 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
   const [name, setName] = useState('')
   const [path, setPath] = useState('/')
   const [method, setMethod] = useState<HttpMethod>('GET')
+  const [targetUrl, setTargetUrl] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -88,6 +89,7 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
     setName('')
     setPath('/')
     setMethod('GET')
+    setTargetUrl('')
     setSubmitting(false)
     setError(null)
   }
@@ -95,17 +97,22 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !path.trim()) return
+    if (type === 'proxy' && !targetUrl.trim()) return
 
     setSubmitting(true)
     setError(null)
     try {
+      const config = getDefaultConfig(type)
+      if (type === 'proxy') {
+        ;(config as ProxyConfig).target_url = targetUrl.trim()
+      }
       await createEndpoint({
         project_id: activeProject!.id,
         endpoint_type: type,
         name: name.trim(),
         path: path.startsWith('/') ? path.trim() : `/${path.trim()}`,
         method,
-        config: getDefaultConfig(type),
+        config,
       })
       reset()
       onOpenChange(false)
@@ -152,6 +159,19 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
             />
           </div>
 
+          {type === 'proxy' && (
+            <div className="space-y-2">
+              <Label htmlFor="ep-target">Target URL</Label>
+              <Input
+                id="ep-target"
+                value={targetUrl}
+                onChange={(e) => setTargetUrl(e.target.value)}
+                placeholder="https://api.example.com"
+                required
+              />
+            </div>
+          )}
+
           <div className="flex gap-2">
             <div className="space-y-2 w-28">
               <Label>Method</Label>
@@ -182,7 +202,7 @@ export function CreateEndpointDialog({ open, onOpenChange, defaultType = 'mock' 
             <p className="text-sm text-destructive">{error}</p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={submitting || !name.trim() || !path.trim()}>
+            <Button type="submit" disabled={submitting || !name.trim() || !path.trim() || (type === 'proxy' && !targetUrl.trim())}>
               {submitting ? 'Creating...' : 'Create'}
             </Button>
           </DialogFooter>
