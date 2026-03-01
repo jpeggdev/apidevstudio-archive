@@ -3,6 +3,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/components/ui
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { DetailEmptyState } from '@/shared/components/DetailPanel'
 import { MethodBadge } from '@/features/inspector/badges'
+import { MockConfigPanel } from './MockConfigPanel'
 import { EndpointOverviewTab } from './tabs/EndpointOverviewTab'
 import { EndpointRequestTab } from './tabs/EndpointRequestTab'
 import { EndpointResponseTab } from './tabs/EndpointResponseTab'
@@ -56,6 +57,22 @@ export function EndpointConfig() {
 
   if (!endpoint) {
     return <DetailEmptyState message="Select an endpoint to configure" />
+  }
+
+  if (endpoint.endpoint_type === 'mock') {
+    return (
+      <div className="flex h-full flex-col">
+        <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
+          <MethodBadge method={endpoint.method} />
+          <span className="font-mono text-[12px] font-medium text-text-0">
+            {endpoint.path}
+          </span>
+        </div>
+        <RoutingBar endpoint={endpoint} port={port} />
+        <div className="border-b border-border" />
+        <MockConfigPanel endpoint={endpoint} />
+      </div>
+    )
   }
 
   return (
