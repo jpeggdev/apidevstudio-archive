@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
-import { Badge } from '@/shared/components/ui/badge'
+import { Switch } from '@/shared/components/ui/switch'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/components/ui/tabs'
+import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -13,6 +15,8 @@ import { useEndpointStore } from '@/shared/stores'
 import { HeadersEditor } from './HeadersEditor'
 import { MonacoBodyEditor } from './MonacoBodyEditor'
 import type { Endpoint, MockConfig, ResponseType } from '@/shared/types'
+
+type MockTab = 'config' | 'variations' | 'callbacks'
 
 const RESPONSE_TYPES: { value: ResponseType; label: string }[] = [
   { value: 'static', label: 'Static' },
@@ -27,6 +31,7 @@ export function MockConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
   const [local, setLocal] = useState(config)
   const [dirty, setDirty] = useState(false)
+  const [activeTab, setActiveTab] = useState<MockTab>('config')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -45,106 +50,115 @@ export function MockConfigPanel({ endpoint }: { endpoint: Endpoint }) {
     [endpoint.id, updateEndpoint]
   )
 
-  const update = (patch: Partial<MockConfig>) => {
-    const updated = { ...local, ...patch }
-    setLocal(updated)
-    setDirty(true)
-    save(updated)
-  }
+  const update = useCallback((patch: Partial<MockConfig>) => {
+    setLocal((prev) => {
+      const updated = { ...prev, ...patch }
+      setDirty(true)
+      save(updated)
+      return updated
+    })
+  }, [save])
 
   return (
-    <div>
-      <div className="space-y-4 p-4">
-        {dirty && <span className="text-xs text-yellow-500">Unsaved</span>}
-        <div className="flex gap-4">
-          <div className="space-y-2 flex-1">
-            <Label>Response Type</Label>
-            <Select
-              value={local.response_type}
-              onValueChange={(v) => update({ response_type: v as ResponseType })}
-            >
-              <SelectTrigger className="h-8">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {RESPONSE_TYPES.map((rt) => (
-                  <SelectItem key={rt.value} value={rt.value}>{rt.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2 w-24">
-            <Label>Status</Label>
-            <Input
-              className="h-8 text-sm"
-              type="number"
-              min={100}
-              max={599}
-              value={local.status_code}
-              onChange={(e) => update({ status_code: Number(e.target.value) })}
-            />
-          </div>
-          <div className="space-y-2 w-24">
-            <Label>Delay (ms)</Label>
-            <Input
-              className="h-8 text-sm"
-              type="number"
-              min={0}
-              value={local.delay ?? ''}
-              onChange={(e) =>
-                update({ delay: e.target.value ? Number(e.target.value) : null })
-              }
-              placeholder="None"
-            />
-          </div>
-        </div>
+    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as MockTab)} className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center gap-2 px-3">
+        <TabsList variant="line" className="h-8 gap-0">
+          <TabsTrigger value="config" className="h-7 px-3 text-[11px]">Config</TabsTrigger>
+          <TabsTrigger value="variations" className="h-7 px-3 text-[11px]">
+            Variations{local.variations.length > 0 ? ` (${local.variations.length})` : ''}
+          </TabsTrigger>
+          <TabsTrigger value="callbacks" className="h-7 px-3 text-[11px]">
+            Callbacks{local.callbacks.length > 0 ? ` (${local.callbacks.length})` : ''}
+          </TabsTrigger>
+        </TabsList>
+        {dirty && <span className="ml-auto text-[10px] text-yellow-500">Unsaved</span>}
+      </div>
+      <div className="border-b border-border" />
+      <ScrollArea className="min-h-0 flex-1">
+        <TabsContent value="config" className="mt-0">
+          <ConfigTab local={local} update={update} />
+        </TabsContent>
+        <TabsContent value="variations" className="mt-0">
+          <div className="p-4 text-[12px] text-text-2">Variations tab (Task 3)</div>
+        </TabsContent>
+        <TabsContent value="callbacks" className="mt-0">
+          <div className="p-4 text-[12px] text-text-2">Callbacks tab (Task 4)</div>
+        </TabsContent>
+      </ScrollArea>
+    </Tabs>
+  )
+}
 
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Label>Strict Templates</Label>
-            <button
-              className={`h-4 w-8 rounded-full transition-colors ${
-                local.strict_templates ? 'bg-accent' : 'bg-zinc-400'
-              }`}
-              onClick={() => update({ strict_templates: !local.strict_templates })}
-              aria-label="Toggle strict templates"
-            >
-              <span
-                className={`block h-3 w-3 rounded-full bg-white shadow transition-transform ${
-                  local.strict_templates ? 'translate-x-4' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
-          </div>
+function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Partial<MockConfig>) => void }) {
+  return (
+    <div className="space-y-4 p-4">
+      <div className="flex gap-4">
+        <div className="flex-1 space-y-2">
+          <Label className="text-[11px]">Response Type</Label>
+          <Select
+            value={local.response_type}
+            onValueChange={(v) => update({ response_type: v as ResponseType })}
+          >
+            <SelectTrigger className="h-8">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {RESPONSE_TYPES.map((rt) => (
+                <SelectItem key={rt.value} value={rt.value}>{rt.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-
-        <div className="space-y-2">
-          <Label>Headers</Label>
-          <HeadersEditor
-            headers={local.headers}
-            onChange={(headers) => update({ headers })}
+        <div className="w-24 space-y-2">
+          <Label className="text-[11px]">Status</Label>
+          <Input
+            className="h-8 text-sm"
+            type="number"
+            min={100}
+            max={599}
+            value={local.status_code}
+            onChange={(e) => update({ status_code: Number(e.target.value) })}
           />
         </div>
-
-        <div className="space-y-2">
-          <Label>Response Body</Label>
-          <MonacoBodyEditor
-            value={local.body}
-            onChange={(body) => update({ body })}
-            height="250px"
+        <div className="w-24 space-y-2">
+          <Label className="text-[11px]">Delay (ms)</Label>
+          <Input
+            className="h-8 text-sm"
+            type="number"
+            min={0}
+            value={local.delay ?? ''}
+            onChange={(e) =>
+              update({ delay: e.target.value ? Number(e.target.value) : null })
+            }
+            placeholder="None"
           />
         </div>
+      </div>
 
-        <div className="flex gap-4">
-          <div className="space-y-1">
-            <Label>Variations</Label>
-            <Badge variant="secondary">{local.variations.length}</Badge>
-          </div>
-          <div className="space-y-1">
-            <Label>Callbacks</Label>
-            <Badge variant="secondary">{local.callbacks.length}</Badge>
-          </div>
-        </div>
+      <div className="flex items-center gap-2">
+        <Switch
+          id="strict-templates"
+          checked={local.strict_templates}
+          onCheckedChange={(checked) => update({ strict_templates: checked })}
+        />
+        <Label htmlFor="strict-templates" className="text-[11px]">Strict Templates</Label>
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-[11px]">Headers</Label>
+        <HeadersEditor
+          headers={local.headers}
+          onChange={(headers) => update({ headers })}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-[11px]">Response Body</Label>
+        <MonacoBodyEditor
+          value={local.body}
+          onChange={(body) => update({ body })}
+          height="250px"
+        />
       </div>
     </div>
   )
