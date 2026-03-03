@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Copy, ExternalLink, Square, Play, Download, Loader2 } from 'lucide-react'
 import { useTunnelStore } from '@/shared/stores/tunnelStore'
-import { useProjectStore, useServerStore } from '@/shared/stores'
+import { useProjectStore } from '@/shared/stores'
 import { Button } from '@/shared/components/ui/button'
 
 export function TunnelMainView() {
@@ -18,7 +18,6 @@ export function TunnelMainView() {
   const checkCloudflaredDownloaded = useTunnelStore((s) => s.checkCloudflaredDownloaded)
   const downloadAndStart = useTunnelStore((s) => s.downloadAndStart)
   const activeProject = useProjectStore((s) => s.activeProject)
-  const serverPort = useServerStore((s) => s.port)
 
   useEffect(() => {
     detectProviders()
@@ -27,20 +26,20 @@ export function TunnelMainView() {
 
   const ngrokAvailable = availableProviders.includes('ngrok')
   const cloudflaredAvailable = availableProviders.includes('cloudflared')
-  const canStart = !!activeProject && !!serverPort && !loading
+  const canStart = !!activeProject && !loading
 
   function handleStartCloudflared() {
-    if (!activeProject || !serverPort) return
+    if (!activeProject) return
     if (cloudflaredDownloaded || cloudflaredAvailable) {
-      start(activeProject.id, serverPort, 'cloudflared')
+      start(activeProject.id, activeProject.port, 'cloudflared')
     } else {
-      downloadAndStart(activeProject.id, serverPort)
+      downloadAndStart(activeProject.id, activeProject.port)
     }
   }
 
   function handleStartNgrok() {
-    if (!activeProject || !serverPort) return
-    start(activeProject.id, serverPort, 'ngrok')
+    if (!activeProject) return
+    start(activeProject.id, activeProject.port, 'ngrok')
   }
 
   function handleStop() {
@@ -86,9 +85,9 @@ export function TunnelMainView() {
             </div>
           )}
 
-          {serverPort && (
+          {activeProject && (
             <p className="text-[11px] text-text-2">
-              Port {serverPort}
+              Port {activeProject.port}
             </p>
           )}
 
