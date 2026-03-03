@@ -13,29 +13,29 @@ use tauri::Manager;
 /// Checksums are from official Cloudflare releases.
 ///
 /// Source: https://github.com/cloudflare/cloudflared/releases/latest
-/// Last updated: 2026-01-29 for cloudflared 2026.1.2
+/// Last updated: 2026-03-03 for cloudflared 2026.2.0
 #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
 const CLOUDFLARED_CHECKSUM: &str =
-    "6304f5e1c017c038fb74a02c0157b2b63d4bc1f15709c639fcc08cb6dbe4c126"; // cloudflared-windows-amd64.exe
+    "b3279f2186a1c3c438ad5865e802bbbec26090c5d3fdb4ac1113f1143a94837a"; // cloudflared-windows-amd64.exe
 
 #[cfg(all(target_os = "windows", target_arch = "aarch64"))]
 const CLOUDFLARED_CHECKSUM: &str = ""; // Not available in official releases (Windows ARM64 not supported by cloudflared)
 
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
 const CLOUDFLARED_CHECKSUM: &str =
-    "f7726beb912ad3314e11f95719f8b303502e8e4932b810732ba9ef2330bd0848"; // cloudflared-darwin-amd64.tgz
+    "f32ece46ec52d21d322077b94cdc76bdd602f3061dfaaefd7fb0aa424268cad5"; // cloudflared-darwin-amd64.tgz
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const CLOUDFLARED_CHECKSUM: &str =
-    "f450d90e86129dac1fab1f35ee185eb02b0e23bef3e3dcfb0ce45c48fad70390"; // cloudflared-darwin-arm64.tgz
+    "6e9d54c175f1c5367e4edab513f205638fe9c69e10406f228dd9a56a3a371db4"; // cloudflared-darwin-arm64.tgz
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const CLOUDFLARED_CHECKSUM: &str =
-    "e157c54e929cc289cbd53860453168c2fe3439eb55e2e965a56579252585d9c1"; // cloudflared-linux-amd64
+    "176746db3be7dc7bd48f3dd287c8930a4645ebb6e6700f883fddda5a4c307c16"; // cloudflared-linux-amd64
 
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
 const CLOUDFLARED_CHECKSUM: &str =
-    "1362498b9975e018f290cc4412af61391cca65cccbc06f2d8b128324ae9a18ef"; // cloudflared-linux-arm64
+    "03c5d58e283f521d752dc4436014eb341092edf076eb1095953ab82debe54a8e"; // cloudflared-linux-arm64
 
 // Fallback for other platforms
 #[cfg(not(any(
