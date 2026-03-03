@@ -1,5 +1,6 @@
 import {
   Activity,
+  Blocks,
   Cable,
   Disc,
   GitBranch,
@@ -27,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { useUiStore, useProjectStore } from '@/shared/stores'
+import { useTunnelStore } from '@/shared/stores/tunnelStore'
 import { useImportExportStore } from '@/shared/stores/importExportStore'
 import type { SidebarSection } from '@/shared/stores'
 
@@ -46,6 +48,7 @@ const mainItems: NavItem[] = [
 ]
 
 const bottomItems: NavItem[] = [
+  { icon: Blocks, section: 'mcp-server', label: 'MCP Server' },
   { icon: TrainFrontTunnelIcon, section: 'tunnel', label: 'Tunnel' },
   { icon: Settings, section: 'settings', label: 'Settings' },
 ]
@@ -119,6 +122,8 @@ function CollapsedRailButton({ item }: { item: NavItem }) {
   const setActiveSection = useUiStore((s) => s.setActiveSection)
   const isActive = activeSection === item.section
   const Icon = item.icon
+  const tunnelRunning = useTunnelStore((s) => s.isRunning)
+  const isTunnelActive = item.section === 'tunnel' && tunnelRunning
 
   return (
     <Tooltip delayDuration={300}>
@@ -130,7 +135,9 @@ function CollapsedRailButton({ item }: { item: NavItem }) {
           className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
             isActive
               ? 'text-accent bg-accent-soft/50'
-              : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
+              : isTunnelActive
+                ? 'text-amber-400 hover:text-amber-300 hover:bg-bg-hover'
+                : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
           }`}
         >
           <Icon size={18} />
@@ -148,6 +155,8 @@ function ExpandedNavItem({ item }: { item: NavItem }) {
   const setActiveSection = useUiStore((s) => s.setActiveSection)
   const isActive = activeSection === item.section
   const Icon = item.icon
+  const tunnelRunning = useTunnelStore((s) => s.isRunning)
+  const isTunnelActive = item.section === 'tunnel' && tunnelRunning
 
   return (
     <button
@@ -156,7 +165,9 @@ function ExpandedNavItem({ item }: { item: NavItem }) {
       className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
         isActive
           ? 'text-accent bg-accent-soft/50'
-          : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
+          : isTunnelActive
+            ? 'text-amber-400 hover:text-amber-300 hover:bg-bg-hover'
+            : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
       }`}
     >
       <Icon size={16} className="shrink-0" />
