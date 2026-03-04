@@ -1,7 +1,7 @@
 export type Theme = 'dark' | 'light' | 'system';
 export type McpLoggingMode = 'off' | 'rolling' | 'persist';
-export type DarkColorScheme = 'nord' | 'deep-navy' | 'prismic-teal' | 'charcoal-lime' | 'deep-ocean-mint' | 'twilight-purple';
-export type LightColorScheme = 'warm-sand' | 'cool-grey' | 'terracotta-olive' | 'cool-blue';
+export type DarkColorScheme = 'nord' | 'deep-navy' | 'prismic-teal' | 'charcoal-lime' | 'deep-ocean-mint' | 'twilight-purple' | 'catppuccin-mocha' | 'dracula' | 'tokyo-night' | 'one-dark' | 'gruvbox-dark' | 'solarized-dark' | 'rose-pine' | 'rose-pine-moon' | 'kanagawa' | 'everforest-dark' | 'ayu-dark' | 'ayu-mirage' | 'moonlight' | 'palenight' | 'github-dark';
+export type LightColorScheme = 'warm-sand' | 'cool-grey' | 'terracotta-olive' | 'cool-blue' | 'catppuccin-latte' | 'solarized-light' | 'rose-pine-dawn' | 'gruvbox-light' | 'everforest-light' | 'github-light' | 'ayu-light' | 'one-light' | 'tokyo-night-light' | 'sepia' | 'paper' | 'ivory' | 'blush' | 'mint-cream' | 'lavender-mist' | 'arctic' | 'peach' | 'slate' | 'zinc' | 'sand-dollar';
 export type ColorScheme = DarkColorScheme | LightColorScheme | string;
 export type LicenseStatus = 'free' | 'pro';
 
