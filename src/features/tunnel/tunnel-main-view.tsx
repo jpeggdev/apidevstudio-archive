@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
-import { Copy, ExternalLink, Square, Play, Download, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Copy, ExternalLink, Square, Play, Download, Loader2 } from 'lucide-react'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { useTunnelStore } from '@/shared/stores/tunnelStore'
 import { useProjectStore } from '@/shared/stores'
 import { Button } from '@/shared/components/ui/button'
@@ -18,6 +19,7 @@ export function TunnelMainView() {
   const checkCloudflaredDownloaded = useTunnelStore((s) => s.checkCloudflaredDownloaded)
   const downloadAndStart = useTunnelStore((s) => s.downloadAndStart)
   const activeProject = useProjectStore((s) => s.activeProject)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     detectProviders()
@@ -68,15 +70,19 @@ export function TunnelMainView() {
               </span>
               <button
                 type="button"
-                onClick={() => navigator.clipboard.writeText(publicUrl)}
-                className="shrink-0 text-text-2 hover:text-text-0"
+                onClick={() => {
+                  navigator.clipboard.writeText(publicUrl)
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1500)
+                }}
+                className={`shrink-0 ${copied ? 'text-green' : 'text-text-2 hover:text-text-0'}`}
                 aria-label="Copy URL"
               >
-                <Copy size={14} aria-hidden="true" />
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               </button>
               <button
                 type="button"
-                onClick={() => window.open(publicUrl, '_blank')}
+                onClick={() => openUrl(publicUrl)}
                 className="shrink-0 text-text-2 hover:text-text-0"
                 aria-label="Open in browser"
               >

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type SidebarSection = 'feed' | 'endpoints' | 'recordings' | 'flows' | 'environments' | 'import-export' | 'tunnel' | 'settings'
+export type SidebarSection = 'feed' | 'endpoints' | 'recordings' | 'flows' | 'environments' | 'import-export' | 'mcp-server' | 'tunnel' | 'settings'
 
 export type PanelId = 'main' | 'inspector' | 'terminal' | 'flow'
 export type PanelMode = 'normal' | 'minimized'

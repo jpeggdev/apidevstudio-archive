@@ -13,6 +13,7 @@ import { InspectorPanel } from '@/features/inspector/InspectorPanel'
 import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
 import { TunnelMainView } from '@/features/tunnel/tunnel-main-view'
+import { McpMainView } from '@/features/mcp/mcp-main-view'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
 
@@ -55,6 +56,9 @@ function MainViewContent() {
   }
   if (activeSection === 'tunnel') {
     return <TunnelMainView />
+  }
+  if (activeSection === 'mcp-server') {
+    return <McpMainView />
   }
   return (
     <div className="flex h-full items-center justify-center text-[12px] text-text-2">
