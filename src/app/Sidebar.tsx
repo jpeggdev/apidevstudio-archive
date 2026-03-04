@@ -1,5 +1,6 @@
 import {
   Activity,
+  Blocks,
   Cable,
   Disc,
   GitBranch,
@@ -27,6 +28,8 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { useUiStore, useProjectStore } from '@/shared/stores'
+import { useTunnelStore } from '@/shared/stores/tunnelStore'
+import { useMcpStore } from '@/shared/stores/mcpStore'
 import { useImportExportStore } from '@/shared/stores/importExportStore'
 import type { SidebarSection } from '@/shared/stores'
 
@@ -46,6 +49,7 @@ const mainItems: NavItem[] = [
 ]
 
 const bottomItems: NavItem[] = [
+  { icon: Blocks, section: 'mcp-server', label: 'MCP Server' },
   { icon: TrainFrontTunnelIcon, section: 'tunnel', label: 'Tunnel' },
   { icon: Settings, section: 'settings', label: 'Settings' },
 ]
@@ -119,6 +123,16 @@ function CollapsedRailButton({ item }: { item: NavItem }) {
   const setActiveSection = useUiStore((s) => s.setActiveSection)
   const isActive = activeSection === item.section
   const Icon = item.icon
+  const tunnelRunning = useTunnelStore((s) => s.isRunning)
+  const mcpRunning = useMcpStore((s) => s.isRunning)
+  const isServiceRunning =
+    (item.section === 'tunnel' && tunnelRunning) ||
+    (item.section === 'mcp-server' && mcpRunning)
+
+  const runningLabel =
+    item.section === 'tunnel' && tunnelRunning ? 'Tunnel - Running' :
+    item.section === 'mcp-server' && mcpRunning ? 'MCP Server - Running' :
+    null
 
   return (
     <Tooltip delayDuration={300}>
@@ -128,16 +142,18 @@ function CollapsedRailButton({ item }: { item: NavItem }) {
           aria-label={item.label}
           onClick={() => setActiveSection(item.section)}
           className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
-            isActive
-              ? 'text-accent bg-accent-soft/50'
-              : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
+            isServiceRunning
+              ? `text-amber-400 ${isActive ? 'bg-accent-soft/50' : 'hover:text-amber-300 hover:bg-bg-hover'}`
+              : isActive
+                ? 'text-accent bg-accent-soft/50'
+                : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
           }`}
         >
           <Icon size={18} />
         </button>
       </TooltipTrigger>
       <TooltipContent side="right" sideOffset={8}>
-        {item.label}
+        {runningLabel ?? item.label}
       </TooltipContent>
     </Tooltip>
   )
@@ -148,19 +164,31 @@ function ExpandedNavItem({ item }: { item: NavItem }) {
   const setActiveSection = useUiStore((s) => s.setActiveSection)
   const isActive = activeSection === item.section
   const Icon = item.icon
+  const tunnelRunning = useTunnelStore((s) => s.isRunning)
+  const mcpRunning = useMcpStore((s) => s.isRunning)
+  const isServiceRunning =
+    (item.section === 'tunnel' && tunnelRunning) ||
+    (item.section === 'mcp-server' && mcpRunning)
+
+  const runningLabel =
+    item.section === 'tunnel' && tunnelRunning ? 'Tunnel - Running' :
+    item.section === 'mcp-server' && mcpRunning ? 'MCP Server - Running' :
+    null
 
   return (
     <button
       type="button"
       onClick={() => setActiveSection(item.section)}
       className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
-        isActive
-          ? 'text-accent bg-accent-soft/50'
-          : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
+        isServiceRunning
+          ? `text-amber-400 ${isActive ? 'bg-accent-soft/50' : 'hover:text-amber-300 hover:bg-bg-hover'}`
+          : isActive
+            ? 'text-accent bg-accent-soft/50'
+            : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
       }`}
     >
       <Icon size={16} className="shrink-0" />
-      <span className="truncate">{item.label}</span>
+      <span className="truncate">{runningLabel ?? item.label}</span>
     </button>
   )
 }

@@ -8,10 +8,14 @@ interface TunnelState {
   provider: TunnelProvider | null
   availableProviders: TunnelProvider[]
   loading: boolean
+  cloudflaredDownloaded: boolean
+  downloading: boolean
   start: (projectId: string, port: number, provider: TunnelProvider) => Promise<void>
   stop: (projectId: string) => Promise<void>
   checkStatus: (projectId: string) => Promise<void>
   detectProviders: () => Promise<void>
+  checkCloudflaredDownloaded: () => Promise<void>
+  downloadAndStart: (projectId: string, port: number) => Promise<void>
   setStatus: (status: { running: boolean; url?: string; provider?: TunnelProvider }) => void
 }
 
@@ -21,6 +25,8 @@ export const useTunnelStore = create<TunnelState>((set) => ({
   provider: null,
   availableProviders: [],
   loading: false,
+  cloudflaredDownloaded: false,
+  downloading: false,
 
   start: async (projectId, port, provider) => {
     set({ loading: true })
@@ -68,10 +74,35 @@ export const useTunnelStore = create<TunnelState>((set) => ({
       const providers: TunnelProvider[] = []
       if (detected.cloudflared) providers.push('cloudflared')
       if (detected.ngrok) providers.push('ngrok')
-      if (detected.localtunnel) providers.push('localtunnel')
       set({ availableProviders: providers })
     } catch {
       // Detection failed
+    }
+  },
+
+  checkCloudflaredDownloaded: async () => {
+    try {
+      const downloaded = await tunnelCommands.isCloudflaredDownloaded()
+      set({ cloudflaredDownloaded: downloaded })
+    } catch {
+      // Detection failed
+    }
+  },
+
+  downloadAndStart: async (projectId, port) => {
+    set({ downloading: true })
+    try {
+      await tunnelCommands.downloadCloudflared()
+      set({ cloudflaredDownloaded: true, downloading: false })
+      const info = await tunnelCommands.start(projectId, port, 'cloudflared')
+      set({
+        isRunning: true,
+        publicUrl: info.public_url,
+        provider: info.provider,
+      })
+    } catch (e) {
+      console.error('Failed to download/start cloudflared:', e)
+      set({ downloading: false })
     }
   },
 

@@ -48,7 +48,7 @@ impl Default for McpConfig {
             host: "127.0.0.1".to_string(),
             logging: LoggingMode::Rolling,
             buffer_size: 10_000,
-            verbose: false,
+            verbose: true,
         }
     }
 }

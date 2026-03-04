@@ -4,6 +4,7 @@ import { EndpointConfig } from '@/features/endpoints/EndpointConfig'
 import { RequestInspector } from './RequestInspector'
 import { EnvironmentDetailView } from '@/features/environments/EnvironmentDetailView'
 import { RecordingDetailView } from '@/features/recordings/RecordingDetailView'
+import { McpLogInspector } from '@/features/mcp/mcp-log-inspector'
 
 export function InspectorPanel() {
   const activeSection = useUiStore((s) => s.activeSection)
@@ -22,6 +23,10 @@ export function InspectorPanel() {
 
   if (activeSection === 'feed') {
     return <RequestInspector />
+  }
+
+  if (activeSection === 'mcp-server') {
+    return <McpLogInspector />
   }
 
   return <DetailEmptyState message="Select an item to view details" />
