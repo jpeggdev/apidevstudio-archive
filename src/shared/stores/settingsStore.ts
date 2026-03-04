@@ -8,6 +8,7 @@ interface SettingsState {
   loading: boolean
   load: () => Promise<void>
   update: (patch: UpdateSettingsData) => Promise<void>
+  setStartOnBoot: (enabled: boolean) => Promise<void>
   setTheme: (theme: Theme) => Promise<void>
 }
 
@@ -39,6 +40,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     if (!current) return
     const updated = await settingsCommands.update(patch)
     if (patch.theme) applyTheme(patch.theme)
+    set({ settings: updated })
+  },
+
+  setStartOnBoot: async (enabled) => {
+    const current = get().settings
+    if (!current) return
+    const updated = await settingsCommands.setStartOnBoot(enabled)
     set({ settings: updated })
   },
 

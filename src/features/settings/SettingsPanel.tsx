@@ -15,6 +15,7 @@ import type { Theme, McpLoggingMode } from '@/shared/types'
 export function SettingsPanel() {
   const settings = useSettingsStore((s) => s.settings)
   const update = useSettingsStore((s) => s.update)
+  const setStartOnBoot = useSettingsStore((s) => s.setStartOnBoot)
   const setTheme = useSettingsStore((s) => s.setTheme)
 
   if (!settings) return null
@@ -100,11 +101,7 @@ export function SettingsPanel() {
             <Switch
               size="sm"
               checked={settings.start_on_boot}
-              onCheckedChange={(v) => {
-                import('@/services/tauri').then(({ settingsCommands }) => {
-                  settingsCommands.setStartOnBoot(v)
-                })
-              }}
+              onCheckedChange={setStartOnBoot}
             />
           </SettingsRow>
         </SettingsGroup>
