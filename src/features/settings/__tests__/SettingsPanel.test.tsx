@@ -31,6 +31,14 @@ const mockSettings: AppSettings = {
   machine_id: null,
 }
 
+vi.mock('@tauri-apps/plugin-dialog', () => ({
+  open: vi.fn(),
+}))
+
+vi.mock('@tauri-apps/plugin-fs', () => ({
+  readTextFile: vi.fn(),
+}))
+
 vi.mock('@/services/tauri', () => ({
   settingsCommands: {
     get: vi.fn(),
@@ -91,5 +99,25 @@ describe('SettingsPanel', () => {
     expect(screen.getByText('Choose the application color theme')).toBeInTheDocument()
     expect(screen.getByText('Enable UI transition animations')).toBeInTheDocument()
     expect(screen.getByText('Default port for new projects (1-65535)')).toBeInTheDocument()
+  })
+
+  it('renders color scheme selectors', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Dark color scheme')).toBeInTheDocument()
+    expect(screen.getByText('Light color scheme')).toBeInTheDocument()
+    expect(screen.getByText('Color palette used in dark mode')).toBeInTheDocument()
+    expect(screen.getByText('Color palette used in light mode')).toBeInTheDocument()
+  })
+
+  it('renders adaptive settings', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Adaptive time')).toBeInTheDocument()
+    expect(screen.getByText('Shift color temperature based on time of day')).toBeInTheDocument()
+  })
+
+  it('renders import theme button', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Import theme...')).toBeInTheDocument()
+    expect(screen.getByText('Browse...')).toBeInTheDocument()
   })
 })
