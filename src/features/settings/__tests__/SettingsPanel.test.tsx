@@ -11,6 +11,10 @@ const mockSettings: AppSettings = {
   scrollbar_always_visible: false,
   confirm_before_delete: true,
   animations_enabled: true,
+  dark_color_scheme: 'nord',
+  light_color_scheme: 'warm-sand',
+  adaptive_time_enabled: false,
+  adaptive_battery_enabled: false,
   check_updates_on_launch: true,
   auto_download_updates: false,
   auto_install_updates: false,
@@ -26,6 +30,14 @@ const mockSettings: AppSettings = {
   license_activated_at: null,
   machine_id: null,
 }
+
+vi.mock('@tauri-apps/plugin-dialog', () => ({
+  open: vi.fn(),
+}))
+
+vi.mock('@tauri-apps/plugin-fs', () => ({
+  readTextFile: vi.fn(),
+}))
 
 vi.mock('@/services/tauri', () => ({
   settingsCommands: {
@@ -87,5 +99,25 @@ describe('SettingsPanel', () => {
     expect(screen.getByText('Choose the application color theme')).toBeInTheDocument()
     expect(screen.getByText('Enable UI transition animations')).toBeInTheDocument()
     expect(screen.getByText('Default port for new projects (1-65535)')).toBeInTheDocument()
+  })
+
+  it('renders color scheme selectors', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Dark color scheme')).toBeInTheDocument()
+    expect(screen.getByText('Light color scheme')).toBeInTheDocument()
+    expect(screen.getByText('Color palette used in dark mode')).toBeInTheDocument()
+    expect(screen.getByText('Color palette used in light mode')).toBeInTheDocument()
+  })
+
+  it('renders adaptive settings', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Adaptive time')).toBeInTheDocument()
+    expect(screen.getByText('Shift color temperature based on time of day')).toBeInTheDocument()
+  })
+
+  it('renders import theme button', () => {
+    render(<SettingsPanel />)
+    expect(screen.getByText('Import theme...')).toBeInTheDocument()
+    expect(screen.getByText('Browse...')).toBeInTheDocument()
   })
 })

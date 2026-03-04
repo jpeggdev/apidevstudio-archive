@@ -1,6 +1,7 @@
 import { useSettingsStore } from '@/shared/stores'
 import { Switch } from '@/shared/components/ui/switch'
 import { Input } from '@/shared/components/ui/input'
+import { Button } from '@/shared/components/ui/button'
 import {
   Select,
   SelectContent,
@@ -11,12 +12,115 @@ import {
 import { LicensePanel } from '@/features/licensing/LicensePanel'
 import { ErrorReportsPanel } from './ErrorReportsPanel'
 import type { Theme, McpLoggingMode } from '@/shared/types'
+import { useState } from 'react'
+import { validateNativeTheme, injectCustomThemeCSS } from '@/shared/lib/theme-import'
+import { convertVSCodeTheme } from '@/shared/lib/vscode-theme-adapter'
+import { open } from '@tauri-apps/plugin-dialog'
+import { readTextFile } from '@tauri-apps/plugin-fs'
+
+const DARK_SCHEMES = [
+  { value: 'nord', label: 'Nord' },
+  { value: 'deep-navy', label: 'Deep Navy' },
+  { value: 'prismic-teal', label: 'Prismic Teal' },
+  { value: 'charcoal-lime', label: 'Charcoal Lime' },
+  { value: 'deep-ocean-mint', label: 'Deep Ocean Mint' },
+  { value: 'twilight-purple', label: 'Twilight Purple' },
+  { value: 'catppuccin-mocha', label: 'Catppuccin Mocha' },
+  { value: 'dracula', label: 'Dracula' },
+  { value: 'tokyo-night', label: 'Tokyo Night' },
+  { value: 'one-dark', label: 'One Dark' },
+  { value: 'gruvbox-dark', label: 'Gruvbox Dark' },
+  { value: 'solarized-dark', label: 'Solarized Dark' },
+  { value: 'rose-pine', label: 'Rosé Pine' },
+  { value: 'rose-pine-moon', label: 'Rosé Pine Moon' },
+  { value: 'kanagawa', label: 'Kanagawa Wave' },
+  { value: 'everforest-dark', label: 'Everforest Dark' },
+  { value: 'ayu-dark', label: 'Ayu Dark' },
+  { value: 'ayu-mirage', label: 'Ayu Mirage' },
+  { value: 'moonlight', label: 'Moonlight' },
+  { value: 'palenight', label: 'Palenight' },
+  { value: 'github-dark', label: 'GitHub Dark' },
+] as const
+
+const LIGHT_SCHEMES = [
+  { value: 'warm-sand', label: 'Warm Sand' },
+  { value: 'cool-grey', label: 'Cool Grey' },
+  { value: 'terracotta-olive', label: 'Terracotta & Olive' },
+  { value: 'cool-blue', label: 'Cool Blue' },
+  { value: 'catppuccin-latte', label: 'Catppuccin Latte' },
+  { value: 'solarized-light', label: 'Solarized Light' },
+  { value: 'rose-pine-dawn', label: 'Rosé Pine Dawn' },
+  { value: 'gruvbox-light', label: 'Gruvbox Light' },
+  { value: 'everforest-light', label: 'Everforest Light' },
+  { value: 'github-light', label: 'GitHub Light' },
+  { value: 'ayu-light', label: 'Ayu Light' },
+  { value: 'one-light', label: 'One Light' },
+  { value: 'tokyo-night-light', label: 'Tokyo Night Light' },
+  { value: 'sepia', label: 'Sepia' },
+  { value: 'paper', label: 'Paper' },
+  { value: 'ivory', label: 'Ivory' },
+  { value: 'blush', label: 'Blush' },
+  { value: 'mint-cream', label: 'Mint Cream' },
+  { value: 'lavender-mist', label: 'Lavender Mist' },
+  { value: 'arctic', label: 'Arctic' },
+  { value: 'peach', label: 'Peach' },
+  { value: 'slate', label: 'Slate' },
+  { value: 'zinc', label: 'Zinc' },
+  { value: 'sand-dollar', label: 'Sand Dollar' },
+] as const
 
 export function SettingsPanel() {
   const settings = useSettingsStore((s) => s.settings)
   const update = useSettingsStore((s) => s.update)
   const setStartOnBoot = useSettingsStore((s) => s.setStartOnBoot)
   const setTheme = useSettingsStore((s) => s.setTheme)
+  const setColorScheme = useSettingsStore((s) => s.setColorScheme)
+  const [customDarkSchemes, setCustomDarkSchemes] = useState<Array<{ value: string; label: string }>>([])
+  const [customLightSchemes, setCustomLightSchemes] = useState<Array<{ value: string; label: string }>>([])
+  const [importError, setImportError] = useState<string | null>(null)
+  const [batteryAvailable] = useState(() => {
+    const nav = navigator as Navigator & { getBattery?: () => Promise<unknown> }
+    return !!nav.getBattery
+  })
+
+  async function handleImportTheme() {
+    setImportError(null)
+    try {
+      const path = await open({
+        filters: [{ name: 'Theme', extensions: ['json'] }],
+        multiple: false,
+      })
+      if (!path) return
+
+      const content = await readTextFile(path)
+      const parsed = JSON.parse(content)
+
+      let result = validateNativeTheme(parsed)
+      if ('errors' in result) {
+        result = convertVSCodeTheme(parsed)
+      }
+
+      if ('errors' in result) {
+        setImportError(result.errors[0])
+        return
+      }
+
+      const { theme } = result
+      const id = `custom-${Date.now()}`
+      injectCustomThemeCSS(id, theme)
+
+      const item = { value: id, label: theme.name }
+      if (theme.type === 'dark') {
+        setCustomDarkSchemes((prev) => [...prev, item])
+      } else {
+        setCustomLightSchemes((prev) => [...prev, item])
+      }
+
+      setColorScheme(theme.type, id)
+    } catch {
+      setImportError('Failed to read or parse theme file')
+    }
+  }
 
   if (!settings) return null
 
@@ -41,6 +145,83 @@ export function SettingsPanel() {
               </SelectContent>
             </Select>
           </SettingsRow>
+          <SettingsRow
+            label="Dark color scheme"
+            description="Color palette used in dark mode"
+          >
+            <Select
+              value={settings.dark_color_scheme ?? 'nord'}
+              onValueChange={(v) => setColorScheme('dark', v)}
+            >
+              <SelectTrigger className="w-48 h-8 text-[12px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DARK_SCHEMES.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                ))}
+                {customDarkSchemes.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingsRow>
+          <SettingsRow
+            label="Light color scheme"
+            description="Color palette used in light mode"
+          >
+            <Select
+              value={settings.light_color_scheme ?? 'warm-sand'}
+              onValueChange={(v) => setColorScheme('light', v)}
+            >
+              <SelectTrigger className="w-48 h-8 text-[12px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LIGHT_SCHEMES.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                ))}
+                {customLightSchemes.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingsRow>
+          <SettingsRow
+            label="Import theme..."
+            description="Load a custom color scheme from a JSON file"
+          >
+            <div className="flex flex-col items-end gap-1">
+              <Button variant="outline" size="sm" className="h-8 text-[12px]" onClick={handleImportTheme}>
+                Browse...
+              </Button>
+              {importError && (
+                <span className="text-[11px] text-red">{importError}</span>
+              )}
+            </div>
+          </SettingsRow>
+          <SettingsRow
+            label="Adaptive time"
+            description="Shift color temperature based on time of day"
+          >
+            <Switch
+              size="sm"
+              checked={settings.adaptive_time_enabled}
+              onCheckedChange={(v) => update({ adaptive_time_enabled: v })}
+            />
+          </SettingsRow>
+          {batteryAvailable && (
+            <SettingsRow
+              label="Battery saver"
+              description="Dim the display when running on battery"
+            >
+              <Switch
+                size="sm"
+                checked={settings.adaptive_battery_enabled}
+                onCheckedChange={(v) => update({ adaptive_battery_enabled: v })}
+              />
+            </SettingsRow>
+          )}
           <SettingsRow
             label="Animations"
             description="Enable UI transition animations"
@@ -257,7 +438,7 @@ function SettingsRow({
           <div className="text-[11px] text-text-2">{description}</div>
         )}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="flex shrink-0 items-center">{children}</div>
     </div>
   )
 }

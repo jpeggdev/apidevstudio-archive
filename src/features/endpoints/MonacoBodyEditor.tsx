@@ -1,95 +1,87 @@
 import Editor, { loader, type Monaco } from "@monaco-editor/react";
+import { useEffect } from "react";
 import { useSettingsStore } from "@/shared/stores";
 
 const DARK_THEME = "ads-dark";
 const LIGHT_THEME = "ads-light";
 
-let themesRegistered = false;
+function cssVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 
-function defineThemes(monaco: Monaco) {
-  if (themesRegistered) return;
-  themesRegistered = true;
+function cssVarBare(name: string): string {
+  return cssVar(name).replace("#", "");
+}
 
-  monaco.editor.defineTheme(DARK_THEME, {
-    base: "vs-dark",
+function mix(a: string, b: string, t: number): string {
+  const p = (h: string) => {
+    const c = h.replace("#", "");
+    return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+  };
+  const [r1, g1, b1] = p(a);
+  const [r2, g2, b2] = p(b);
+  const h = (v: number) => Math.round(v).toString(16).padStart(2, "0");
+  return `#${h(r1 + (r2 - r1) * t)}${h(g1 + (g2 - g1) * t)}${h(b1 + (b2 - b1) * t)}`;
+}
+
+function registerThemes(monaco: Monaco) {
+  const bg = cssVar("--bg-base");
+  const fg = cssVar("--text-1");
+  const surface = cssVar("--bg-surface");
+  const border = cssVar("--border");
+  const accent = cssVar("--accent");
+  const highlight = mix(bg, surface, 0.3);
+  const selection = mix(bg, accent, 0.15);
+  const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+
+  const rules = [
+    { token: "", foreground: cssVarBare("--text-1") },
+    { token: "comment", foreground: cssVarBare("--text-3"), fontStyle: "italic" as const },
+    { token: "keyword", foreground: cssVarBare("--accent") },
+    { token: "string", foreground: cssVarBare("--green") },
+    { token: "number", foreground: cssVarBare("--yellow") },
+    { token: "type", foreground: cssVarBare("--purple") },
+    { token: "delimiter", foreground: cssVarBare("--text-2") },
+    { token: "string.key.json", foreground: cssVarBare("--accent") },
+    { token: "string.value.json", foreground: cssVarBare("--green") },
+    { token: "number.json", foreground: cssVarBare("--yellow") },
+    { token: "keyword.json", foreground: cssVarBare("--red") },
+  ];
+
+  const colors = {
+    "editor.background": bg,
+    "editor.foreground": fg,
+    "editor.lineHighlightBackground": highlight,
+    "editor.selectionBackground": selection,
+    "editor.inactiveSelectionBackground": highlight,
+    "editorLineNumber.foreground": cssVar("--text-3"),
+    "editorLineNumber.activeForeground": cssVar("--text-2"),
+    "editorCursor.foreground": accent,
+    "editor.selectionHighlightBackground": selection,
+    "editorIndentGuide.background": border,
+    "editorIndentGuide.activeBackground": mix(border, fg, 0.2),
+    "editorWidget.background": bg,
+    "editorWidget.border": border,
+    "editorGutter.background": bg,
+    "scrollbarSlider.background": border + "80",
+    "scrollbarSlider.hoverBackground": mix(border, fg, 0.2) + "80",
+    "scrollbarSlider.activeBackground": mix(border, fg, 0.2),
+  };
+
+  monaco.editor.defineTheme(isDark ? DARK_THEME : LIGHT_THEME, {
+    base: isDark ? "vs-dark" : "vs",
     inherit: true,
-    rules: [
-      { token: "", foreground: "e1e4ed" },
-      { token: "comment", foreground: "5c6078", fontStyle: "italic" },
-      { token: "keyword", foreground: "6c8aff" },
-      { token: "string", foreground: "34d399" },
-      { token: "number", foreground: "fbbf24" },
-      { token: "type", foreground: "a78bfa" },
-      { token: "delimiter", foreground: "8b8fa7" },
-      { token: "string.key.json", foreground: "6c8aff" },
-      { token: "string.value.json", foreground: "34d399" },
-      { token: "number.json", foreground: "fbbf24" },
-      { token: "keyword.json", foreground: "f87171" },
-    ],
-    colors: {
-      "editor.background": "#161822",
-      "editor.foreground": "#e1e4ed",
-      "editor.lineHighlightBackground": "#1c1f2e",
-      "editor.selectionBackground": "#252940",
-      "editor.inactiveSelectionBackground": "#1c1f2e",
-      "editorLineNumber.foreground": "#3e4258",
-      "editorLineNumber.activeForeground": "#8b8fa7",
-      "editorCursor.foreground": "#6c8aff",
-      "editor.selectionHighlightBackground": "#252940",
-      "editorIndentGuide.background": "#2a2e3f",
-      "editorIndentGuide.activeBackground": "#3d4366",
-      "editorWidget.background": "#161822",
-      "editorWidget.border": "#2a2e3f",
-      "editorGutter.background": "#161822",
-      "scrollbarSlider.background": "#2a2e3f80",
-      "scrollbarSlider.hoverBackground": "#3d436680",
-      "scrollbarSlider.activeBackground": "#3d4366",
-    },
-  });
-
-  monaco.editor.defineTheme(LIGHT_THEME, {
-    base: "vs",
-    inherit: true,
-    rules: [
-      { token: "", foreground: "1a1d2e" },
-      { token: "comment", foreground: "7a7f9a", fontStyle: "italic" },
-      { token: "keyword", foreground: "4a6cf0" },
-      { token: "string", foreground: "0d9668" },
-      { token: "number", foreground: "b45309" },
-      { token: "type", foreground: "7c3aed" },
-      { token: "delimiter", foreground: "4a4e66" },
-      { token: "string.key.json", foreground: "4a6cf0" },
-      { token: "string.value.json", foreground: "0d9668" },
-      { token: "number.json", foreground: "b45309" },
-      { token: "keyword.json", foreground: "dc2626" },
-    ],
-    colors: {
-      "editor.background": "#ffffff",
-      "editor.foreground": "#1a1d2e",
-      "editor.lineHighlightBackground": "#f0f1f6",
-      "editor.selectionBackground": "#e4e6ee",
-      "editor.inactiveSelectionBackground": "#f0f1f6",
-      "editorLineNumber.foreground": "#b0b4c8",
-      "editorLineNumber.activeForeground": "#4a4e66",
-      "editorCursor.foreground": "#4a6cf0",
-      "editor.selectionHighlightBackground": "#e4e6ee",
-      "editorIndentGuide.background": "#d4d7e3",
-      "editorIndentGuide.activeBackground": "#b8bdd0",
-      "editorWidget.background": "#ffffff",
-      "editorWidget.border": "#d4d7e3",
-      "editorGutter.background": "#ffffff",
-      "scrollbarSlider.background": "#d4d7e380",
-      "scrollbarSlider.hoverBackground": "#b8bdd080",
-      "scrollbarSlider.activeBackground": "#b8bdd0",
-    },
+    rules,
+    colors,
   });
 }
 
-// Register themes eagerly so they're available before any editor mounts
-loader
-  .init()
-  .then(defineThemes)
-  .catch(() => {});
+let monacoRef: Monaco | null = null;
+
+loader.init().then((m) => {
+  monacoRef = m;
+  registerThemes(m);
+}).catch(() => {});
 
 interface MonacoBodyEditorProps {
   value: string;
@@ -105,14 +97,24 @@ export function MonacoBodyEditor({
   height = "200px",
 }: MonacoBodyEditorProps) {
   const theme = useSettingsStore((s) => s.settings?.theme);
-  const resolvedTheme =
+  const darkScheme = useSettingsStore((s) => s.settings?.dark_color_scheme);
+  const lightScheme = useSettingsStore((s) => s.settings?.light_color_scheme);
+
+  const isDark =
     theme === "light"
-      ? LIGHT_THEME
+      ? false
       : theme === "system"
         ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? DARK_THEME
-          : LIGHT_THEME
-        : DARK_THEME;
+        : true;
+  const monacoTheme = isDark ? DARK_THEME : LIGHT_THEME;
+
+  useEffect(() => {
+    if (!monacoRef) return;
+    requestAnimationFrame(() => {
+      registerThemes(monacoRef!);
+      monacoRef!.editor.setTheme(monacoTheme);
+    });
+  }, [darkScheme, lightScheme, theme, monacoTheme]);
 
   return (
     <div className="overflow-hidden rounded border border-border">
@@ -120,8 +122,8 @@ export function MonacoBodyEditor({
         height={height}
         language={language}
         value={value}
-        theme={resolvedTheme}
-        beforeMount={defineThemes}
+        theme={monacoTheme}
+        beforeMount={registerThemes}
         onChange={(v) => onChange(v ?? "")}
         options={{
           minimap: { enabled: false },

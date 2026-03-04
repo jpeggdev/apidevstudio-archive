@@ -32,7 +32,7 @@ export function StatusBar() {
           {isRunning ? 'Running' : 'Stopped'}
         </span>
         {isRunning && port && (
-          <span className="text-[11px] text-text-2">:{port}</span>
+          <span className="text-[11px] text-text-2">http://localhost:{port}</span>
         )}
       </div>
       <div className="flex items-center gap-3">

@@ -398,6 +398,34 @@ CREATE INDEX IF NOT EXISTS idx_flow_runs_started_at ON flow_runs(started_at DESC
         }
     }
 
+    // Migration: Add color scheme settings columns
+    let dark_scheme_exists: Result<i32, _> = conn.query_row(
+        "SELECT COUNT(*) FROM pragma_table_info('app_settings') WHERE name='dark_color_scheme'",
+        [],
+        |row| row.get(0),
+    );
+
+    if let Ok(count) = dark_scheme_exists {
+        if count == 0 {
+            conn.execute(
+                "ALTER TABLE app_settings ADD COLUMN dark_color_scheme TEXT DEFAULT 'nord'",
+                [],
+            )?;
+            conn.execute(
+                "ALTER TABLE app_settings ADD COLUMN light_color_scheme TEXT DEFAULT 'warm-sand'",
+                [],
+            )?;
+            conn.execute(
+                "ALTER TABLE app_settings ADD COLUMN adaptive_time_enabled INTEGER DEFAULT 0",
+                [],
+            )?;
+            conn.execute(
+                "ALTER TABLE app_settings ADD COLUMN adaptive_battery_enabled INTEGER DEFAULT 0",
+                [],
+            )?;
+        }
+    }
+
     Ok(())
 }
 

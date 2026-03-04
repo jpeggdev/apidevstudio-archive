@@ -10,6 +10,10 @@ export interface UpdateSettingsData {
   scrollbar_always_visible?: boolean;
   confirm_before_delete?: boolean;
   animations_enabled?: boolean;
+  dark_color_scheme?: string;
+  light_color_scheme?: string;
+  adaptive_time_enabled?: boolean;
+  adaptive_battery_enabled?: boolean;
   check_updates_on_launch?: boolean;
   auto_download_updates?: boolean;
   auto_install_updates?: boolean;
