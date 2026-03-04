@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSettingsStore, useProjectStore, useEndpointStore, useServerStore, useFeedStore, useRecordingStore, useLicenseStore } from '@/shared/stores'
+import { useAdaptiveTheme } from '@/shared/hooks/useAdaptiveTheme'
 
 export function useAppInit() {
+  useAdaptiveTheme()
   const [ready, setReady] = useState(false)
   const loadSettings = useSettingsStore((s) => s.load)
   const loadProjects = useProjectStore((s) => s.load)

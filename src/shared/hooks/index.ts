@@ -1,0 +1,1 @@
+export { useAdaptiveTheme } from './useAdaptiveTheme'
