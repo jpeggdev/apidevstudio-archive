@@ -46,8 +46,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setStartOnBoot: async (enabled) => {
     const current = get().settings
     if (!current) return
-    const updated = await settingsCommands.setStartOnBoot(enabled)
-    set({ settings: updated })
+    try {
+      const updated = await settingsCommands.setStartOnBoot(enabled)
+      set({ settings: updated })
+    } catch (e) {
+      console.error('Failed to set start on boot:', e)
+    }
   },
 
   setTheme: async (theme) => {
