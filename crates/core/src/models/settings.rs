@@ -9,6 +9,11 @@ pub struct AppSettings {
     pub scrollbar_always_visible: bool,
     pub confirm_before_delete: bool,
     pub animations_enabled: bool,
+    // Color scheme settings
+    pub dark_color_scheme: String,
+    pub light_color_scheme: String,
+    pub adaptive_time_enabled: bool,
+    pub adaptive_battery_enabled: bool,
     // Update settings
     pub check_updates_on_launch: bool,
     pub auto_download_updates: bool,
@@ -40,6 +45,11 @@ impl Default for AppSettings {
             scrollbar_always_visible: false,
             confirm_before_delete: true,
             animations_enabled: true,
+            // Color scheme defaults
+            dark_color_scheme: "nord".to_string(),
+            light_color_scheme: "warm-sand".to_string(),
+            adaptive_time_enabled: false,
+            adaptive_battery_enabled: false,
             // Update settings
             check_updates_on_launch: true,
             auto_download_updates: true,
@@ -72,6 +82,11 @@ pub struct UpdateSettingsData {
     pub scrollbar_always_visible: Option<bool>,
     pub confirm_before_delete: Option<bool>,
     pub animations_enabled: Option<bool>,
+    // Color scheme settings
+    pub dark_color_scheme: Option<String>,
+    pub light_color_scheme: Option<String>,
+    pub adaptive_time_enabled: Option<bool>,
+    pub adaptive_battery_enabled: Option<bool>,
     // Update settings
     pub check_updates_on_launch: Option<bool>,
     pub auto_download_updates: Option<bool>,

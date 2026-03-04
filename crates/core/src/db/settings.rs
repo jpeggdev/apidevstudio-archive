@@ -16,7 +16,9 @@ impl Database {
                     COALESCE(auto_install_updates, 0), COALESCE(start_on_boot, 0),
                     COALESCE(mcp_port, 3100), COALESCE(mcp_auto_start, 0), COALESCE(mcp_logging_mode, 'rolling'),
                     license_key, license_email, COALESCE(license_status, 'free'), license_activated_at, machine_id,
-                    COALESCE(developer_mode, 0), COALESCE(error_reporting_enabled, 1)
+                    COALESCE(developer_mode, 0), COALESCE(error_reporting_enabled, 1),
+                    COALESCE(dark_color_scheme, 'nord'), COALESCE(light_color_scheme, 'warm-sand'),
+                    COALESCE(adaptive_time_enabled, 0), COALESCE(adaptive_battery_enabled, 0)
              FROM app_settings WHERE id = 1"
         )?;
 
@@ -43,6 +45,10 @@ impl Database {
                 let machine_id: Option<String> = row.get(18)?;
                 let developer_mode: i32 = row.get(19)?;
                 let error_reporting_enabled: i32 = row.get(20)?;
+                let dark_color_scheme: String = row.get(21)?;
+                let light_color_scheme: String = row.get(22)?;
+                let adaptive_time_enabled: i32 = row.get(23)?;
+                let adaptive_battery_enabled: i32 = row.get(24)?;
 
                 Ok(AppSettings {
                     theme,
@@ -66,6 +72,10 @@ impl Database {
                     machine_id,
                     developer_mode: developer_mode != 0,
                     error_reporting_enabled: error_reporting_enabled != 0,
+                    dark_color_scheme,
+                    light_color_scheme,
+                    adaptive_time_enabled: adaptive_time_enabled != 0,
+                    adaptive_battery_enabled: adaptive_battery_enabled != 0,
                 })
             })
             .unwrap_or_else(|_| AppSettings::default());
@@ -281,6 +291,34 @@ impl Database {
             conn.execute(
                 "UPDATE app_settings SET error_reporting_enabled = ?1, updated_at = ?2 WHERE id = 1",
                 params![error_reporting_enabled as i32, &updated_at]
+            )?;
+        }
+
+        if let Some(dark_color_scheme) = &data.dark_color_scheme {
+            conn.execute(
+                "UPDATE app_settings SET dark_color_scheme = ?1, updated_at = ?2 WHERE id = 1",
+                params![dark_color_scheme, &updated_at],
+            )?;
+        }
+
+        if let Some(light_color_scheme) = &data.light_color_scheme {
+            conn.execute(
+                "UPDATE app_settings SET light_color_scheme = ?1, updated_at = ?2 WHERE id = 1",
+                params![light_color_scheme, &updated_at],
+            )?;
+        }
+
+        if let Some(adaptive_time_enabled) = data.adaptive_time_enabled {
+            conn.execute(
+                "UPDATE app_settings SET adaptive_time_enabled = ?1, updated_at = ?2 WHERE id = 1",
+                params![adaptive_time_enabled as i32, &updated_at],
+            )?;
+        }
+
+        if let Some(adaptive_battery_enabled) = data.adaptive_battery_enabled {
+            conn.execute(
+                "UPDATE app_settings SET adaptive_battery_enabled = ?1, updated_at = ?2 WHERE id = 1",
+                params![adaptive_battery_enabled as i32, &updated_at],
             )?;
         }
 
