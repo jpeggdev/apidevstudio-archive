@@ -27,11 +27,14 @@ const mockSettings: AppSettings = {
 
 const mockGet = vi.fn()
 const mockUpdate = vi.fn()
+const mockSetStartOnBoot = vi.fn()
 
 vi.mock('@/services/tauri', () => ({
   settingsCommands: {
     get: (...args: unknown[]) => mockGet(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
+    setStartOnBoot: (...args: unknown[]) => mockSetStartOnBoot(...args),
+    getStartOnBootStatus: vi.fn(),
   },
 }))
 
@@ -84,6 +87,25 @@ describe('settingsStore', () => {
       await useSettingsStore.getState().update({ theme: 'light' })
 
       expect(mockUpdate).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('setStartOnBoot', () => {
+    it('calls setStartOnBoot command and updates settings', async () => {
+      useSettingsStore.setState({ settings: mockSettings })
+      const updated = { ...mockSettings, start_on_boot: true }
+      mockSetStartOnBoot.mockResolvedValue(updated)
+
+      await useSettingsStore.getState().setStartOnBoot(true)
+
+      expect(mockSetStartOnBoot).toHaveBeenCalledWith(true)
+      expect(useSettingsStore.getState().settings?.start_on_boot).toBe(true)
+    })
+
+    it('does nothing when settings not loaded', async () => {
+      await useSettingsStore.getState().setStartOnBoot(true)
+
+      expect(mockSetStartOnBoot).not.toHaveBeenCalled()
     })
   })
 

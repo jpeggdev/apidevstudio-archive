@@ -14,6 +14,7 @@ import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
 import { TunnelMainView } from '@/features/tunnel/tunnel-main-view'
 import { McpMainView } from '@/features/mcp/mcp-main-view'
+import { SettingsPanel } from '@/features/settings/SettingsPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
 
@@ -60,6 +61,9 @@ function MainViewContent() {
   if (activeSection === 'mcp-server') {
     return <McpMainView />
   }
+  if (activeSection === 'settings') {
+    return <SettingsPanel />
+  }
   return (
     <div className="flex h-full items-center justify-center text-[12px] text-text-2">
       {activeSection.charAt(0).toUpperCase() + activeSection.slice(1)}
@@ -95,13 +99,14 @@ function MinimizedTabs() {
 
 export function MainPanels() {
   const panels = useUiStore((s) => s.panels)
+  const activeSection = useUiStore((s) => s.activeSection)
 
   const mainMode = panels.main.mode
   const inspectorMode = panels.inspector.mode
   const terminalMode = panels.terminal.mode
 
   const showMain = mainMode === 'normal'
-  const showInspector = inspectorMode === 'normal'
+  const showInspector = inspectorMode === 'normal' && activeSection !== 'settings'
   const showTerminal = terminalMode === 'normal'
   const showTopRow = showMain || showInspector
 
