@@ -143,7 +143,7 @@ function CollapsedRailButton({ item }: { item: NavItem }) {
           onClick={() => setActiveSection(item.section)}
           className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
             isServiceRunning
-              ? `text-amber-400 ${isActive ? 'bg-accent-soft/50' : 'hover:text-amber-300 hover:bg-bg-hover'}`
+              ? `text-green ${isActive ? 'bg-accent-soft/50' : 'hover:brightness-110 hover:bg-bg-hover'}`
               : isActive
                 ? 'text-accent bg-accent-soft/50'
                 : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'
@@ -181,7 +181,7 @@ function ExpandedNavItem({ item }: { item: NavItem }) {
       onClick={() => setActiveSection(item.section)}
       className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
         isServiceRunning
-          ? `text-amber-400 ${isActive ? 'bg-accent-soft/50' : 'hover:text-amber-300 hover:bg-bg-hover'}`
+          ? `text-green ${isActive ? 'bg-accent-soft/50' : 'hover:brightness-110 hover:bg-bg-hover'}`
           : isActive
             ? 'text-accent bg-accent-soft/50'
             : 'text-text-2 hover:text-text-0 hover:bg-bg-hover'

@@ -23,6 +23,7 @@ function applyTheme(theme: Theme, darkScheme?: string, lightScheme?: string) {
     ? (darkScheme ?? 'nord')
     : (lightScheme ?? 'warm-sand')
   document.documentElement.setAttribute('data-scheme', scheme)
+  console.log('[theme] applied:', { resolved, scheme, darkScheme, lightScheme })
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -94,7 +95,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       : { light_color_scheme: scheme }
     set({ settings: { ...current, ...patch } })
     try {
-      await get().update(patch)
+      const updated = await settingsCommands.update(patch)
+      console.log('[theme] rust returned:', { dark: updated.dark_color_scheme, light: updated.light_color_scheme })
+      set({ settings: updated })
     } catch (e) {
       console.error('Failed to persist color scheme:', e)
     }

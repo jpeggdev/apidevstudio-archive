@@ -438,7 +438,7 @@ function SettingsRow({
           <div className="text-[11px] text-text-2">{description}</div>
         )}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="flex shrink-0 items-center">{children}</div>
     </div>
   )
 }
