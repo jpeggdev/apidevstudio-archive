@@ -1,0 +1,25 @@
+[data-theme="light"][data-scheme="terracotta-olive"] {
+  --bg-inset: #e6ddd3;
+  --bg-base: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-raised: #f2ebe3;
+  --bg-hover: #e4dbd0;
+  --border: #ddd3c6;
+  --border-active: #b85c3c;
+  --text-0: #3a3228;
+  --text-1: #5a4e42;
+  --text-2: #7a6e60;
+  --text-3: #a09485;
+  --accent: #b85c3c;
+  --accent-soft: rgba(184, 92, 60, 0.1);
+  --green: #5a6e4a;
+  --green-soft: rgba(90, 110, 74, 0.1);
+  --red: #b85c3c;
+  --red-soft: rgba(184, 92, 60, 0.08);
+  --yellow: #a08040;
+  --yellow-soft: rgba(160, 128, 64, 0.08);
+  --purple: #8a5a78;
+  --purple-soft: rgba(138, 90, 120, 0.08);
+  --teal: #5a8a6a;
+  --teal-soft: rgba(90, 138, 106, 0.08);
+}

@@ -1,5 +1,15 @@
 @import "tailwindcss";
 @import "./styles/themes.css";
+@import "./styles/schemes/dark-nord.css";
+@import "./styles/schemes/dark-deep-navy.css";
+@import "./styles/schemes/dark-prismic-teal.css";
+@import "./styles/schemes/dark-charcoal-lime.css";
+@import "./styles/schemes/dark-deep-ocean-mint.css";
+@import "./styles/schemes/dark-twilight-purple.css";
+@import "./styles/schemes/light-warm-sand.css";
+@import "./styles/schemes/light-cool-grey.css";
+@import "./styles/schemes/light-terracotta-olive.css";
+@import "./styles/schemes/light-cool-blue.css";
 
 @custom-variant dark (&:is(.dark *));
 
