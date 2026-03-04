@@ -115,7 +115,7 @@ export function SettingsPanel() {
             description="Color palette used in dark mode"
           >
             <Select
-              value={settings.dark_color_scheme}
+              value={settings.dark_color_scheme ?? 'nord'}
               onValueChange={(v) => setColorScheme('dark', v)}
             >
               <SelectTrigger className="w-40 h-8 text-[12px]">
@@ -136,7 +136,7 @@ export function SettingsPanel() {
             description="Color palette used in light mode"
           >
             <Select
-              value={settings.light_color_scheme}
+              value={settings.light_color_scheme ?? 'warm-sand'}
               onValueChange={(v) => setColorScheme('light', v)}
             >
               <SelectTrigger className="w-40 h-8 text-[12px]">
