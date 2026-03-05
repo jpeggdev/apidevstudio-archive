@@ -8,6 +8,8 @@ const mockUpdateEndpoint = vi.fn()
 vi.mock('@/shared/stores', () => ({
   useEndpointStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({ updateEndpoint: mockUpdateEndpoint }),
+  useServerStore: (selector: (s: Record<string, unknown>) => unknown) =>
+    selector({ isRunning: false, port: null, https: false }),
 }))
 
 const mockConfig: ProxyConfig = {

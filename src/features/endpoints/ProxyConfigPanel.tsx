@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select'
 import { useEndpointStore } from '@/shared/stores'
+import { TestEndpointButton } from './TestEndpointButton'
 import type { Endpoint, ProxyConfig, ProxyAuth, ProxyMode, MockSelection } from '@/shared/types'
 
 const AUTH_TYPES = [
@@ -289,6 +290,9 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           )}
         </div>
       </ScrollArea>
+      <div className="shrink-0 border-t border-border px-4 py-2">
+        <TestEndpointButton endpoint={endpoint} />
+      </div>
     </div>
   )
 }

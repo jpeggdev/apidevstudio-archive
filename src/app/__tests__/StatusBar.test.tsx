@@ -67,7 +67,7 @@ describe('StatusBar', () => {
     useServerStore.setState({ isRunning: true, port: 3000 })
     render(<StatusBar />)
     expect(screen.getByText('Running')).toBeInTheDocument()
-    expect(screen.getByText(':3000')).toBeInTheDocument()
+    expect(screen.getByText('http://localhost:3000')).toBeInTheDocument()
   })
 
   it('shows endpoint count', () => {
