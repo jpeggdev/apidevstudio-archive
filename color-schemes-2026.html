@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Desktop App Color Schemes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #0f0f13;
+    color: #e0e0e6;
+    padding: 3rem 2rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 3rem;
+    font-size: 0.95rem;
+  }
+
+  .section {
+    max-width: 1100px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #aaa;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .palette-card {
+    background: #18181f;
+    border: 1px solid #2a2a33;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .palette-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .swatches {
+    display: flex;
+    height: 80px;
+  }
+
+  .swatch {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6px;
+    font-size: 0.65rem;
+    font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+    letter-spacing: 0.02em;
+    transition: flex 0.3s;
+    cursor: default;
+  }
+
+  .swatch:hover { flex: 1.6; }
+
+  .palette-info {
+    padding: 1rem 1.25rem;
+  }
+
+  .palette-info h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .palette-info p {
+    font-size: 0.82rem;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #2a2a33;
+    color: #aaa;
+    margin-top: 0.5rem;
+    margin-right: 0.35rem;
+  }
+
+  /* Mini app preview */
+  .preview-section {
+    max-width: 1100px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .app-preview {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #2a2a33;
+  }
+
+  .app-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .app-titlebar .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .app-titlebar .title {
+    margin-left: auto;
+    opacity: 0.6;
+    font-size: 0.7rem;
+  }
+
+  .app-body {
+    display: flex;
+    min-height: 200px;
+  }
+
+  .app-sidebar {
+    width: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 14px;
+  }
+
+  .app-sidebar .icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    opacity: 0.4;
+  }
+
+  .app-sidebar .icon.active {
+    opacity: 1;
+  }
+
+  .app-content {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .app-content .line {
+    height: 10px;
+    border-radius: 4px;
+    opacity: 0.15;
+  }
+
+  .app-content .line.short { width: 40%; }
+  .app-content .line.med { width: 70%; }
+  .app-content .line.long { width: 90%; }
+  .app-content .line.accent { opacity: 0.7; }
+
+  .app-content .card-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .app-content .mini-card {
+    flex: 1;
+    height: 50px;
+    border-radius: 8px;
+    opacity: 0.12;
+  }
+
+  .app-content .btn {
+    align-self: flex-start;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: none;
+    margin-top: auto;
+  }
+
+  .preview-label {
+    text-align: center;
+    padding: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #888;
+    background: #18181f;
+    border-top: 1px solid #2a2a33;
+  }
+
+  /* Contrast function helper */
+  .light-text { color: #f0f0f4; }
+  .dark-text { color: #1a1a22; }
+</style>
+</head>
+<body>
+
+<h1>2026 Desktop App Color Schemes</h1>
+<p class="subtitle">Popular palettes and trends for desktop application UI design</p>
+
+<!-- DARK THEMES -->
+<div class="section">
+  <h2>Dark Themes</h2>
+  <div class="palette-grid">
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#0d1117">#0d1117</div>
+        <div class="swatch light-text" style="background:#161b22">#161b22</div>
+        <div class="swatch light-text" style="background:#21262d">#21262d</div>
+        <div class="swatch light-text" style="background:#30363d">#30363d</div>
+        <div class="swatch dark-text" style="background:#58a6ff">#58a6ff</div>
+      </div>
+      <div class="palette-info">
+        <h3>Deep Navy + Blue Accent</h3>
+        <p>The developer favorite. Deep blue-black surfaces with a crisp blue accent for actions and links.</p>
+        <span class="tag">Developer tools</span><span class="tag">Dashboards</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#0f1419">#0f1419</div>
+        <div class="swatch light-text" style="background:#1a2332">#1a2332</div>
+        <div class="swatch light-text" style="background:#243447">#243447</div>
+        <div class="swatch dark-text" style="background:#2dd4bf">#2dd4bf</div>
+        <div class="swatch dark-text" style="background:#5eead4">#5eead4</div>
+      </div>
+      <div class="palette-info">
+        <h3>Prismic Dark + Blue-Green</h3>
+        <p>THE color trend of 2026. Deep surfaces with depth, accented by ocean-meets-tech teal.</p>
+        <span class="tag">Trending</span><span class="tag">SaaS</span><span class="tag">Fintech</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#111116">#111116</div>
+        <div class="swatch light-text" style="background:#1c1c24">#1c1c24</div>
+        <div class="swatch light-text" style="background:#2a2a35">#2a2a35</div>
+        <div class="swatch dark-text" style="background:#a3e635">#a3e635</div>
+        <div class="swatch dark-text" style="background:#d4fc79">#d4fc79</div>
+      </div>
+      <div class="palette-info">
+        <h3>Charcoal + Lime</h3>
+        <p>Bright, youthful lime on deep charcoal. High energy without being aggressive.</p>
+        <span class="tag">Fintech</span><span class="tag">Fitness</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#0c1222">#0c1222</div>
+        <div class="swatch light-text" style="background:#162032">#162032</div>
+        <div class="swatch light-text" style="background:#1e3048">#1e3048</div>
+        <div class="swatch dark-text" style="background:#6ee7b7">#6ee7b7</div>
+        <div class="swatch dark-text" style="background:#a7f3d0">#a7f3d0</div>
+      </div>
+      <div class="palette-info">
+        <h3>Deep Ocean + Mint</h3>
+        <p>Medical-grade greens as 2026's wellness color. Clean, fresh, calming on deep blue surfaces.</p>
+        <span class="tag">Wellness</span><span class="tag">Health</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#2e3440">#2e3440</div>
+        <div class="swatch light-text" style="background:#3b4252">#3b4252</div>
+        <div class="swatch light-text" style="background:#434c5e">#434c5e</div>
+        <div class="swatch dark-text" style="background:#88c0d0">#88c0d0</div>
+        <div class="swatch dark-text" style="background:#81a1c1">#81a1c1</div>
+      </div>
+      <div class="palette-info">
+        <h3>Nord</h3>
+        <p>The muted, arctic-inspired classic. Tinted dark greys with restrained blue accents. Timeless.</p>
+        <span class="tag">Your current theme</span><span class="tag">Editors</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch light-text" style="background:#1a1625">#1a1625</div>
+        <div class="swatch light-text" style="background:#241e30">#241e30</div>
+        <div class="swatch light-text" style="background:#2f2740">#2f2740</div>
+        <div class="swatch dark-text" style="background:#c4b5fd">#c4b5fd</div>
+        <div class="swatch dark-text" style="background:#f0abfc">#f0abfc</div>
+      </div>
+      <div class="palette-info">
+        <h3>Twilight + Soft Purple</h3>
+        <p>Dreamy violet-tinted darks with lavender and cotton-pink accents. Relaxed, modern.</p>
+        <span class="tag">Creative tools</span><span class="tag">Lifestyle</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LIGHT THEMES -->
+<div class="section">
+  <h2>Light Themes &mdash; Elevated Neutrals</h2>
+  <div class="palette-grid">
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch dark-text" style="background:#faf9f7">#faf9f7</div>
+        <div class="swatch dark-text" style="background:#f0ece4">#f0ece4</div>
+        <div class="swatch dark-text" style="background:#d9d0c7">#d9d0c7</div>
+        <div class="swatch light-text" style="background:#6b5b4e">#6b5b4e</div>
+        <div class="swatch light-text" style="background:#3d3229">#3d3229</div>
+      </div>
+      <div class="palette-info">
+        <h3>Warm Sand &amp; Stone</h3>
+        <p>Replacing harsh white. Warm oatmeal backgrounds with clay and stone accents.</p>
+        <span class="tag">Productivity</span><span class="tag">Notes</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch dark-text" style="background:#f8f8fa">#f8f8fa</div>
+        <div class="swatch dark-text" style="background:#ecedf0">#ecedf0</div>
+        <div class="swatch dark-text" style="background:#d4d5da">#d4d5da</div>
+        <div class="swatch light-text" style="background:#5c6370">#5c6370</div>
+        <div class="swatch light-text" style="background:#2c313a">#2c313a</div>
+      </div>
+      <div class="palette-info">
+        <h3>Cool Grey Neutral</h3>
+        <p>Soft cool greys instead of pure white. Professional, clean, easy on the eyes all day.</p>
+        <span class="tag">Business</span><span class="tag">Enterprise</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch dark-text" style="background:#faf8f5">#faf8f5</div>
+        <div class="swatch dark-text" style="background:#f2ebe3">#f2ebe3</div>
+        <div class="swatch dark-text" style="background:#ddd3c6">#ddd3c6</div>
+        <div class="swatch light-text" style="background:#b85c3c">#b85c3c</div>
+        <div class="swatch light-text" style="background:#5a6e4a">#5a6e4a</div>
+      </div>
+      <div class="palette-info">
+        <h3>Earthy: Terracotta &amp; Olive</h3>
+        <p>Warm earthy tones grounding neutral backgrounds. Organic, natural, confident.</p>
+        <span class="tag">Lifestyle</span><span class="tag">E-commerce</span>
+      </div>
+    </div>
+
+    <div class="palette-card">
+      <div class="swatches">
+        <div class="swatch dark-text" style="background:#f5f7fa">#f5f7fa</div>
+        <div class="swatch dark-text" style="background:#e8ecf1">#e8ecf1</div>
+        <div class="swatch dark-text" style="background:#c9d1dc">#c9d1dc</div>
+        <div class="swatch light-text" style="background:#4a8fe7">#4a8fe7</div>
+        <div class="swatch light-text" style="background:#1e3a5f">#1e3a5f</div>
+      </div>
+      <div class="palette-info">
+        <h3>Cool Blue Neutral</h3>
+        <p>Blue-tinted light surfaces with a focused blue accent. Trustworthy, functional.</p>
+        <span class="tag">SaaS</span><span class="tag">Dashboards</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FROSTED GLASS -->
+<div class="section">
+  <h2>Frosted Glass &amp; Translucency</h2>
+  <div class="palette-grid">
+
+    <div class="palette-card">
+      <div class="swatches" style="background: linear-gradient(135deg, #1a2332, #2d1b4e, #1a3340);">
+        <div class="swatch light-text" style="background:rgba(255,255,255,0.06)">6% white</div>
+        <div class="swatch light-text" style="background:rgba(255,255,255,0.10)">10% white</div>
+        <div class="swatch light-text" style="background:rgba(255,255,255,0.16)">16% white</div>
+        <div class="swatch light-text" style="background:rgba(136,192,208,0.25)">tinted</div>
+        <div class="swatch dark-text" style="background:rgba(255,255,255,0.85)">85% white</div>
+      </div>
+      <div class="palette-info">
+        <h3>Tinted Frosted Glass</h3>
+        <p>2026's twist on glassmorphism: colored frosting instead of white. Layers create depth.</p>
+        <span class="tag">Trending</span><span class="tag">Modern UI</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- APP PREVIEWS -->
+<div class="preview-section">
+  <h2 style="font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#aaa;margin-bottom:1.25rem;padding-bottom:0.5rem;border-bottom:1px solid #222;">Mini App Previews</h2>
+  <div class="preview-grid">
+
+    <!-- Prismic Dark + Teal -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#0f1419;color:#8899aa;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Prismic Dark + Blue-Green</span>
+      </div>
+      <div class="app-body" style="background:#0f1419;">
+        <div class="app-sidebar" style="background:#0a0f14;border-right:1px solid #1a2332;">
+          <div class="icon active" style="background:#2dd4bf"></div>
+          <div class="icon" style="background:#5eead4"></div>
+          <div class="icon" style="background:#5eead4"></div>
+          <div class="icon" style="background:#5eead4"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short accent" style="background:#2dd4bf"></div>
+          <div class="line long" style="background:#5eead4"></div>
+          <div class="line med" style="background:#5eead4"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#2dd4bf;opacity:0.15"></div>
+            <div class="mini-card" style="background:#2dd4bf;opacity:0.10"></div>
+            <div class="mini-card" style="background:#2dd4bf;opacity:0.08"></div>
+          </div>
+          <div class="line long" style="background:#5eead4"></div>
+          <div class="btn" style="background:#2dd4bf;color:#0f1419">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#0a0f14;border-top:1px solid #1a2332;">Trending: Ocean-tech teal on deep surfaces</div>
+    </div>
+
+    <!-- Charcoal + Lime -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#111116;color:#666;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Charcoal + Lime</span>
+      </div>
+      <div class="app-body" style="background:#111116;">
+        <div class="app-sidebar" style="background:#0c0c10;border-right:1px solid #1c1c24;">
+          <div class="icon active" style="background:#a3e635"></div>
+          <div class="icon" style="background:#a3e635"></div>
+          <div class="icon" style="background:#a3e635"></div>
+          <div class="icon" style="background:#a3e635"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short accent" style="background:#a3e635"></div>
+          <div class="line long" style="background:#d4fc79"></div>
+          <div class="line med" style="background:#d4fc79"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#a3e635;opacity:0.12"></div>
+            <div class="mini-card" style="background:#a3e635;opacity:0.08"></div>
+            <div class="mini-card" style="background:#a3e635;opacity:0.06"></div>
+          </div>
+          <div class="line long" style="background:#d4fc79"></div>
+          <div class="btn" style="background:#a3e635;color:#111116">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#0c0c10;border-top:1px solid #1c1c24;">High energy lime on deep charcoal</div>
+    </div>
+
+    <!-- Warm Sand Light -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#f0ece4;color:#6b5b4e;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Warm Sand & Stone</span>
+      </div>
+      <div class="app-body" style="background:#faf9f7;">
+        <div class="app-sidebar" style="background:#f0ece4;border-right:1px solid #d9d0c7;">
+          <div class="icon active" style="background:#6b5b4e"></div>
+          <div class="icon" style="background:#6b5b4e"></div>
+          <div class="icon" style="background:#6b5b4e"></div>
+          <div class="icon" style="background:#6b5b4e"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short" style="background:#3d3229;opacity:0.6"></div>
+          <div class="line long" style="background:#6b5b4e"></div>
+          <div class="line med" style="background:#6b5b4e"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#d9d0c7;opacity:0.5"></div>
+            <div class="mini-card" style="background:#d9d0c7;opacity:0.4"></div>
+            <div class="mini-card" style="background:#d9d0c7;opacity:0.3"></div>
+          </div>
+          <div class="line long" style="background:#6b5b4e"></div>
+          <div class="btn" style="background:#6b5b4e;color:#faf9f7">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#f0ece4;color:#6b5b4e;border-top:1px solid #d9d0c7;">Elevated neutrals replacing harsh white</div>
+    </div>
+
+    <!-- Twilight Purple -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#1a1625;color:#7a6b99;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Twilight + Soft Purple</span>
+      </div>
+      <div class="app-body" style="background:#1a1625;">
+        <div class="app-sidebar" style="background:#14101e;border-right:1px solid #2f2740;">
+          <div class="icon active" style="background:#c4b5fd"></div>
+          <div class="icon" style="background:#c4b5fd"></div>
+          <div class="icon" style="background:#c4b5fd"></div>
+          <div class="icon" style="background:#c4b5fd"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short accent" style="background:#c4b5fd"></div>
+          <div class="line long" style="background:#f0abfc"></div>
+          <div class="line med" style="background:#f0abfc"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#c4b5fd;opacity:0.12"></div>
+            <div class="mini-card" style="background:#f0abfc;opacity:0.08"></div>
+            <div class="mini-card" style="background:#c4b5fd;opacity:0.06"></div>
+          </div>
+          <div class="line long" style="background:#f0abfc"></div>
+          <div class="btn" style="background:#c4b5fd;color:#1a1625">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#14101e;border-top:1px solid #2f2740;">Dreamy violet with lavender accents</div>
+    </div>
+
+    <!-- Nord -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#2e3440;color:#7b88a1;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Nord (Your Theme)</span>
+      </div>
+      <div class="app-body" style="background:#2e3440;">
+        <div class="app-sidebar" style="background:#272c36;border-right:1px solid #3b4252;">
+          <div class="icon active" style="background:#88c0d0"></div>
+          <div class="icon" style="background:#81a1c1"></div>
+          <div class="icon" style="background:#81a1c1"></div>
+          <div class="icon" style="background:#81a1c1"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short accent" style="background:#88c0d0"></div>
+          <div class="line long" style="background:#d8dee9"></div>
+          <div class="line med" style="background:#d8dee9"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#88c0d0;opacity:0.15"></div>
+            <div class="mini-card" style="background:#81a1c1;opacity:0.10"></div>
+            <div class="mini-card" style="background:#5e81ac;opacity:0.12"></div>
+          </div>
+          <div class="line long" style="background:#d8dee9"></div>
+          <div class="btn" style="background:#88c0d0;color:#2e3440">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#272c36;border-top:1px solid #3b4252;">Arctic-inspired muted blues</div>
+    </div>
+
+    <!-- Earthy Light -->
+    <div class="app-preview">
+      <div class="app-titlebar" style="background:#f2ebe3;color:#6b5b4e;">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span class="title">Terracotta & Olive</span>
+      </div>
+      <div class="app-body" style="background:#faf8f5;">
+        <div class="app-sidebar" style="background:#f2ebe3;border-right:1px solid #ddd3c6;">
+          <div class="icon active" style="background:#b85c3c"></div>
+          <div class="icon" style="background:#5a6e4a"></div>
+          <div class="icon" style="background:#b85c3c"></div>
+          <div class="icon" style="background:#5a6e4a"></div>
+        </div>
+        <div class="app-content">
+          <div class="line short" style="background:#b85c3c;opacity:0.7"></div>
+          <div class="line long" style="background:#5a6e4a"></div>
+          <div class="line med" style="background:#b85c3c"></div>
+          <div class="card-row">
+            <div class="mini-card" style="background:#b85c3c;opacity:0.15"></div>
+            <div class="mini-card" style="background:#5a6e4a;opacity:0.12"></div>
+            <div class="mini-card" style="background:#ddd3c6;opacity:0.4"></div>
+          </div>
+          <div class="line long" style="background:#5a6e4a"></div>
+          <div class="btn" style="background:#b85c3c;color:#faf8f5">Action</div>
+        </div>
+      </div>
+      <div class="preview-label" style="background:#f2ebe3;color:#6b5b4e;border-top:1px solid #ddd3c6;">Warm earthy tones, organic feel</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
