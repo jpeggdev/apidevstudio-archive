@@ -1,4 +1,5 @@
 import type { ApiRequest } from '@/shared/types'
+import { useUiStore, useEndpointStore } from '@/shared/stores'
 import { KeyValueGrid } from '../KeyValueGrid'
 import { JsonViewer } from '../JsonViewer'
 import { MethodBadge, StatusBadge } from '../badges'
@@ -66,7 +67,13 @@ export function OverviewTab({ request }: OverviewTabProps) {
 
       {request.endpoint_id && (
         <div className="pt-1">
-          <button className="text-[12px] font-medium text-accent hover:underline">
+          <button
+            className="text-[12px] font-medium text-accent hover:underline"
+            onClick={() => {
+              useEndpointStore.getState().selectEndpoint(request.endpoint_id!)
+              useUiStore.getState().setActiveSection('endpoints')
+            }}
+          >
             Edit Endpoint &rarr;
           </button>
         </div>

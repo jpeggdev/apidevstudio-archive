@@ -14,6 +14,7 @@ import {
 import { useEndpointStore } from '@/shared/stores'
 import { HeadersEditor } from './HeadersEditor'
 import { MonacoBodyEditor } from './MonacoBodyEditor'
+import { TestEndpointButton } from './TestEndpointButton'
 import { CallbacksTab } from './tabs/callbacks-tab'
 import { VariationsTab } from './tabs/variations-tab'
 import type { Endpoint, MockConfig, ResponseType } from '@/shared/types'
@@ -94,6 +95,9 @@ export function MockConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           />
         </TabsContent>
       </ScrollArea>
+      <div className="shrink-0 border-t border-border px-4 py-2">
+        <TestEndpointButton endpoint={endpoint} />
+      </div>
     </Tabs>
   )
 }
