@@ -20,7 +20,7 @@ export function PanelWrapper({ id, title, icon, actions, children }: PanelWrappe
       <header className="flex items-center border-b border-border px-3 py-1.5">
         <div className="flex items-center gap-1.5">
           {icon}
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-text-2">
+          <span className="text-[12px] font-semibold uppercase tracking-widest text-text-2">
             {title}
           </span>
         </div>

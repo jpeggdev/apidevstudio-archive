@@ -13,17 +13,17 @@ export const BranchNode = memo(function BranchNode({ data }: NodeProps) {
       <Handle type="target" position={Position.Top} id="in" className="!bg-yellow !w-2.5 !h-2.5" />
       <div className="flex items-center gap-2 text-yellow">
         <GitBranch size={14} />
-        <span className="text-[11px] font-semibold uppercase">Branch</span>
+        <span className="text-[13px] font-semibold uppercase">Branch</span>
       </div>
       <div className="mt-1 space-y-0.5">
         {variations.map((v, i) => (
-          <div key={v.id} className="flex items-center justify-between text-[10px] text-text-2">
+          <div key={v.id} className="flex items-center justify-between text-[12px] text-text-2">
             <span>{v.label}</span>
             <span>{v.weight}%</span>
           </div>
         ))}
         {variations.length === 0 && (
-          <div className="text-[10px] text-text-2">No variations</div>
+          <div className="text-[12px] text-text-2">No variations</div>
         )}
       </div>
       {variations.map((v, i) => (

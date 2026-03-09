@@ -65,7 +65,7 @@ function MainViewContent() {
     return <SettingsPanel />
   }
   return (
-    <div className="flex h-full items-center justify-center text-[12px] text-text-2">
+    <div className="flex h-full items-center justify-center text-sm text-text-2">
       {activeSection.charAt(0).toUpperCase() + activeSection.slice(1)}
     </div>
   )
@@ -88,7 +88,7 @@ function MinimizedTabs() {
           key={id}
           type="button"
           onClick={() => restorePanel(id)}
-          className="rounded-md px-2 py-0.5 text-[11px] text-text-2 hover:bg-bg-hover hover:text-text-0"
+          className="rounded-md px-2 py-0.5 text-[13px] text-text-2 hover:bg-bg-hover hover:text-text-0"
         >
           {id === 'main' ? (sectionTitles[activeSection] ?? panelTitles[id]) : panelTitles[id]}
         </button>

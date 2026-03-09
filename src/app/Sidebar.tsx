@@ -60,6 +60,7 @@ function ProjectDropdown() {
   const setActive = useProjectStore((s) => s.setActive)
   const openImport = useImportExportStore((s) => s.openImport)
   const openExport = useImportExportStore((s) => s.openExport)
+  const openProjectDialog = useUiStore((s) => s.openProjectDialog)
 
   return (
     <DropdownMenu>
@@ -83,7 +84,7 @@ function ProjectDropdown() {
         {projects.map((project) => (
           <DropdownMenuItem
             key={project.id}
-            onClick={() => setActive(project.id)}
+            onSelect={() => setActive(project.id)}
           >
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
@@ -95,21 +96,17 @@ function ProjectDropdown() {
         ))}
         {projects.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem
-          onClick={() => {
-            document.dispatchEvent(
-              new CustomEvent('open-project-dialog', { detail: { mode: 'create' } })
-            )
-          }}
+          onSelect={() => openProjectDialog('create')}
         >
           <Plus size={14} />
           <span>New Project</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={openImport}>
+        <DropdownMenuItem onSelect={openImport}>
           <Import size={14} />
           <span>Import</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={openExport} disabled={!activeProject}>
+        <DropdownMenuItem onSelect={openExport} disabled={!activeProject}>
           <FileOutput size={14} />
           <span>Export Project</span>
         </DropdownMenuItem>

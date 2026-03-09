@@ -24,14 +24,14 @@ function SessionSummary({ sessionId, onReplay, onGenerateMock }: SessionSummaryP
     <DetailPanel title="Session" subtitle={`${session.request_count} requests`}>
       <div className="space-y-4 p-4 text-[12px]">
         <div>
-          <div className="mb-1 text-[10px] font-semibold uppercase text-text-2">Time Range</div>
+          <div className="mb-1 text-[12px] font-semibold uppercase text-text-2">Time Range</div>
           <div className="text-text-1">
             {new Date(session.first_timestamp).toLocaleString()} &mdash;{' '}
             {new Date(session.last_timestamp).toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="mb-1 text-[10px] font-semibold uppercase text-text-2">Endpoints</div>
+          <div className="mb-1 text-[12px] font-semibold uppercase text-text-2">Endpoints</div>
           <div className="text-text-1">{session.endpoint_ids.length} endpoint(s)</div>
         </div>
         <div className="flex gap-2 border-t border-border pt-3">
@@ -53,12 +53,12 @@ function KeyValueTable({ data, label }: { data: Record<string, string> | null; l
   if (!data || Object.keys(data).length === 0) return null
   return (
     <div>
-      <div className="mb-1 text-[10px] font-semibold uppercase text-text-2">{label}</div>
+      <div className="mb-1 text-[12px] font-semibold uppercase text-text-2">{label}</div>
       <div className="rounded border border-border bg-bg-raised">
         {Object.entries(data).map(([key, value]) => (
           <div key={key} className="flex border-b border-border last:border-0">
-            <span className="w-1/3 shrink-0 px-2 py-1 font-mono text-[11px] font-medium text-text-1">{key}</span>
-            <span className="min-w-0 break-all px-2 py-1 font-mono text-[11px] text-text-2">{value}</span>
+            <span className="w-1/3 shrink-0 px-2 py-1 font-mono text-[13px] font-medium text-text-1">{key}</span>
+            <span className="min-w-0 break-all px-2 py-1 font-mono text-[13px] text-text-2">{value}</span>
           </div>
         ))}
       </div>
@@ -70,8 +70,8 @@ function BodyBlock({ body, label }: { body: string | null; label: string }) {
   if (!body) return null
   return (
     <div>
-      <div className="mb-1 text-[10px] font-semibold uppercase text-text-2">{label}</div>
-      <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap rounded border border-border bg-bg-raised p-2 font-mono text-[11px] text-text-1">
+      <div className="mb-1 text-[12px] font-semibold uppercase text-text-2">{label}</div>
+      <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap rounded border border-border bg-bg-raised p-2 font-mono text-[13px] text-text-1">
         {body}
       </pre>
     </div>
@@ -104,7 +104,7 @@ function RecordingDetail({ recordingId, sessionId, onGenerateMock }: RecordingDe
             <span className="font-mono text-text-1">{recording.path}</span>
             <StatusBadge code={recording.status_code} />
             {recording.duration != null && (
-              <span className="ml-auto text-[11px] text-text-2">{recording.duration}ms</span>
+              <span className="ml-auto text-[13px] text-text-2">{recording.duration}ms</span>
             )}
           </div>
 
@@ -115,7 +115,7 @@ function RecordingDetail({ recordingId, sessionId, onGenerateMock }: RecordingDe
           <BodyBlock body={recording.response_body} label="Response Body" />
 
           <div className="flex items-center gap-2 border-t border-border pt-3">
-            <span className="text-[10px] text-text-2">
+            <span className="text-[12px] text-text-2">
               {new Date(recording.timestamp).toLocaleString()}
             </span>
             {recording.endpoint_id && (

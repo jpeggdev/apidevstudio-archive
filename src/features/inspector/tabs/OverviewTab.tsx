@@ -53,14 +53,14 @@ export function OverviewTab({ request }: OverviewTabProps) {
 
       {Object.keys(request.query).length > 0 && (
         <section>
-          <h3 className="mb-2 text-[11px] font-medium text-text-2">Query Parameters</h3>
+          <h3 className="mb-2 text-[13px] font-medium text-text-2">Query Parameters</h3>
           <KeyValueGrid entries={request.query} />
         </section>
       )}
 
       {request.response_body && (
         <section>
-          <h3 className="mb-2 text-[11px] font-medium text-text-2">Response Body</h3>
+          <h3 className="mb-2 text-[13px] font-medium text-text-2">Response Body</h3>
           <JsonViewer data={request.response_body} />
         </section>
       )}

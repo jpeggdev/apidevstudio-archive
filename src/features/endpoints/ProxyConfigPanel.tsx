@@ -82,14 +82,14 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
     <div className="flex min-h-0 flex-1 flex-col">
       {dirty && (
         <div className="flex shrink-0 items-center px-4 pt-2">
-          <span className="ml-auto text-[10px] text-yellow-500">Unsaved</span>
+          <span className="ml-auto text-[12px] text-yellow-500">Unsaved</span>
         </div>
       )}
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-4 p-4">
           {/* Target & Mode */}
           <div className="space-y-2">
-            <Label className="text-[11px]">Target URL</Label>
+            <Label className="text-[13px]">Target URL</Label>
             <Input
               value={local.target_url}
               onChange={(e) => update({ target_url: e.target.value })}
@@ -99,7 +99,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
           <div className="flex gap-4">
             <div className="flex-1 space-y-2">
-              <Label className="text-[11px]">Mode</Label>
+              <Label className="text-[13px]">Mode</Label>
               <Select
                 value={local.mode}
                 onValueChange={(v) => update({ mode: v as ProxyMode })}
@@ -114,7 +114,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
               </Select>
             </div>
             <div className="w-28 space-y-2">
-              <Label className="text-[11px]">Timeout (ms)</Label>
+              <Label className="text-[13px]">Timeout (ms)</Label>
               <Input
                 className="h-8 text-sm"
                 type="number"
@@ -127,7 +127,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
           {/* Authentication */}
           <div className="space-y-2">
-            <Label className="text-[11px]">Authentication</Label>
+            <Label className="text-[13px]">Authentication</Label>
             <Select value={authType} onValueChange={(v) => setAuthType(v as AuthType)}>
               <SelectTrigger className="h-8">
                 <SelectValue />
@@ -142,7 +142,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
           {local.auth?.type === 'bearer' && (
             <div className="space-y-2">
-              <Label className="text-[11px]">Bearer Token</Label>
+              <Label className="text-[13px]">Bearer Token</Label>
               <Input
                 type="password"
                 value={local.auth.token}
@@ -157,7 +157,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           {local.auth?.type === 'basic' && (
             <div className="flex gap-2">
               <div className="flex-1 space-y-2">
-                <Label className="text-[11px]">Username</Label>
+                <Label className="text-[13px]">Username</Label>
                 <Input
                   value={local.auth.username}
                   onChange={(e) => {
@@ -167,7 +167,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
                 />
               </div>
               <div className="flex-1 space-y-2">
-                <Label className="text-[11px]">Password</Label>
+                <Label className="text-[13px]">Password</Label>
                 <Input
                   type="password"
                   value={local.auth.password}
@@ -183,7 +183,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           {local.auth?.type === 'api_key' && (
             <div className="flex gap-2">
               <div className="flex-1 space-y-2">
-                <Label className="text-[11px]">Header Name</Label>
+                <Label className="text-[13px]">Header Name</Label>
                 <Input
                   value={local.auth.header_name}
                   onChange={(e) => {
@@ -193,7 +193,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
                 />
               </div>
               <div className="flex-1 space-y-2">
-                <Label className="text-[11px]">API Key</Label>
+                <Label className="text-[13px]">API Key</Label>
                 <Input
                   type="password"
                   value={local.auth.token}
@@ -208,7 +208,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
           {/* Path Rewrite */}
           <div className="space-y-2">
-            <Label className="text-[11px]">Path Rewrite</Label>
+            <Label className="text-[13px]">Path Rewrite</Label>
             <Input
               value={local.path_rewrite ?? ''}
               onChange={(e) =>
@@ -220,14 +220,14 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
 
           {/* Request Options */}
           <div className="space-y-3">
-            <Label className="text-[11px]">Request Options</Label>
+            <Label className="text-[13px]">Request Options</Label>
             <div className="flex items-center gap-2">
               <Switch
                 id="record-responses"
                 checked={local.record_responses}
                 onCheckedChange={(checked) => update({ record_responses: checked })}
               />
-              <Label htmlFor="record-responses" className="text-[11px]">Record Responses</Label>
+              <Label htmlFor="record-responses" className="text-[13px]">Record Responses</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch
@@ -235,7 +235,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
                 checked={local.change_origin}
                 onCheckedChange={(checked) => update({ change_origin: checked })}
               />
-              <Label htmlFor="change-origin" className="text-[11px]">Change Origin</Label>
+              <Label htmlFor="change-origin" className="text-[13px]">Change Origin</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch
@@ -243,7 +243,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
                 checked={local.preserve_host_header}
                 onCheckedChange={(checked) => update({ preserve_host_header: checked })}
               />
-              <Label htmlFor="preserve-host" className="text-[11px]">Preserve Host Header</Label>
+              <Label htmlFor="preserve-host" className="text-[13px]">Preserve Host Header</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch
@@ -251,11 +251,11 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
                 checked={local.follow_redirects}
                 onCheckedChange={(checked) => update({ follow_redirects: checked })}
               />
-              <Label htmlFor="follow-redirects" className="text-[11px]">Follow Redirects</Label>
+              <Label htmlFor="follow-redirects" className="text-[13px]">Follow Redirects</Label>
             </div>
             {local.follow_redirects && (
               <div className="w-28 space-y-2 pl-10">
-                <Label className="text-[11px]">Max Redirects</Label>
+                <Label className="text-[13px]">Max Redirects</Label>
                 <Input
                   className="h-8 text-sm"
                   type="number"
@@ -271,7 +271,7 @@ export function ProxyConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           {/* Mock Replay (conditional) */}
           {local.mode === 'mock' && (
             <div className="space-y-2">
-              <Label className="text-[11px]">Mock Selection</Label>
+              <Label className="text-[13px]">Mock Selection</Label>
               <Select
                 value={local.mock_selection}
                 onValueChange={(v) => update({ mock_selection: v as MockSelection })}

@@ -25,21 +25,21 @@ export function EndpointListPreview({ endpoints }: EndpointListPreviewProps) {
   const remaining = endpoints.length - visible.length
 
   if (endpoints.length === 0) {
-    return <p className="py-4 text-center text-[11px] text-text-2">No endpoints found</p>
+    return <p className="py-4 text-center text-sm text-text-2">No endpoints found</p>
   }
 
   return (
     <div className="space-y-1">
       {visible.map((ep, i) => (
-        <div key={i} className="flex items-center gap-2 rounded px-2 py-1 text-[11px]">
-          <Badge variant="secondary" className={`font-mono text-[10px] uppercase ${METHOD_COLORS[ep.method.toLowerCase()] ?? ''}`}>
+        <div key={i} className="flex items-center gap-2 rounded px-2 py-1 text-[13px]">
+          <Badge variant="secondary" className={`font-mono text-[12px] uppercase ${METHOD_COLORS[ep.method.toLowerCase()] ?? ''}`}>
             {ep.method}
           </Badge>
           <span className="min-w-0 truncate font-mono text-text-1">{ep.path}</span>
         </div>
       ))}
       {remaining > 0 && (
-        <p className="px-2 text-[11px] text-text-2">and {remaining} more...</p>
+        <p className="px-2 text-[13px] text-text-2">and {remaining} more...</p>
       )}
     </div>
   )

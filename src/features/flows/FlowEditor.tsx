@@ -88,7 +88,7 @@ function FlowEditorInner() {
       <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
         <Workflow size={32} strokeWidth={1} />
         <span className="text-sm">No flow selected</span>
-        <span className="text-[11px]">Select a flow from the sidebar or create a new one</span>
+        <span className="text-sm">Select a flow from the sidebar or create a new one</span>
       </div>
     )
   }

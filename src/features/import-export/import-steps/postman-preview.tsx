@@ -22,7 +22,7 @@ export function PostmanPreview({ preview, overwrite, onOverwriteChange, onConfir
     <div className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-[13px] font-medium text-text-0">{preview.name || 'Untitled Collection'}</h3>
-        {preview.description && <p className="text-[11px] text-text-2 line-clamp-2">{preview.description}</p>}
+        {preview.description && <p className="text-[13px] text-text-2 line-clamp-2">{preview.description}</p>}
         <p className="text-[12px] text-text-1">{endpoints.length} endpoint{endpoints.length !== 1 ? 's' : ''} found</p>
       </div>
 
@@ -32,7 +32,7 @@ export function PostmanPreview({ preview, overwrite, onOverwriteChange, onConfir
 
       <div className="flex items-center gap-2">
         <Switch id="overwrite-postman" checked={overwrite} onCheckedChange={onOverwriteChange} />
-        <Label htmlFor="overwrite-postman" className="text-[11px] text-text-2">Replace existing endpoints with same path/method</Label>
+        <Label htmlFor="overwrite-postman" className="text-[13px] text-text-2">Replace existing endpoints with same path/method</Label>
       </div>
 
       <div className="flex gap-2">

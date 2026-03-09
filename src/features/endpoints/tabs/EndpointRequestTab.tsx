@@ -37,7 +37,7 @@ export function EndpointRequestTab({ endpoint }: { endpoint: Endpoint }) {
 
         {!request && (
           <div className="contents">
-            <span className="col-span-2 pt-2 text-[11px] text-text-2">
+            <span className="col-span-2 pt-2 text-[13px] text-text-2">
               No captured requests yet
             </span>
           </div>

@@ -23,10 +23,10 @@ export function ServerStatus() {
     <div className="flex items-center gap-2.5">
       <span className="flex items-center gap-[5px]">
         <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--green)', animation: 'pulse 2s infinite' }} />
-        <span className="text-[11px] text-green">Running</span>
+        <span className="text-[13px] text-green">Running</span>
       </span>
       <button
-        className="rounded-[var(--radius)] bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-red hover:bg-red-soft hover:text-red disabled:opacity-50"
+        className="rounded-[var(--radius)] bg-bg-raised px-2.5 py-1 font-sans text-[13px] text-red hover:bg-red-soft hover:text-red disabled:opacity-50"
         style={{ border: '1px solid rgba(248,113,113,.3)' }}
         onClick={handleStop}
         disabled={busy}
@@ -36,7 +36,7 @@ export function ServerStatus() {
     </div>
   ) : (
     <button
-      className="rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-1 font-sans text-[11px] text-text-1 hover:border-border-active hover:text-text-0 disabled:opacity-50"
+      className="rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-1 font-sans text-[13px] text-text-1 hover:border-border-active hover:text-text-0 disabled:opacity-50"
       onClick={handleStart}
       disabled={busy}
     >

@@ -60,7 +60,7 @@ export function ErrorReportsPanel() {
         {reports.length > 0 && (
           <button
             onClick={handleDeleteAll}
-            className="flex items-center gap-1 text-[11px] text-red hover:underline"
+            className="flex items-center gap-1 text-[13px] text-red hover:underline"
           >
             <Trash2 size={11} />
             Delete All
@@ -80,20 +80,20 @@ export function ErrorReportsPanel() {
               >
                 {expandedId === report.id ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                 <span className="flex-1 truncate text-text-1">{report.message}</span>
-                <span className="shrink-0 text-[10px] text-text-2">
+                <span className="shrink-0 text-[12px] text-text-2">
                   {new Date(report.created_at).toLocaleDateString()}
                 </span>
               </button>
 
               {expandedId === report.id && expandedContent && (
                 <div className="border-t border-border px-3 py-2">
-                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[10px] text-text-2">
+                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[12px] text-text-2">
                     {expandedContent}
                   </pre>
                   <div className="mt-2 flex gap-2">
                     <button
                       onClick={() => handleDelete(report.id)}
-                      className="flex items-center gap-1 text-[11px] text-red hover:underline"
+                      className="flex items-center gap-1 text-[13px] text-red hover:underline"
                     >
                       <Trash2 size={11} />
                       Delete

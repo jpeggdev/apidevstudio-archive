@@ -57,7 +57,7 @@ export function TunnelMainView() {
             <span className="size-2 rounded-full bg-green" />
             <span className="text-[13px] font-semibold text-text-0">Running</span>
             {provider && (
-              <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">
+              <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[12px] font-medium text-accent">
                 {provider}
               </span>
             )}
@@ -92,7 +92,7 @@ export function TunnelMainView() {
           )}
 
           {activeProject && (
-            <p className="text-[11px] text-text-2">
+            <p className="text-[13px] text-text-2">
               Port {activeProject.port}
             </p>
           )}
@@ -118,11 +118,11 @@ export function TunnelMainView() {
         <section className="space-y-2">
           <div className="flex items-center gap-2">
             <h3 className="text-[13px] font-semibold text-text-0">Cloudflared</h3>
-            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">
+            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[12px] font-medium text-accent">
               Recommended
             </span>
           </div>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Free, no account needed. We'll download it for you.
           </p>
           {downloading ? (
@@ -156,14 +156,14 @@ export function TunnelMainView() {
         {/* Divider */}
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
-          <span className="text-[11px] text-text-3">or</span>
+          <span className="text-[13px] text-text-3">or</span>
           <div className="h-px flex-1 bg-border" />
         </div>
 
         {/* Ngrok */}
         <section className="space-y-2">
           <h3 className="text-[13px] font-semibold text-text-0">Ngrok</h3>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Use your existing ngrok installation.
           </p>
           {ngrokAvailable ? (
@@ -177,7 +177,7 @@ export function TunnelMainView() {
               Start Tunnel
             </Button>
           ) : (
-            <p className="text-[11px] text-text-3">
+            <p className="text-[13px] text-text-3">
               Not detected -- install ngrok and ensure it's on your PATH.
             </p>
           )}

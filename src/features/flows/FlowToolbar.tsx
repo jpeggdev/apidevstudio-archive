@@ -78,7 +78,7 @@ function ToolbarButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-text-2 hover:bg-bg-hover hover:text-text-1 disabled:opacity-50"
+      className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] text-text-2 hover:bg-bg-hover hover:text-text-1 disabled:opacity-50"
       aria-label={label}
     >
       {children}

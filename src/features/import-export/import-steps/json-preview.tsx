@@ -16,7 +16,7 @@ export function JsonPreview({ preview, overwrite, onOverwriteChange, onConfirm, 
     <div className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-[13px] font-medium text-text-0">{preview.projectName || 'JSON Endpoints'}</h3>
-        {preview.exportedAt && <p className="text-[11px] text-text-2">Exported: {new Date(preview.exportedAt).toLocaleDateString()}</p>}
+        {preview.exportedAt && <p className="text-[13px] text-text-2">Exported: {new Date(preview.exportedAt).toLocaleDateString()}</p>}
         <p className="text-[12px] text-text-1">{preview.endpointCount} endpoint{preview.endpointCount !== 1 ? 's' : ''} found</p>
       </div>
 
@@ -26,7 +26,7 @@ export function JsonPreview({ preview, overwrite, onOverwriteChange, onConfirm, 
 
       <div className="flex items-center gap-2">
         <Switch id="overwrite-json" checked={overwrite} onCheckedChange={onOverwriteChange} />
-        <Label htmlFor="overwrite-json" className="text-[11px] text-text-2">Replace existing endpoints with same path/method</Label>
+        <Label htmlFor="overwrite-json" className="text-[13px] text-text-2">Replace existing endpoints with same path/method</Label>
       </div>
 
       <div className="flex gap-2">

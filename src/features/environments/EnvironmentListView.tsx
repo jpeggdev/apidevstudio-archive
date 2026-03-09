@@ -72,7 +72,7 @@ export function EnvironmentListView() {
             }`}
           />
           <span className="truncate">{env.name}</span>
-          <span className="ml-auto text-[10px] text-text-2">{env.variables.length} vars</span>
+          <span className="ml-auto text-[12px] text-text-2">{env.variables.length} vars</span>
         </>
       )}
       toolbar={

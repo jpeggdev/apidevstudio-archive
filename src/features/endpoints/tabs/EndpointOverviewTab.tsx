@@ -82,7 +82,7 @@ function MockOverview({ endpoint }: { endpoint: Endpoint }) {
 
       {config.body && (
         <section>
-          <h3 className="mb-2 text-[11px] font-medium text-text-2">Response Body</h3>
+          <h3 className="mb-2 text-[13px] font-medium text-text-2">Response Body</h3>
           <JsonViewer data={config.body} />
         </section>
       )}
@@ -146,7 +146,7 @@ function WebhookOverview({ endpoint }: { endpoint: Endpoint }) {
 
       {config.response_body && (
         <section>
-          <h3 className="mb-2 text-[11px] font-medium text-text-2">Response Body</h3>
+          <h3 className="mb-2 text-[13px] font-medium text-text-2">Response Body</h3>
           <JsonViewer data={config.response_body} />
         </section>
       )}

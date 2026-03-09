@@ -14,7 +14,7 @@ export function McpLogInspector() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
-        <span className="text-[11px] text-text-2">
+        <span className="text-[13px] text-text-2">
           {logs.length} {logs.length === 1 ? 'entry' : 'entries'}
         </span>
         <div className="ml-auto flex gap-1">
@@ -37,7 +37,7 @@ export function McpLogInspector() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2 font-mono text-[11px]">
+      <div className="min-h-0 flex-1 overflow-y-auto p-2 font-mono text-[13px]">
         {logs.length === 0 ? (
           <div className="p-4 text-center text-text-2">No logs</div>
         ) : (

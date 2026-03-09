@@ -28,7 +28,7 @@ export function ImportResultView({ result, onClose }: ImportResultProps) {
       </div>
 
       {result.details && (
-        <div className="flex gap-4 text-[11px] text-text-2">
+        <div className="flex gap-4 text-[13px] text-text-2">
           <span>Imported: {result.details.imported}</span>
           <span>Skipped: {result.details.skipped}</span>
           {errors.length > 0 && <span className="text-red-500">Errors: {errors.length}</span>}
@@ -40,7 +40,7 @@ export function ImportResultView({ result, onClose }: ImportResultProps) {
           <button
             type="button"
             onClick={() => setErrorsExpanded(!errorsExpanded)}
-            className="flex items-center gap-1 text-[11px] text-text-2 hover:text-text-0"
+            className="flex items-center gap-1 text-[13px] text-text-2 hover:text-text-0"
           >
             <ChevronDown
               size={12}
@@ -50,7 +50,7 @@ export function ImportResultView({ result, onClose }: ImportResultProps) {
             {errors.length} error{errors.length !== 1 ? 's' : ''}
           </button>
           {errorsExpanded && (
-            <ul className="mt-2 max-h-32 space-y-1 overflow-auto text-[11px]">
+            <ul className="mt-2 max-h-32 space-y-1 overflow-auto text-[13px]">
               {errors.map((err, i) => (
                 <li key={i} className="text-red-400">
                   <span className="font-mono">{err.method.toUpperCase()} {err.path}</span>: {err.error}

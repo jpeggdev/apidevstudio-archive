@@ -13,9 +13,9 @@ export const TriggerNode = memo(function TriggerNode({ data }: NodeProps) {
     <div className="rounded-lg border-2 border-green bg-bg-surface px-3 py-2 shadow-sm min-w-[160px]">
       <div className="flex items-center gap-2 text-green">
         <Zap size={14} />
-        <span className="text-[11px] font-semibold uppercase">Trigger</span>
+        <span className="text-[13px] font-semibold uppercase">Trigger</span>
       </div>
-      <div className="mt-1 text-[11px] font-mono text-text-1">
+      <div className="mt-1 text-[13px] font-mono text-text-1">
         {method} {path}
       </div>
       <Handle type="source" position={Position.Bottom} id="out" className="!bg-green !w-2.5 !h-2.5" />

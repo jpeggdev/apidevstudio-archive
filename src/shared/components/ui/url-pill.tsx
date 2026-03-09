@@ -25,17 +25,17 @@ export function UrlPill() {
         <span className="text-[12px] font-medium text-text-0">{activeProject.name}</span>
       )}
       <button
-        className="flex items-center gap-1.5 rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-[3px] font-mono text-[11px] text-text-0 transition-[border-color] duration-150 hover:border-accent disabled:cursor-default disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-[var(--radius)] border border-border bg-bg-raised px-2.5 py-[3px] font-mono text-[13px] text-text-0 transition-[border-color] duration-150 hover:border-accent disabled:cursor-default disabled:opacity-50"
         onClick={copyUrl}
         disabled={!url}
       >
         {url ?? 'No project running'}
-        <span className={`font-sans text-[10px] ${copied ? "text-green" : "text-text-2"}`}>
+        <span className={`font-sans text-[12px] ${copied ? "text-green" : "text-text-2"}`}>
           {copied ? 'Copied!' : 'Click to copy'}
         </span>
       </button>
       {activeEnv && (
-        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
+        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold tracking-wide text-accent">
           {activeEnv.name}
         </span>
       )}

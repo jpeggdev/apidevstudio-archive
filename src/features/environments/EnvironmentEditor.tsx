@@ -81,7 +81,7 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
       <ScrollArea className="flex-1 min-h-0">
         <table className="w-full text-[12px]">
           <thead>
-            <tr className="border-b border-border text-left text-[11px] text-text-2">
+            <tr className="border-b border-border text-left text-[13px] text-text-2">
               <th className="w-[30%] px-4 py-1.5 font-medium">Key</th>
               <th className="w-[50%] px-2 py-1.5 font-medium">Value</th>
               <th className="w-[10%] px-2 py-1.5 text-center font-medium">

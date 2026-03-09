@@ -57,7 +57,7 @@ export function ContractPanel() {
           {summary.results.length > 0 && (
             <div className="space-y-1">
               {summary.results.slice(0, 20).map((r) => (
-                <div key={r.request_id} className="flex items-center gap-2 rounded border border-border px-2 py-1 text-[11px]">
+                <div key={r.request_id} className="flex items-center gap-2 rounded border border-border px-2 py-1 text-[13px]">
                   <span className={
                     r.status === 'pass' ? 'text-green' :
                     r.status === 'fail' ? 'text-red' :
@@ -87,7 +87,7 @@ function StatBox({ label, value, color }: { label: string; value: number; color:
   return (
     <div className="rounded border border-border p-2">
       <div className={`text-[16px] font-semibold font-variant-numeric:tabular-nums ${color}`}>{value}</div>
-      <div className="text-[10px] text-text-2">{label}</div>
+      <div className="text-[12px] text-text-2">{label}</div>
     </div>
   )
 }

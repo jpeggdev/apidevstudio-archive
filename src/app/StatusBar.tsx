@@ -28,15 +28,15 @@ export function StatusBar() {
           className={`inline-block h-2 w-2 rounded-full ${isRunning ? 'bg-green' : 'bg-gray-500'}`}
           style={isRunning ? { animation: 'pulse 2s infinite' } : undefined}
         />
-        <span className={`text-[11px] ${isRunning ? 'text-green' : 'text-text-2'}`}>
+        <span className={`text-[13px] ${isRunning ? 'text-green' : 'text-text-2'}`}>
           {isRunning ? 'Running' : 'Stopped'}
         </span>
         {isRunning && port && (
-          <span className="text-[11px] text-text-2">http://localhost:{port}</span>
+          <span className="text-[13px] text-text-2">http://localhost:{port}</span>
         )}
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-[11px] text-text-2">{endpointCount} endpoint{endpointCount !== 1 ? 's' : ''}</span>
+        <span className="text-[13px] text-text-2">{endpointCount} endpoint{endpointCount !== 1 ? 's' : ''}</span>
         <button
           className="flex h-5 w-5 items-center justify-center rounded text-text-2 hover:bg-bg-hover hover:text-text-1"
           onClick={cycleTheme}

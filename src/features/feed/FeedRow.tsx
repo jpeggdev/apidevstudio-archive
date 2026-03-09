@@ -52,15 +52,15 @@ export const FeedRow = memo(function FeedRow({ request, selected, onSelect, onSt
         }
       }}
     >
-      <span className="font-mono text-[11px] text-text-2">
+      <span className="font-mono text-[13px] text-text-2">
         {formatTime(request.timestamp)}
       </span>
       <MethodBadge method={request.method as HttpMethod} />
-      <span className="truncate font-mono text-[11px]">{request.path}</span>
-      <span className={`text-right font-mono text-[11px] font-semibold ${statusColor}`}>
+      <span className="truncate font-mono text-[13px]">{request.path}</span>
+      <span className={`text-right font-mono text-[13px] font-semibold ${statusColor}`}>
         {request.status_code}
       </span>
-      <span className="text-right font-mono text-[11px] text-text-2">
+      <span className="text-right font-mono text-[13px] text-text-2">
         {formatDuration(request.duration)}
       </span>
       <button

@@ -19,7 +19,7 @@ export function DockerOptions({ onConfirm, onBack }: DockerOptionsProps) {
     <div className="space-y-4">
       <div className="space-y-2">
         <p className="text-[12px] text-text-1">The following files will be generated:</p>
-        <ul className="space-y-1 pl-4 text-[11px] text-text-2">
+        <ul className="space-y-1 pl-4 text-[13px] text-text-2">
           <li className="list-disc">Dockerfile</li>
           <li className="list-disc">docker-compose.yml</li>
           <li className="list-disc">Mock server configuration</li>

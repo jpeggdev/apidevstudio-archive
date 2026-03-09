@@ -35,7 +35,7 @@ export function LicensePanel() {
 
       {tier === 'free' && (
         <div className="space-y-2 rounded border border-border p-3">
-          <div className="text-[11px] text-text-2 space-y-1">
+          <div className="text-[13px] text-text-2 space-y-1">
             <div>Projects: {limits.maxProjects ?? 'unlimited'}</div>
             <div>Endpoints: {limits.maxEndpoints ?? 'unlimited'}/project</div>
             <div>Request history: {limits.maxRequests ?? 'unlimited'}</div>
@@ -70,11 +70,11 @@ export function LicensePanel() {
       )}
 
       {message && (
-        <p className="text-[11px] text-text-1">{message}</p>
+        <p className="text-[13px] text-text-1">{message}</p>
       )}
 
       {machineId && (
-        <div className="text-[10px] text-text-2">
+        <div className="text-[12px] text-text-2">
           Machine ID: <span className="font-mono">{machineId.slice(0, 16)}...</span>
         </div>
       )}

@@ -27,7 +27,7 @@ export function EnvironmentList({ onSelect, onCreate }: EnvironmentListProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-2">Environments</span>
+        <span className="text-[13px] font-semibold uppercase tracking-wider text-text-2">Environments</span>
         <button
           onClick={onCreate}
           className="flex h-5 w-5 items-center justify-center rounded text-text-2 hover:bg-bg-hover hover:text-accent"
@@ -57,7 +57,7 @@ export function EnvironmentList({ onSelect, onCreate }: EnvironmentListProps) {
           />
         )}
         {environments.length === 0 && (
-          <div className="px-3 py-6 text-center text-[12px] text-text-2">
+          <div className="px-3 py-6 text-center text-sm text-text-2">
             No environments yet
           </div>
         )}
@@ -81,7 +81,7 @@ function Section({
 }) {
   return (
     <div className="mb-2">
-      <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-2">
+      <div className="flex items-center gap-1.5 px-2 py-1 text-[12px] font-semibold uppercase tracking-wider text-text-2">
         {icon}
         {label}
       </div>
@@ -101,7 +101,7 @@ function Section({
             }`}
           />
           <span className="truncate">{env.name}</span>
-          <span className="ml-auto text-[10px] text-text-2">{env.variables.length} vars</span>
+          <span className="ml-auto text-[12px] text-text-2">{env.variables.length} vars</span>
         </button>
       ))}
     </div>

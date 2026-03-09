@@ -66,15 +66,15 @@ export function MockConfigPanel({ endpoint }: { endpoint: Endpoint }) {
     <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as MockTab)} className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 px-3">
         <TabsList variant="line" className="h-8 gap-0">
-          <TabsTrigger value="config" className="h-7 px-3 text-[11px]">Config</TabsTrigger>
-          <TabsTrigger value="variations" className="h-7 px-3 text-[11px]">
+          <TabsTrigger value="config" className="h-7 px-3 text-[13px]">Config</TabsTrigger>
+          <TabsTrigger value="variations" className="h-7 px-3 text-[13px]">
             Variations{local.variations.length > 0 ? ` (${local.variations.length})` : ''}
           </TabsTrigger>
-          <TabsTrigger value="callbacks" className="h-7 px-3 text-[11px]">
+          <TabsTrigger value="callbacks" className="h-7 px-3 text-[13px]">
             Callbacks{local.callbacks.length > 0 ? ` (${local.callbacks.length})` : ''}
           </TabsTrigger>
         </TabsList>
-        {dirty && <span className="ml-auto text-[10px] text-yellow-500">Unsaved</span>}
+        {dirty && <span className="ml-auto text-[12px] text-yellow-500">Unsaved</span>}
       </div>
       <div className="border-b border-border" />
       <ScrollArea className="min-h-0 flex-1">
@@ -107,7 +107,7 @@ function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Parti
     <div className="space-y-4 p-4">
       <div className="flex gap-4">
         <div className="flex-1 space-y-2">
-          <Label className="text-[11px]">Response Type</Label>
+          <Label className="text-[13px]">Response Type</Label>
           <Select
             value={local.response_type}
             onValueChange={(v) => update({ response_type: v as ResponseType })}
@@ -123,7 +123,7 @@ function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Parti
           </Select>
         </div>
         <div className="w-24 space-y-2">
-          <Label className="text-[11px]">Status</Label>
+          <Label className="text-[13px]">Status</Label>
           <Input
             className="h-8 text-sm"
             type="number"
@@ -134,7 +134,7 @@ function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Parti
           />
         </div>
         <div className="w-24 space-y-2">
-          <Label className="text-[11px]">Delay (ms)</Label>
+          <Label className="text-[13px]">Delay (ms)</Label>
           <Input
             className="h-8 text-sm"
             type="number"
@@ -154,11 +154,11 @@ function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Parti
           checked={local.strict_templates}
           onCheckedChange={(checked) => update({ strict_templates: checked })}
         />
-        <Label htmlFor="strict-templates" className="text-[11px]">Strict Templates</Label>
+        <Label htmlFor="strict-templates" className="text-[13px]">Strict Templates</Label>
       </div>
 
       <div className="space-y-2">
-        <Label className="text-[11px]">Headers</Label>
+        <Label className="text-[13px]">Headers</Label>
         <HeadersEditor
           headers={local.headers}
           onChange={(headers) => update({ headers })}
@@ -166,7 +166,7 @@ function ConfigTab({ local, update }: { local: MockConfig; update: (patch: Parti
       </div>
 
       <div className="space-y-2">
-        <Label className="text-[11px]">Response Body</Label>
+        <Label className="text-[13px]">Response Body</Label>
         <MonacoBodyEditor
           value={local.body}
           onChange={(body) => update({ body })}

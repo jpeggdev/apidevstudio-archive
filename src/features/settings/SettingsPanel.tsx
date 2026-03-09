@@ -196,7 +196,7 @@ export function SettingsPanel() {
                 Browse...
               </Button>
               {importError && (
-                <span className="text-[11px] text-red">{importError}</span>
+                <span className="text-[13px] text-red">{importError}</span>
               )}
             </div>
           </SettingsRow>
@@ -435,7 +435,7 @@ function SettingsRow({
       <div className="min-w-0">
         <div className="text-[12px] text-text-1">{label}</div>
         {description && (
-          <div className="text-[11px] text-text-2">{description}</div>
+          <div className="text-[13px] text-text-2">{description}</div>
         )}
       </div>
       <div className="flex shrink-0 items-center">{children}</div>

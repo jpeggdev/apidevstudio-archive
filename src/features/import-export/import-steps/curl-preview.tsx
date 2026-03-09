@@ -22,14 +22,14 @@ export function CurlPreview({ parsed, onConfirm, onBack }: CurlPreviewProps) {
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="font-mono text-[10px] uppercase">{parsed.method}</Badge>
+          <Badge variant="secondary" className="font-mono text-[12px] uppercase">{parsed.method}</Badge>
           <span className="min-w-0 truncate font-mono text-[12px] text-text-1">{parsed.url}</span>
         </div>
 
         {headers.length > 0 && (
           <div className="max-h-24 overflow-auto rounded border border-border p-2">
             {headers.map(([key, value]) => (
-              <div key={key} className="flex gap-2 text-[11px]">
+              <div key={key} className="flex gap-2 text-[13px]">
                 <span className="shrink-0 font-medium text-text-1">{key}:</span>
                 <span className="min-w-0 truncate text-text-2">{value}</span>
               </div>
@@ -38,7 +38,7 @@ export function CurlPreview({ parsed, onConfirm, onBack }: CurlPreviewProps) {
         )}
 
         {parsed.body && (
-          <pre className="max-h-20 overflow-auto rounded border border-border p-2 font-mono text-[11px] text-text-2">
+          <pre className="max-h-20 overflow-auto rounded border border-border p-2 font-mono text-[13px] text-text-2">
             {parsed.body}
           </pre>
         )}
@@ -46,23 +46,23 @@ export function CurlPreview({ parsed, onConfirm, onBack }: CurlPreviewProps) {
 
       <div className="space-y-3">
         <div>
-          <Label htmlFor="ep-name" className="text-[11px] text-text-2">Endpoint Name</Label>
+          <Label htmlFor="ep-name" className="text-[13px] text-text-2">Endpoint Name</Label>
           <Input id="ep-name" value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-8 text-[12px]" />
         </div>
 
         <div className="flex items-center gap-3">
-          <Label className="text-[11px] text-text-2">Type:</Label>
+          <Label className="text-[13px] text-text-2">Type:</Label>
           <button
             type="button"
             onClick={() => setType('mock')}
-            className={`rounded px-2 py-0.5 text-[11px] ${type === 'mock' ? 'bg-accent text-white' : 'text-text-2 hover:bg-bg-hover'}`}
+            className={`rounded px-2 py-0.5 text-[13px] ${type === 'mock' ? 'bg-accent text-white' : 'text-text-2 hover:bg-bg-hover'}`}
           >
             Mock
           </button>
           <button
             type="button"
             onClick={() => setType('proxy')}
-            className={`rounded px-2 py-0.5 text-[11px] ${type === 'proxy' ? 'bg-accent text-white' : 'text-text-2 hover:bg-bg-hover'}`}
+            className={`rounded px-2 py-0.5 text-[13px] ${type === 'proxy' ? 'bg-accent text-white' : 'text-text-2 hover:bg-bg-hover'}`}
           >
             Proxy
           </button>
@@ -70,7 +70,7 @@ export function CurlPreview({ parsed, onConfirm, onBack }: CurlPreviewProps) {
 
         <div className="flex items-center gap-2">
           <Switch id="include-auth" checked={includeAuth} onCheckedChange={setIncludeAuth} />
-          <Label htmlFor="include-auth" className="text-[11px] text-text-2">Include auth headers</Label>
+          <Label htmlFor="include-auth" className="text-[13px] text-text-2">Include auth headers</Label>
         </div>
       </div>
 

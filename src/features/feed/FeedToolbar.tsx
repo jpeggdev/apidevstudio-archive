@@ -31,7 +31,7 @@ export function FeedToolbar() {
         <span
           className={`inline-block h-1.5 w-1.5 rounded-full ${isRunning ? 'bg-green animate-[pulse_1.5s_infinite]' : 'bg-gray-500'}`}
         />
-        <span className="text-[11px] font-medium text-text-1">
+        <span className="text-[13px] font-medium text-text-1">
           {filteredCount !== requestCount
             ? `${filteredCount}/${requestCount}`
             : String(requestCount)}
@@ -43,7 +43,7 @@ export function FeedToolbar() {
           <button
             key={type}
             onClick={() => toggleType(type)}
-            className={`rounded px-1.5 py-0.5 text-[10px] capitalize ${
+            className={`rounded px-1.5 py-0.5 text-[12px] capitalize ${
               filters.types.includes(type)
                 ? 'bg-accent/15 text-accent'
                 : 'text-text-2 hover:bg-bg-hover hover:text-text-1'
@@ -56,7 +56,7 @@ export function FeedToolbar() {
         ))}
         <button
           onClick={() => setFilters({ errorsOnly: !filters.errorsOnly })}
-          className={`rounded px-1.5 py-0.5 text-[10px] ${
+          className={`rounded px-1.5 py-0.5 text-[12px] ${
             filters.errorsOnly
               ? 'bg-red/15 text-red'
               : 'text-text-2 hover:bg-bg-hover hover:text-text-1'
@@ -75,7 +75,7 @@ export function FeedToolbar() {
           placeholder="Filter..."
           value={filters.search}
           onChange={(e) => setFilters({ search: e.target.value })}
-          className="h-6 w-36 rounded border border-border bg-bg-raised pl-6 pr-2 text-[11px] text-text-0 placeholder:text-text-2 focus:border-accent focus:outline-none"
+          className="h-6 w-36 rounded border border-border bg-bg-raised pl-6 pr-2 text-[13px] text-text-0 placeholder:text-text-2 focus:border-accent focus:outline-none"
         />
       </div>
 

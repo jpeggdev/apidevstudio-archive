@@ -26,7 +26,7 @@ export function EndpointGroup({ endpoints }: EndpointGroupProps) {
       {sortedFolders.map(([folder, eps]) => (
         <div key={folder}>
           {folder && (
-            <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-text-3">
+            <div className="px-2 py-1 text-[12px] font-medium uppercase tracking-wider text-text-3">
               {folder}
             </div>
           )}

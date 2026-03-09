@@ -13,9 +13,9 @@ export const ResponseNode = memo(function ResponseNode({ data }: NodeProps) {
       <Handle type="target" position={Position.Top} id="in" className="!bg-accent !w-2.5 !h-2.5" />
       <div className="flex items-center gap-2 text-accent">
         <Send size={14} />
-        <span className="text-[11px] font-semibold uppercase">Response</span>
+        <span className="text-[13px] font-semibold uppercase">Response</span>
       </div>
-      <div className="mt-1 text-[11px] font-mono text-text-1">
+      <div className="mt-1 text-[13px] font-mono text-text-1">
         {statusCode}
       </div>
       <Handle type="source" position={Position.Bottom} id="out" className="!bg-accent !w-2.5 !h-2.5" />

@@ -14,7 +14,7 @@ export function DetailPanel({ title, subtitle, children }: DetailPanelProps) {
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
           <h2 className="text-[13px] font-semibold text-text-0">{title}</h2>
           {subtitle && (
-            <span className="text-[11px] text-text-2">{subtitle}</span>
+            <span className="text-[13px] text-text-2">{subtitle}</span>
           )}
         </div>
       )}
@@ -27,7 +27,7 @@ export function DetailEmptyState({ message = 'Select an item to view details' }:
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
       <MousePointerClick size={24} strokeWidth={1} />
-      <span className="text-[12px]">{message}</span>
+      <span className="text-sm">{message}</span>
     </div>
   )
 }
