@@ -51,7 +51,7 @@ export function TunnelMainView() {
 
   if (isRunning) {
     return (
-      <div className="flex h-full items-center justify-center p-4">
+      <div className="flex h-full items-start p-4">
         <div className="w-full max-w-md space-y-4 rounded-lg border border-border bg-bg-raised p-6">
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-green" />
@@ -112,7 +112,7 @@ export function TunnelMainView() {
   }
 
   return (
-    <div className="flex h-full items-center justify-center p-4">
+    <div className="flex h-full items-start p-4">
       <div className="w-full max-w-md space-y-5">
         {/* Cloudflared */}
         <section className="space-y-2">

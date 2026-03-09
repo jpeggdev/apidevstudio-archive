@@ -61,13 +61,13 @@ export function RequestFeed() {
       <FeedToolbar />
       <div ref={containerRef} className="flex-1 min-h-0">
         {requestCount === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
+          <div className="flex h-full flex-col justify-center gap-2 px-6 text-text-2">
             <Inbox size={32} strokeWidth={1} />
             <span className="text-sm">No requests yet</span>
             <span className="text-sm">Start your server to see requests here</span>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-text-2">
+          <div className="flex h-full items-center px-6 text-sm text-text-2">
             No requests match filters
           </div>
         ) : (

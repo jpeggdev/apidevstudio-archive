@@ -57,7 +57,7 @@ export function EnvironmentList({ onSelect, onCreate }: EnvironmentListProps) {
           />
         )}
         {environments.length === 0 && (
-          <div className="px-3 py-6 text-center text-sm text-text-2">
+          <div className="px-3 py-6 text-sm text-text-2">
             No environments yet
           </div>
         )}

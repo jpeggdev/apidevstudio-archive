@@ -94,7 +94,7 @@ export function EndpointSidebar() {
         {activeEndpoints.length > 0 ? (
           <EndpointGroup endpoints={activeEndpoints} />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+          <div className="flex flex-col gap-2 px-3 py-8">
             <p className="text-sm text-text-2">
               No {TAB_LABELS[activeTab].toLowerCase()} endpoints
             </p>

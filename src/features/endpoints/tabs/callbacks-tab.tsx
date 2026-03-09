@@ -60,7 +60,7 @@ export function CallbacksTab({ callbacks, onChange }: CallbacksTabProps) {
       </div>
 
       {callbacks.length === 0 && (
-        <p className="py-8 text-center text-[12px] text-text-2">
+        <p className="px-3 py-8 text-[12px] text-text-2">
           No callbacks configured. Callbacks fire HTTP requests after a response is sent.
         </p>
       )}

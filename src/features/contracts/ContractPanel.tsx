@@ -19,7 +19,7 @@ export function ContractPanel() {
 
   if (!activeProject) {
     return (
-      <div className="flex h-full items-center justify-center text-[12px] text-text-2">
+      <div className="flex h-full items-center px-6 text-[12px] text-text-2">
         Select a project
       </div>
     )

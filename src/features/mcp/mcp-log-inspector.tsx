@@ -39,7 +39,7 @@ export function McpLogInspector() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2 font-mono text-[13px]">
         {logs.length === 0 ? (
-          <div className="p-4 text-center text-text-2">No logs</div>
+          <div className="p-4 text-text-2">No logs</div>
         ) : (
           logs.map((entry, i) => (
             <div key={i} className="flex gap-2 py-0.5">

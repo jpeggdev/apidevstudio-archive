@@ -85,7 +85,7 @@ function FlowEditorInner() {
 
   if (!activeFlow) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
+      <div className="flex h-full flex-col justify-center gap-2 px-6 text-text-2">
         <Workflow size={32} strokeWidth={1} />
         <span className="text-sm">No flow selected</span>
         <span className="text-sm">Select a flow from the sidebar or create a new one</span>

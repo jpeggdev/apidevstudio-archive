@@ -106,7 +106,7 @@ export function EnvironmentEditor({ environment }: EnvironmentEditorProps) {
         </table>
 
         {variables.length === 0 && (
-          <div className="px-4 py-6 text-center text-[12px] text-text-2">
+          <div className="px-4 py-6 text-[12px] text-text-2">
             No variables. Click + to add one.
           </div>
         )}

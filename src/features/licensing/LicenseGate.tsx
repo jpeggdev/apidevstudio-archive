@@ -15,7 +15,7 @@ export function LicenseGate({ feature, children }: LicenseGateProps) {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+    <div className="flex h-full flex-col justify-center gap-3 p-6">
       <Crown size={24} className="text-yellow" />
       <p className="text-[13px] font-medium text-text-0">Pro Feature</p>
       <p className="text-[13px] text-text-2 max-w-[240px]">

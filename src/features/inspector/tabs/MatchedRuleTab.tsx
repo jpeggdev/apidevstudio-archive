@@ -8,7 +8,7 @@ interface MatchedRuleTabProps {
 export function MatchedRuleTab({ request }: MatchedRuleTabProps) {
   if (!request.endpoint_id) {
     return (
-      <div className="flex h-full items-center justify-center p-3 text-sm text-text-2">
+      <div className="flex h-full items-center p-3 text-sm text-text-2">
         No endpoint matched this request
       </div>
     )

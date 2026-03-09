@@ -63,7 +63,7 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
       </div>
 
       {variations.length === 0 && (
-        <p className="py-8 text-center text-[12px] text-text-2">
+        <p className="px-3 py-8 text-[12px] text-text-2">
           No variations configured. Add variations for {responseType} response selection.
         </p>
       )}

@@ -25,7 +25,7 @@ export function EndpointListPreview({ endpoints }: EndpointListPreviewProps) {
   const remaining = endpoints.length - visible.length
 
   if (endpoints.length === 0) {
-    return <p className="py-4 text-center text-sm text-text-2">No endpoints found</p>
+    return <p className="px-3 py-4 text-sm text-text-2">No endpoints found</p>
   }
 
   return (
