@@ -56,7 +56,7 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
         <span className="text-[12px] font-medium text-text-0">
           {variations.length} variation{variations.length !== 1 ? 's' : ''}
         </span>
-        <Button variant="ghost" size="sm" className="h-7 text-[11px] text-text-2" onClick={add}>
+        <Button variant="ghost" size="sm" className="h-7 text-[13px] text-text-2" onClick={add}>
           <Plus size={14} className="mr-1" />
           Add
         </Button>
@@ -77,18 +77,18 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
               onClick={() => setExpandedIndex(expandedIndex === i ? null : i)}
             >
               {expandedIndex === i ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              <span className="rounded bg-green/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-green">
+              <span className="rounded bg-green/15 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-green">
                 {v.status_code}
               </span>
               {showWeight && v.weight !== null && (
-                <span className="text-[10px] text-text-2">w:{v.weight}</span>
+                <span className="text-[12px] text-text-2">w:{v.weight}</span>
               )}
               {showCondition && v.condition && (
-                <span className="min-w-0 flex-1 truncate text-[10px] text-text-2">
+                <span className="min-w-0 flex-1 truncate text-[12px] text-text-2">
                   if: {v.condition}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-text-2">
+              <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-text-2">
                 {v.body ? v.body.slice(0, 60) : '(empty body)'}
               </span>
               <Button
@@ -106,9 +106,9 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
               <div className="space-y-3 border-t border-border px-3 py-3">
                 <div className="flex gap-3">
                   <div className="w-24 space-y-1">
-                    <Label className="text-[10px]">Status</Label>
+                    <Label className="text-[12px]">Status</Label>
                     <Input
-                      className="h-7 text-[11px]"
+                      className="h-7 text-[13px]"
                       type="number"
                       min={100}
                       max={599}
@@ -117,9 +117,9 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
                     />
                   </div>
                   <div className="w-24 space-y-1">
-                    <Label className="text-[10px]">Delay (ms)</Label>
+                    <Label className="text-[12px]">Delay (ms)</Label>
                     <Input
-                      className="h-7 text-[11px]"
+                      className="h-7 text-[13px]"
                       type="number"
                       min={0}
                       value={v.delay ?? ''}
@@ -129,9 +129,9 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
                   </div>
                   {showWeight && (
                     <div className="w-24 space-y-1">
-                      <Label className="text-[10px]">Weight</Label>
+                      <Label className="text-[12px]">Weight</Label>
                       <Input
-                        className="h-7 text-[11px]"
+                        className="h-7 text-[13px]"
                         type="number"
                         min={0}
                         value={v.weight ?? ''}
@@ -143,9 +143,9 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
                 </div>
                 {showCondition && (
                   <div className="space-y-1">
-                    <Label className="text-[10px]">Condition</Label>
+                    <Label className="text-[12px]">Condition</Label>
                     <Input
-                      className="h-7 text-[11px]"
+                      className="h-7 text-[13px]"
                       value={v.condition ?? ''}
                       onChange={(e) => updateAt(i, { condition: e.target.value || null })}
                       placeholder='e.g. req.headers["x-variant"] == "a"'
@@ -153,14 +153,14 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
                   </div>
                 )}
                 <div className="space-y-1">
-                  <Label className="text-[10px]">Headers</Label>
+                  <Label className="text-[12px]">Headers</Label>
                   <HeadersEditor
                     headers={v.headers}
                     onChange={(headers) => updateAt(i, { headers })}
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[10px]">Body</Label>
+                  <Label className="text-[12px]">Body</Label>
                   <MonacoBodyEditor
                     value={v.body}
                     onChange={(body) => updateAt(i, { body })}
@@ -169,7 +169,7 @@ export function VariationsTab({ variations, responseType, onChange }: Variations
                 </div>
                 {v.callbacks.length > 0 || expandedIndex === i ? (
                   <div className="space-y-1">
-                    <Label className="text-[10px]">Variation Callbacks</Label>
+                    <Label className="text-[12px]">Variation Callbacks</Label>
                     <div className="rounded border border-border bg-bg-surface">
                       <CallbacksTab
                         callbacks={v.callbacks}

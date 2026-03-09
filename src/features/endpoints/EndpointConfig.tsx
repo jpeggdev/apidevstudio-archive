@@ -25,18 +25,18 @@ function RoutingBar({ endpoint, port }: { endpoint: Endpoint; port: number }) {
 
   return (
     <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
-      <span className="rounded bg-green/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-green">
+      <span className="rounded bg-green/15 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-green">
         localhost:{port}
       </span>
       {targetHost && (
         <>
-          <span className="text-[10px] text-text-2">{'\u2192'}</span>
-          <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent">
+          <span className="text-[12px] text-text-2">{'\u2192'}</span>
+          <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-accent">
             {targetHost}
           </span>
         </>
       )}
-      <span className="text-[11px] text-text-2">{label}</span>
+      <span className="text-[13px] text-text-2">{label}</span>
     </div>
   )
 }

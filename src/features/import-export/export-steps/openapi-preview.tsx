@@ -48,9 +48,9 @@ export function OpenapiExportPreview({ projectId, format, onSave, onBack }: Open
 
   return (
     <div className="space-y-3">
-      {endpointCount > 0 && <p className="text-[11px] text-text-2">{endpointCount} path{endpointCount !== 1 ? 's' : ''}</p>}
+      {endpointCount > 0 && <p className="text-[13px] text-text-2">{endpointCount} path{endpointCount !== 1 ? 's' : ''}</p>}
       <div className="h-[300px] overflow-auto rounded border border-border">
-        <pre className="p-3 font-mono text-[11px] text-text-1 leading-relaxed">{content}</pre>
+        <pre className="p-3 font-mono text-[13px] text-text-1 leading-relaxed">{content}</pre>
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={onBack} className="flex-1 rounded border border-border px-3 py-1.5 text-[12px] text-text-1 hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">

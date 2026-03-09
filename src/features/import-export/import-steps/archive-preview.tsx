@@ -17,12 +17,12 @@ export function ArchivePreview({ preview, onConfirm, onBack }: ArchivePreviewPro
     <div className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-[13px] font-medium text-text-0">{preview.projectName}</h3>
-        <div className="flex flex-wrap gap-3 text-[11px] text-text-2">
+        <div className="flex flex-wrap gap-3 text-[13px] text-text-2">
           <span>{preview.endpointCount} endpoint{preview.endpointCount !== 1 ? 's' : ''}</span>
           {preview.includesRecordings && <span>{preview.recordingCount} recording{preview.recordingCount !== 1 ? 's' : ''}</span>}
           {preview.includesRequests && <span>Includes request history</span>}
         </div>
-        <p className="text-[11px] text-text-2">
+        <p className="text-[13px] text-text-2">
           Exported: {new Date(preview.exportedAt).toLocaleDateString()} (v{preview.appVersion})
         </p>
       </div>
@@ -34,7 +34,7 @@ export function ArchivePreview({ preview, onConfirm, onBack }: ArchivePreviewPro
             <span className="font-medium">A project named &ldquo;{preview.projectName}&rdquo; already exists</span>
           </div>
           <div className="space-y-2">
-            <label className="flex items-center gap-2 text-[11px] text-text-1">
+            <label className="flex items-center gap-2 text-[13px] text-text-1">
               <input
                 type="radio"
                 name="conflict"
@@ -44,7 +44,7 @@ export function ArchivePreview({ preview, onConfirm, onBack }: ArchivePreviewPro
               Create as new project
             </label>
             {canReplace && (
-              <label className="flex items-center gap-2 text-[11px] text-text-1">
+              <label className="flex items-center gap-2 text-[13px] text-text-1">
                 <input
                   type="radio"
                   name="conflict"
@@ -53,7 +53,7 @@ export function ArchivePreview({ preview, onConfirm, onBack }: ArchivePreviewPro
                 />
                 <span>
                   Replace existing project
-                  <span className="ml-1 text-[10px] text-red-400">(overwrites all data)</span>
+                  <span className="ml-1 text-[12px] text-red-400">(overwrites all data)</span>
                 </span>
               </label>
             )}

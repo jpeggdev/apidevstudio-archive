@@ -32,7 +32,7 @@ export function ExportFormatStep({ onSelect }: ExportFormatStepProps) {
               {opt.label}
               {!isPro && <Lock size={12} className="text-text-3" aria-hidden="true" />}
             </span>
-            <span className="text-[11px] text-text-2">{opt.description}</span>
+            <span className="text-[13px] text-text-2">{opt.description}</span>
           </span>
         </button>
       ))}

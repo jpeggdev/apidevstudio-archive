@@ -8,7 +8,7 @@ export function Titlebar() {
       data-tauri-drag-region
       className="flex h-11 shrink-0 items-center border-b border-border bg-bg-surface px-3"
     >
-      <span className="select-none text-[11px] font-semibold tracking-widest text-accent">
+      <span className="select-none text-[13px] font-semibold tracking-widest text-accent">
         API DEV STUDIO
       </span>
       <div className="ml-auto flex items-center gap-0.5">

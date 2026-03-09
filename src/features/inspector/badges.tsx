@@ -15,7 +15,7 @@ export function MethodBadge({ method }: { method: string }) {
   const colorClass = METHOD_CLASSES[upper] ?? 'bg-bg-raised text-text-2'
 
   return (
-    <Badge variant="ghost" className={`${colorClass} rounded px-1.5 py-0 font-mono text-[9px] font-bold`}>
+    <Badge variant="ghost" className={`${colorClass} rounded px-1.5 py-0 font-mono text-[11px] font-bold`}>
       {upper}
     </Badge>
   )

@@ -35,7 +35,7 @@ export function MethodBadge({ method, isWebhook, enabled = true }: MethodBadgePr
 
   return (
     <Badge
-      className={`${colors} w-12 shrink-0 justify-center px-2 py-0 font-mono text-[11px] font-bold leading-4 rounded${
+      className={`${colors} w-12 shrink-0 justify-center px-2 py-0 font-mono text-[13px] font-bold leading-4 rounded${
         !enabled ? ' opacity-50' : ''
       }`}
     >

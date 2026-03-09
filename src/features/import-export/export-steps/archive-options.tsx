@@ -18,7 +18,7 @@ export function ArchiveOptions({ onConfirm, onBack }: ArchiveOptionsProps) {
           <Switch id="recordings" checked={includeRecordings} onCheckedChange={setIncludeRecordings} className="mt-0.5" />
           <div>
             <Label htmlFor="recordings" className="text-[12px] text-text-0">Include recordings</Label>
-            <p className="text-[11px] text-text-2">Saved response recordings from mock endpoints</p>
+            <p className="text-[13px] text-text-2">Saved response recordings from mock endpoints</p>
           </div>
         </div>
 
@@ -26,7 +26,7 @@ export function ArchiveOptions({ onConfirm, onBack }: ArchiveOptionsProps) {
           <Switch id="requests" checked={includeRequests} onCheckedChange={setIncludeRequests} className="mt-0.5" />
           <div>
             <Label htmlFor="requests" className="text-[12px] text-text-0">Include request history</Label>
-            <p className="text-[11px] text-text-2">Logged requests and responses from the feed</p>
+            <p className="text-[13px] text-text-2">Logged requests and responses from the feed</p>
           </div>
         </div>
       </div>

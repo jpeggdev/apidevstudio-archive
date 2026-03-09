@@ -15,7 +15,7 @@ export function ImportExportPanel() {
             <FileUp size={14} aria-hidden="true" />
             Import
           </h3>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Import endpoints from OpenAPI specs, Postman collections, cURL commands, or project archives.
           </p>
           <button
@@ -32,7 +32,7 @@ export function ImportExportPanel() {
             <FileDown size={14} aria-hidden="true" />
             Export
           </h3>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             {activeProject
               ? `Export "${activeProject.name}" as OpenAPI spec, project archive, or Docker package.`
               : 'Select a project to export.'}

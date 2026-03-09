@@ -64,10 +64,10 @@ export function RequestFeed() {
           <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
             <Inbox size={32} strokeWidth={1} />
             <span className="text-sm">No requests yet</span>
-            <span className="text-[11px]">Start your server to see requests here</span>
+            <span className="text-sm">Start your server to see requests here</span>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-[12px] text-text-2">
+          <div className="flex h-full items-center justify-center text-sm text-text-2">
             No requests match filters
           </div>
         ) : (

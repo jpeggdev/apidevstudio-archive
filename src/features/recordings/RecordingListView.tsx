@@ -100,7 +100,7 @@ function SessionRow({ session, onReplay, onGenerateMock }: SessionRowProps) {
             <span className="truncate">
               {formatDate(session.first_timestamp)}
             </span>
-            <span className="ml-auto shrink-0 rounded-full bg-bg-raised px-1.5 text-[10px] text-text-2">
+            <span className="ml-auto shrink-0 rounded-full bg-bg-raised px-1.5 text-[12px] text-text-2">
               {session.request_count} req
             </span>
           </div>
@@ -115,7 +115,7 @@ function SessionRow({ session, onReplay, onGenerateMock }: SessionRowProps) {
                     onClick={() =>
                       selectRecording(session.session_id, rec.id)
                     }
-                    className={`flex w-full items-center gap-2 rounded py-1 pl-8 pr-2 text-left text-[11px] transition-colors ${
+                    className={`flex w-full items-center gap-2 rounded py-1 pl-8 pr-2 text-left text-[13px] transition-colors ${
                       selectedRecordingId === rec.id
                         ? 'bg-accent/10 text-accent'
                         : 'text-text-1 hover:bg-bg-hover'
@@ -123,7 +123,7 @@ function SessionRow({ session, onReplay, onGenerateMock }: SessionRowProps) {
                   >
                     <MethodBadge method={rec.method} />
                     <span className="min-w-0 truncate">{rec.path}</span>
-                    <span className="ml-auto shrink-0 font-mono text-[10px] text-text-2">
+                    <span className="ml-auto shrink-0 font-mono text-[12px] text-text-2">
                       {rec.status_code}
                     </span>
                   </button>
@@ -182,7 +182,7 @@ export function RecordingListView() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-1 py-1">
           {sessions.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[12px] leading-relaxed text-text-2">
+            <div className="px-3 py-8 text-center text-sm leading-relaxed text-text-2">
               <p className="mb-2 font-medium text-text-1">No recordings yet</p>
               <p>
                 Enable <span className="font-medium text-text-1">Record Responses</span> on

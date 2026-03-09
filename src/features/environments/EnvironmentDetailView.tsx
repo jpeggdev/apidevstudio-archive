@@ -83,7 +83,7 @@ function EnvironmentHeader({ envId, name, envProjectId }: { envId: string; name:
       <Button
         variant="ghost"
         size="sm"
-        className="h-6 gap-1 text-[11px]"
+        className="h-6 gap-1 text-[13px]"
         onClick={handleToggleScope}
       >
         {isGlobal ? <Globe size={12} aria-hidden="true" /> : <Folder size={12} aria-hidden="true" />}
@@ -93,7 +93,7 @@ function EnvironmentHeader({ envId, name, envProjectId }: { envId: string; name:
         <Button
           variant={isDefault ? 'secondary' : 'ghost'}
           size="sm"
-          className="h-6 gap-1 text-[11px]"
+          className="h-6 gap-1 text-[13px]"
           onClick={handleSetDefault}
         >
           {isDefault && <Check size={12} aria-hidden="true" />}

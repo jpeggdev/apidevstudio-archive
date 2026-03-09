@@ -52,10 +52,10 @@ export function RequestInspector() {
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex min-h-0 flex-1 flex-col">
         <TabsList variant="line" className="mx-3 h-8 gap-0">
-          <TabsTrigger value="overview" className="h-7 px-3 text-[11px]">Overview</TabsTrigger>
-          <TabsTrigger value="request" className="h-7 px-3 text-[11px]">Request</TabsTrigger>
-          <TabsTrigger value="response" className="h-7 px-3 text-[11px]">Response</TabsTrigger>
-          <TabsTrigger value="rule" className="h-7 px-3 text-[11px]">Matched Rule</TabsTrigger>
+          <TabsTrigger value="overview" className="h-7 px-3 text-[13px]">Overview</TabsTrigger>
+          <TabsTrigger value="request" className="h-7 px-3 text-[13px]">Request</TabsTrigger>
+          <TabsTrigger value="response" className="h-7 px-3 text-[13px]">Response</TabsTrigger>
+          <TabsTrigger value="rule" className="h-7 px-3 text-[13px]">Matched Rule</TabsTrigger>
         </TabsList>
         <div className="border-b border-border" />
         <ScrollArea className="min-h-0 flex-1">

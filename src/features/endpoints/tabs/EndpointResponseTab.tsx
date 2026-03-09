@@ -33,7 +33,7 @@ export function EndpointResponseTab({ endpoint }: { endpoint: Endpoint }) {
 
   if (!request) {
     return (
-      <div className="p-3 text-[11px] text-text-2">
+      <div className="p-3 text-[13px] text-text-2">
         No captured responses yet
       </div>
     )

@@ -29,7 +29,7 @@ export function McpMainView() {
             <span className="text-[13px] font-semibold text-text-0">Running</span>
           </div>
 
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Port {port}
           </p>
 
@@ -70,11 +70,11 @@ export function McpMainView() {
       <div className="w-full max-w-md space-y-4">
         <section className="space-y-2">
           <h3 className="text-[13px] font-semibold text-text-0">MCP Server</h3>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Expose your mock endpoints as MCP tools via Server-Sent Events.
             Connect any MCP-compatible client to interact with your API mocks.
           </p>
-          <p className="text-[11px] text-text-2">
+          <p className="text-[13px] text-text-2">
             Port {settingsPort}
           </p>
           <Button

@@ -13,9 +13,9 @@ export const ActionNode = memo(function ActionNode({ data }: NodeProps) {
       <Handle type="target" position={Position.Top} id="in" className="!bg-teal !w-2.5 !h-2.5" />
       <div className="flex items-center gap-2 text-teal">
         <Play size={14} />
-        <span className="text-[11px] font-semibold uppercase">Action</span>
+        <span className="text-[13px] font-semibold uppercase">Action</span>
       </div>
-      <div className="mt-1 text-[10px] font-mono text-text-2 truncate max-w-[200px]">
+      <div className="mt-1 text-[12px] font-mono text-text-2 truncate max-w-[200px]">
         {targetUrl ?? 'No target'}
       </div>
       <Handle type="source" position={Position.Bottom} id="success" className="!bg-green !w-2.5 !h-2.5" style={{ left: '33%' }} />

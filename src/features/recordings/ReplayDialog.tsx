@@ -84,7 +84,7 @@ export function ReplayDialog({ open, onOpenChange, sessionId }: ReplayDialogProp
             </div>
             <div className="max-h-[200px] overflow-auto rounded border border-border bg-bg-raised p-2">
               {result.results.map((r) => (
-                <div key={r.recording_id} className="flex items-center gap-2 py-0.5 text-[11px]">
+                <div key={r.recording_id} className="flex items-center gap-2 py-0.5 text-[13px]">
                   <span className={r.success ? 'text-green' : 'text-red'}>
                     {r.success ? 'OK' : 'FAIL'}
                   </span>

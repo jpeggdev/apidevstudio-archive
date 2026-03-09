@@ -18,7 +18,7 @@ export function LicenseGate({ feature, children }: LicenseGateProps) {
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <Crown size={24} className="text-yellow" />
       <p className="text-[13px] font-medium text-text-0">Pro Feature</p>
-      <p className="text-[11px] text-text-2 max-w-[240px]">
+      <p className="text-[13px] text-text-2 max-w-[240px]">
         Upgrade to Pro to unlock {feature.replace(/_/g, ' ')}.
       </p>
     </div>

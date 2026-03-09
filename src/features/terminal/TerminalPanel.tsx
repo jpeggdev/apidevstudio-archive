@@ -48,7 +48,7 @@ function TerminalInput({ onSubmit }: { onSubmit: (command: string) => void }) {
 
   return (
     <div className="flex items-center border-t border-border px-3 py-1">
-      <span className="mr-2 font-mono text-[11px] text-accent">$</span>
+      <span className="mr-2 font-mono text-[13px] text-accent">$</span>
       <input
         ref={inputRef}
         type="text"

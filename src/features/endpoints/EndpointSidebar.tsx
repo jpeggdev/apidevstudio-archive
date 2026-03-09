@@ -59,7 +59,7 @@ export function EndpointSidebar() {
                 <TabsTrigger key={type} value={type} className="text-xs">
                   {TAB_LABELS[type]}
                   {count > 0 && (
-                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 text-[10px] font-medium text-foreground/70">
+                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 text-[12px] font-medium text-foreground/70">
                       {count}
                     </span>
                   )}
@@ -95,7 +95,7 @@ export function EndpointSidebar() {
           <EndpointGroup endpoints={activeEndpoints} />
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-            <p className="text-xs text-text-3">
+            <p className="text-sm text-text-2">
               No {TAB_LABELS[activeTab].toLowerCase()} endpoints
             </p>
             <Button

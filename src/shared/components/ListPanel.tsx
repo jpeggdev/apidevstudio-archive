@@ -40,7 +40,7 @@ export function ListPanel<T>({
           )}
           {!hasItems && (
             typeof emptyState === 'string'
-              ? <div className="px-3 py-6 text-center text-[12px] text-text-2">{emptyState}</div>
+              ? <div className="px-3 py-6 text-center text-sm text-text-2">{emptyState}</div>
               : emptyState
           )}
 
@@ -48,7 +48,7 @@ export function ListPanel<T>({
             if (group.items.length === 0) return null
             return (
               <div key={group.key} className="mb-2" role="group" aria-label={group.label}>
-                <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-2">
+                <div className="flex items-center gap-1.5 px-2 py-1 text-[12px] font-semibold uppercase tracking-wider text-text-2">
                   {group.icon}
                   {group.label}
                 </div>
