@@ -25,7 +25,7 @@ export function DetailPanel({ title, subtitle, children }: DetailPanelProps) {
 
 export function DetailEmptyState({ message = 'Select an item to view details' }: { message?: string }) {
   return (
-    <div className="flex h-full flex-col justify-center gap-2 px-6 text-text-2">
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
       <MousePointerClick size={24} strokeWidth={1} />
       <span className="text-sm">{message}</span>
     </div>

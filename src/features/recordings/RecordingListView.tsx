@@ -171,7 +171,7 @@ export function RecordingListView() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center px-6 text-[12px] text-text-2">
+      <div className="flex h-full items-center justify-center text-[12px] text-text-2">
         Loading...
       </div>
     )
@@ -182,7 +182,7 @@ export function RecordingListView() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-1 py-1">
           {sessions.length === 0 ? (
-            <div className="px-3 py-8 text-sm leading-relaxed text-text-2">
+            <div className="px-3 py-8 text-center text-sm leading-relaxed text-text-2">
               <p className="mb-2 font-medium text-text-1">No recordings yet</p>
               <p>
                 Enable <span className="font-medium text-text-1">Record Responses</span> on

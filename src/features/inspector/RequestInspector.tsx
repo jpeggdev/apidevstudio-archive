@@ -27,7 +27,7 @@ export function RequestInspector() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center px-6">
+      <div className="flex h-full items-center justify-center">
         <Loader2 size={20} className="animate-spin text-text-2" />
       </div>
     )
@@ -35,7 +35,7 @@ export function RequestInspector() {
 
   if (!selectedRequest) {
     return (
-      <div className="flex h-full items-center px-6 text-[12px] text-text-2">
+      <div className="flex h-full items-center justify-center text-[12px] text-text-2">
         Request not found
       </div>
     )

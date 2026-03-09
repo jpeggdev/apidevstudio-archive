@@ -40,7 +40,7 @@ export function ListPanel<T>({
           )}
           {!hasItems && (
             typeof emptyState === 'string'
-              ? <div className="px-3 py-6 text-sm text-text-2">{emptyState}</div>
+              ? <div className="px-3 py-6 text-center text-sm text-text-2">{emptyState}</div>
               : emptyState
           )}
 
