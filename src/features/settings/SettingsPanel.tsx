@@ -1,4 +1,4 @@
-import { useSettingsStore } from '@/shared/stores'
+import { useSettingsStore, useUiStore } from '@/shared/stores'
 import { Switch } from '@/shared/components/ui/switch'
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
@@ -13,6 +13,7 @@ import { LicensePanel } from '@/features/licensing/LicensePanel'
 import { ErrorReportsPanel } from './ErrorReportsPanel'
 import type { Theme, McpLoggingMode } from '@/shared/types'
 import { useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
 import { validateNativeTheme, injectCustomThemeCSS } from '@/shared/lib/theme-import'
 import { convertVSCodeTheme } from '@/shared/lib/vscode-theme-adapter'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -75,6 +76,10 @@ export function SettingsPanel() {
   const setStartOnBoot = useSettingsStore((s) => s.setStartOnBoot)
   const setTheme = useSettingsStore((s) => s.setTheme)
   const setColorScheme = useSettingsStore((s) => s.setColorScheme)
+  const zoomLevel = useUiStore((s) => s.zoomLevel)
+  const zoomIn = useUiStore((s) => s.zoomIn)
+  const zoomOut = useUiStore((s) => s.zoomOut)
+  const resetZoom = useUiStore((s) => s.resetZoom)
   const [customDarkSchemes, setCustomDarkSchemes] = useState<Array<{ value: string; label: string }>>([])
   const [customLightSchemes, setCustomLightSchemes] = useState<Array<{ value: string; label: string }>>([])
   const [importError, setImportError] = useState<string | null>(null)
@@ -198,6 +203,27 @@ export function SettingsPanel() {
               {importError && (
                 <span className="text-[13px] text-red">{importError}</span>
               )}
+            </div>
+          </SettingsRow>
+          <SettingsRow
+            label="Zoom"
+            description="Scale the entire UI (Ctrl+=/Ctrl+-/Ctrl+0)"
+          >
+            <div className="flex items-center gap-1">
+              <Button variant="outline" size="icon" className="h-7 w-7" onClick={zoomOut} aria-label="Zoom out">
+                <Minus size={14} />
+              </Button>
+              <Button
+                variant="ghost"
+                className="h-7 min-w-[48px] text-[12px]"
+                onClick={resetZoom}
+                aria-label="Reset zoom"
+              >
+                {Math.round(zoomLevel * 100)}%
+              </Button>
+              <Button variant="outline" size="icon" className="h-7 w-7" onClick={zoomIn} aria-label="Zoom in">
+                <Plus size={14} />
+              </Button>
             </div>
           </SettingsRow>
           <SettingsRow

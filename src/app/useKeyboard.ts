@@ -50,6 +50,27 @@ export function useKeyboard() {
         useUiStore.getState().setActiveSection('settings')
         return
       }
+
+      // Ctrl+=: zoom in
+      if (mod && (e.key === '=' || e.key === '+')) {
+        e.preventDefault()
+        useUiStore.getState().zoomIn()
+        return
+      }
+
+      // Ctrl+-: zoom out
+      if (mod && e.key === '-') {
+        e.preventDefault()
+        useUiStore.getState().zoomOut()
+        return
+      }
+
+      // Ctrl+0: reset zoom
+      if (mod && e.key === '0') {
+        e.preventDefault()
+        useUiStore.getState().resetZoom()
+        return
+      }
     }
 
     window.addEventListener('keydown', onKeyDown)
