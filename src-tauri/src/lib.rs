@@ -51,6 +51,14 @@ pub fn run() {
     // on certain GPU/driver combinations (especially Nvidia, Wayland, or older systems)
     #[cfg(target_os = "linux")]
     {
+        // Force X11 backend (more stable than Wayland on WSL2)
+        if std::env::var("GDK_BACKEND").is_err() {
+            std::env::set_var("GDK_BACKEND", "x11");
+        }
+        // Force software rendering to avoid EGL/ZINK/Mesa GPU failures on WSL2
+        if std::env::var("LIBGL_ALWAYS_SOFTWARE").is_err() {
+            std::env::set_var("LIBGL_ALWAYS_SOFTWARE", "1");
+        }
         // Disable GPU compositing which can cause white screens on some systems
         if std::env::var("WEBKIT_DISABLE_COMPOSITING_MODE").is_err() {
             std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");

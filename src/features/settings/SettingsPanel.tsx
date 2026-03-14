@@ -12,8 +12,9 @@ import {
 import { LicensePanel } from '@/features/licensing/LicensePanel'
 import { ErrorReportsPanel } from './ErrorReportsPanel'
 import type { Theme, McpLoggingMode } from '@/shared/types'
-import { useState } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Minus, Plus } from 'lucide-react'
+import { ColorSchemePreview } from './ColorSchemePreview'
 import { validateNativeTheme, injectCustomThemeCSS } from '@/shared/lib/theme-import'
 import { convertVSCodeTheme } from '@/shared/lib/vscode-theme-adapter'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -127,12 +128,36 @@ export function SettingsPanel() {
     }
   }
 
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [settingsWidth, setSettingsWidth] = useState(480)
+  const dragging = useRef(false)
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    e.preventDefault()
+    dragging.current = true
+    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+  }, [])
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!dragging.current || !containerRef.current) return
+    const rect = containerRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const min = rect.width * 0.05
+    const max = rect.width * 0.95
+    setSettingsWidth(Math.max(min, Math.min(max, x)))
+  }, [])
+
+  const onPointerUp = useCallback(() => {
+    dragging.current = false
+  }, [])
+
   if (!settings) return null
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-2xl space-y-6 p-6">
-        <h2 className="text-[14px] font-semibold text-text-0">Settings</h2>
+    <div ref={containerRef} className="flex h-full">
+      <div className="h-full shrink-0 overflow-y-auto p-6" style={{ width: settingsWidth }}>
+        <div className="space-y-6">
+          <h2 className="text-[14px] font-semibold text-text-0">Settings</h2>
 
         <SettingsGroup title="Appearance">
           <SettingsRow
@@ -433,6 +458,16 @@ export function SettingsPanel() {
           </SettingsRow>
           <ErrorReportsPanel />
         </SettingsGroup>
+        </div>
+      </div>
+      <div
+        className="relative h-full w-px shrink-0 cursor-col-resize bg-border after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+      />
+      <div className="h-full min-w-0 flex-1 overflow-y-auto p-6">
+        <ColorSchemePreview />
       </div>
     </div>
   )
