@@ -34,6 +34,9 @@ const mockList = vi.fn()
 const mockCreate = vi.fn()
 const mockUpdate = vi.fn()
 const mockDelete = vi.fn()
+const mockDuplicate = vi.fn()
+const mockArchive = vi.fn()
+const mockUnarchive = vi.fn()
 
 vi.mock('@/services/tauri', () => ({
   projectCommands: {
@@ -41,6 +44,9 @@ vi.mock('@/services/tauri', () => ({
     create: (...args: unknown[]) => mockCreate(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
     delete: (...args: unknown[]) => mockDelete(...args),
+    duplicate: (...args: unknown[]) => mockDuplicate(...args),
+    archive: (...args: unknown[]) => mockArchive(...args),
+    unarchive: (...args: unknown[]) => mockUnarchive(...args),
   },
 }))
 
@@ -243,6 +249,86 @@ describe('projectStore', () => {
       await useProjectStore.getState().remove('proj-1')
 
       expect(useProjectStore.getState().activeProject).toBeNull()
+    })
+  })
+
+  describe('duplicate', () => {
+    it('duplicates project, reloads list, and selects the copy', async () => {
+      const duplicated = { ...mockProject, id: 'proj-dup', name: 'Test Project (Copy)' }
+      mockDuplicate.mockResolvedValue(duplicated)
+      mockList.mockResolvedValue([mockProject, duplicated])
+
+      const result = await useProjectStore.getState().duplicate('proj-1', 'Test Project (Copy)')
+
+      expect(mockDuplicate).toHaveBeenCalledWith('proj-1', 'Test Project (Copy)')
+      expect(mockList).toHaveBeenCalledOnce()
+      expect(useProjectStore.getState().activeProject).toEqual(duplicated)
+      expect(localStorage.getItem('apidevstudio-active-project')).toBe('proj-dup')
+      expect(result).toEqual(duplicated)
+    })
+  })
+
+  describe('archive', () => {
+    it('archives project and switches active when archived project was active', async () => {
+      mockArchive.mockResolvedValue(undefined)
+      const archivedProject = { ...mockProject, archived: true }
+      mockList.mockResolvedValue([archivedProject, mockProject2])
+      useProjectStore.setState({
+        projects: [mockProject, mockProject2],
+        activeProject: mockProject,
+      })
+
+      await useProjectStore.getState().archive('proj-1')
+
+      expect(mockArchive).toHaveBeenCalledWith('proj-1')
+      expect(useProjectStore.getState().activeProject).toEqual(mockProject2)
+      expect(localStorage.getItem('apidevstudio-active-project')).toBe('proj-2')
+    })
+
+    it('sets activeProject to null when all projects are archived', async () => {
+      mockArchive.mockResolvedValue(undefined)
+      const archivedProject = { ...mockProject, archived: true }
+      mockList.mockResolvedValue([archivedProject])
+      useProjectStore.setState({
+        projects: [mockProject],
+        activeProject: mockProject,
+      })
+
+      await useProjectStore.getState().archive('proj-1')
+
+      expect(useProjectStore.getState().activeProject).toBeNull()
+      expect(localStorage.getItem('apidevstudio-active-project')).toBeNull()
+    })
+
+    it('does not change active project when archiving a non-active project', async () => {
+      mockArchive.mockResolvedValue(undefined)
+      const archivedProject2 = { ...mockProject2, archived: true }
+      mockList.mockResolvedValue([mockProject, archivedProject2])
+      useProjectStore.setState({
+        projects: [mockProject, mockProject2],
+        activeProject: mockProject,
+      })
+
+      await useProjectStore.getState().archive('proj-2')
+
+      expect(useProjectStore.getState().activeProject).toEqual(mockProject)
+    })
+  })
+
+  describe('unarchive', () => {
+    it('unarchives project and reloads list', async () => {
+      const archivedProject = { ...mockProject, archived: true }
+      mockUnarchive.mockResolvedValue(undefined)
+      mockList.mockResolvedValue([mockProject, mockProject2])
+      useProjectStore.setState({
+        projects: [archivedProject, mockProject2],
+        activeProject: mockProject2,
+      })
+
+      await useProjectStore.getState().unarchive('proj-1')
+
+      expect(mockUnarchive).toHaveBeenCalledWith('proj-1')
+      expect(mockList).toHaveBeenCalledOnce()
     })
   })
 })
