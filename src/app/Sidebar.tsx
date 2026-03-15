@@ -32,6 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
 } from '@/shared/components/ui/dropdown-menu'
 import { useUiStore, useProjectStore } from '@/shared/stores'
 import { useTunnelStore } from '@/shared/stores/tunnelStore'
@@ -135,7 +136,9 @@ function ProjectDropdown() {
           {archivedProjects.length > 0 && (
             <>
               <DropdownMenuSeparator />
-              <span className="px-2 py-1 text-xs text-text-3">Archived</span>
+              <DropdownMenuLabel className="px-2 py-1 text-xs text-text-3">
+                Archived
+              </DropdownMenuLabel>
               {archivedProjects.map((project) => (
                 <DropdownMenuItem
                   key={project.id}
