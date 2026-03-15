@@ -14,6 +14,9 @@ interface ProjectState {
   create: (name: string, port: number) => Promise<Project>
   update: (id: string, data: UpdateProjectData) => Promise<void>
   remove: (id: string) => Promise<void>
+  duplicate: (sourceId: string, newName: string) => Promise<Project>
+  archive: (id: string) => Promise<void>
+  unarchive: (id: string) => Promise<void>
 }
 
 export const useProjectStore = create<ProjectState>((set, get) => ({
@@ -58,6 +61,35 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
 
   remove: async (id) => {
     await projectCommands.delete(id)
+    await get().load()
+  },
+
+  duplicate: async (sourceId, newName) => {
+    const project = await projectCommands.duplicate(sourceId, newName)
+    await get().load()
+    set({ activeProject: get().projects.find((p) => p.id === project.id) ?? project })
+    localStorage.setItem(ACTIVE_PROJECT_KEY, project.id)
+    return project
+  },
+
+  archive: async (id) => {
+    await projectCommands.archive(id)
+    const wasActive = get().activeProject?.id === id
+    await get().load()
+    if (wasActive) {
+      const first = get().projects.find((p) => !p.archived)
+      if (first) {
+        localStorage.setItem(ACTIVE_PROJECT_KEY, first.id)
+        set({ activeProject: first })
+      } else {
+        localStorage.removeItem(ACTIVE_PROJECT_KEY)
+        set({ activeProject: null })
+      }
+    }
+  },
+
+  unarchive: async (id) => {
+    await projectCommands.unarchive(id)
     await get().load()
   },
 }))
