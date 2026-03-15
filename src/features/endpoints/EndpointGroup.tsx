@@ -4,9 +4,10 @@ import type { Endpoint } from '@/shared/types'
 
 interface EndpointGroupProps {
   endpoints: Endpoint[]
+  onDelete: (endpoint: Endpoint) => void
 }
 
-export function EndpointGroup({ endpoints }: EndpointGroupProps) {
+export function EndpointGroup({ endpoints, onDelete }: EndpointGroupProps) {
   const sortedFolders = useMemo(() => {
     const folders = new Map<string, Endpoint[]>()
     for (const ep of endpoints) {
@@ -31,7 +32,7 @@ export function EndpointGroup({ endpoints }: EndpointGroupProps) {
             </div>
           )}
           {eps.map((ep) => (
-            <EndpointItem key={ep.id} endpoint={ep} />
+            <EndpointItem key={ep.id} endpoint={ep} onDelete={onDelete} />
           ))}
         </div>
       ))}

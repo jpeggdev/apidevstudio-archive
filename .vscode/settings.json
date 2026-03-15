@@ -1,0 +1,11 @@
+{
+    "sqltools.useNodeRuntime": true,
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "database": "/home/jpegg/.local/share/apidevstudio/project.db",
+            "name": "API Dev Studio"
+        }
+    ]
+}
