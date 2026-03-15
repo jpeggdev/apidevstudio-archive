@@ -20,8 +20,8 @@ function applyTheme(theme: Theme, darkScheme?: string, lightScheme?: string) {
   document.documentElement.setAttribute('data-theme', resolved)
 
   const scheme = resolved === 'dark'
-    ? (darkScheme ?? 'nord')
-    : (lightScheme ?? 'warm-sand')
+    ? (darkScheme ?? 'dracula')
+    : (lightScheme ?? 'paper')
   document.documentElement.setAttribute('data-scheme', scheme)
   console.log('[theme] applied:', { resolved, scheme, darkScheme, lightScheme })
 }

@@ -21,54 +21,21 @@ import { open } from '@tauri-apps/plugin-dialog'
 import { readTextFile } from '@tauri-apps/plugin-fs'
 
 const DARK_SCHEMES = [
-  { value: 'nord', label: 'Nord' },
-  { value: 'deep-navy', label: 'Deep Navy' },
-  { value: 'prismic-teal', label: 'Prismic Teal' },
-  { value: 'charcoal-lime', label: 'Charcoal Lime' },
-  { value: 'deep-ocean-mint', label: 'Deep Ocean Mint' },
-  { value: 'twilight-purple', label: 'Twilight Purple' },
-  { value: 'catppuccin-mocha', label: 'Catppuccin Mocha' },
-  { value: 'dracula', label: 'Dracula' },
-  { value: 'tokyo-night', label: 'Tokyo Night' },
-  { value: 'one-dark', label: 'One Dark' },
-  { value: 'gruvbox-dark', label: 'Gruvbox Dark' },
-  { value: 'solarized-dark', label: 'Solarized Dark' },
-  { value: 'rose-pine', label: 'Rosé Pine' },
-  { value: 'rose-pine-moon', label: 'Rosé Pine Moon' },
-  { value: 'kanagawa', label: 'Kanagawa Wave' },
-  { value: 'everforest-dark', label: 'Everforest Dark' },
-  { value: 'ayu-dark', label: 'Ayu Dark' },
   { value: 'ayu-mirage', label: 'Ayu Mirage' },
-  { value: 'moonlight', label: 'Moonlight' },
-  { value: 'palenight', label: 'Palenight' },
+  { value: 'dracula', label: 'Dracula' },
+  { value: 'everforest-dark', label: 'Everforest Dark' },
   { value: 'github-dark', label: 'GitHub Dark' },
+  { value: 'rose-pine-moon', label: 'Rosé Pine Moon' },
+  { value: 'solarized-dark', label: 'Solarized Dark' },
 ] as const
 
 const LIGHT_SCHEMES = [
-  { value: 'warm-sand', label: 'Warm Sand' },
-  { value: 'cool-grey', label: 'Cool Grey' },
-  { value: 'terracotta-olive', label: 'Terracotta & Olive' },
-  { value: 'cool-blue', label: 'Cool Blue' },
-  { value: 'catppuccin-latte', label: 'Catppuccin Latte' },
-  { value: 'solarized-light', label: 'Solarized Light' },
-  { value: 'rose-pine-dawn', label: 'Rosé Pine Dawn' },
-  { value: 'gruvbox-light', label: 'Gruvbox Light' },
   { value: 'everforest-light', label: 'Everforest Light' },
   { value: 'github-light', label: 'GitHub Light' },
-  { value: 'ayu-light', label: 'Ayu Light' },
-  { value: 'one-light', label: 'One Light' },
-  { value: 'tokyo-night-light', label: 'Tokyo Night Light' },
-  { value: 'sepia', label: 'Sepia' },
   { value: 'paper', label: 'Paper' },
-  { value: 'ivory', label: 'Ivory' },
-  { value: 'blush', label: 'Blush' },
-  { value: 'mint-cream', label: 'Mint Cream' },
-  { value: 'lavender-mist', label: 'Lavender Mist' },
-  { value: 'arctic', label: 'Arctic' },
-  { value: 'peach', label: 'Peach' },
-  { value: 'slate', label: 'Slate' },
+  { value: 'rose-pine-dawn', label: 'Rosé Pine Dawn' },
+  { value: 'solarized-light', label: 'Solarized Light' },
   { value: 'zinc', label: 'Zinc' },
-  { value: 'sand-dollar', label: 'Sand Dollar' },
 ] as const
 
 export function SettingsPanel() {
@@ -180,7 +147,7 @@ export function SettingsPanel() {
             description="Color palette used in dark mode"
           >
             <Select
-              value={settings.dark_color_scheme ?? 'nord'}
+              value={settings.dark_color_scheme ?? 'dracula'}
               onValueChange={(v) => setColorScheme('dark', v)}
             >
               <SelectTrigger className="w-48 h-8 text-[12px]">
@@ -201,7 +168,7 @@ export function SettingsPanel() {
             description="Color palette used in light mode"
           >
             <Select
-              value={settings.light_color_scheme ?? 'warm-sand'}
+              value={settings.light_color_scheme ?? 'paper'}
               onValueChange={(v) => setColorScheme('light', v)}
             >
               <SelectTrigger className="w-48 h-8 text-[12px]">
