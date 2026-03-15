@@ -23,6 +23,10 @@ const mockSettings: AppSettings = {
   license_status: 'free',
   license_activated_at: null,
   machine_id: null,
+  dark_color_scheme: 'dracula',
+  light_color_scheme: 'paper',
+  adaptive_time_enabled: false,
+  adaptive_battery_enabled: false,
 }
 
 const mockGet = vi.fn()
