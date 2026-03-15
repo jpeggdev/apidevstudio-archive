@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog'
 import { useImportExportStore } from '@/shared/stores/importExportStore'
 import { useProjectStore } from '@/shared/stores'
@@ -16,7 +17,7 @@ import type { ExportFormat } from '@/shared/stores/importExportStore'
 const STEP_TITLES: Record<string, string> = {
   format: 'Export',
   options: 'Options',
-  preview: 'Preview',
+  preview: 'Export Project - Preview',
   exporting: 'Exporting',
   done: 'Result',
 }
@@ -121,10 +122,14 @@ export function ExportDialog() {
   }
 
   const canGoBack = step === 'options' || step === 'preview'
+  const isPreview = step === 'preview' && (format === 'openapi-json' || format === 'openapi-yaml')
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && closeExport()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={cn(
+        'sm:max-w-lg',
+        isPreview && 'flex flex-col !w-[70vw] !max-w-[70vw] !h-[70vh] !max-h-[70vh]'
+      )}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[14px]">
             {canGoBack && (

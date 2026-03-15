@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Activity,
   Blocks,
@@ -13,6 +14,11 @@ import {
   Plus,
   Import,
   FileOutput,
+  Pencil,
+  Copy,
+  Archive,
+  ArchiveRestore,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -24,6 +30,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
@@ -31,6 +38,7 @@ import { useUiStore, useProjectStore } from '@/shared/stores'
 import { useTunnelStore } from '@/shared/stores/tunnelStore'
 import { useMcpStore } from '@/shared/stores/mcpStore'
 import { useImportExportStore } from '@/shared/stores/importExportStore'
+import { DeleteProjectDialog } from '@/features/projects/DeleteProjectDialog'
 import type { SidebarSection } from '@/shared/stores'
 
 interface NavItem {
@@ -58,60 +66,124 @@ function ProjectDropdown() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const projects = useProjectStore((s) => s.projects)
   const setActive = useProjectStore((s) => s.setActive)
+  const duplicate = useProjectStore((s) => s.duplicate)
+  const archive = useProjectStore((s) => s.archive)
+  const unarchive = useProjectStore((s) => s.unarchive)
   const openImport = useImportExportStore((s) => s.openImport)
   const openExport = useImportExportStore((s) => s.openExport)
   const openProjectDialog = useUiStore((s) => s.openProjectDialog)
+  const [deleteTarget, setDeleteTarget] = useState<typeof activeProject>(null)
+
+  const activeProjects = projects.filter((p) => !p.archived)
+  const archivedProjects = projects.filter((p) => p.archived)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-bg-hover"
-        >
-          <span
-            className={`h-2 w-2 shrink-0 rounded-full ${
-              activeProject?.is_running ? 'bg-green-500' : 'bg-text-3'
-            }`}
-          />
-          <span className="truncate font-medium">
-            {activeProject?.name ?? 'No project'}
-          </span>
-          <ChevronDown size={14} className="ml-auto shrink-0 text-text-3" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-[200px]">
-        {projects.map((project) => (
-          <DropdownMenuItem
-            key={project.id}
-            onSelect={() => setActive(project.id)}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-bg-hover"
           >
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
-                project.is_running ? 'bg-green-500' : 'bg-text-3'
+                activeProject?.is_running ? 'bg-green-500' : 'bg-text-3'
               }`}
             />
-            <span className="truncate">{project.name}</span>
+            <span className="truncate font-medium">
+              {activeProject?.name ?? 'No project'}
+            </span>
+            <ChevronDown size={14} className="ml-auto shrink-0 text-text-3" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-[200px]">
+          {activeProjects.map((project) => (
+            <DropdownMenuItem
+              key={project.id}
+              onSelect={() => setActive(project.id)}
+            >
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  project.is_running ? 'bg-green-500' : 'bg-text-3'
+                }`}
+              />
+              <span className="truncate">{project.name}</span>
+            </DropdownMenuItem>
+          ))}
+          {activeProject && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => openProjectDialog('edit', activeProject)}
+              >
+                <Pencil size={14} />
+                <span>Edit Project</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => { duplicate(activeProject.id, `${activeProject.name} (Copy)`).catch(console.error) }}
+              >
+                <Copy size={14} />
+                <span>Duplicate Project</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => { archive(activeProject.id).catch(console.error) }}
+              >
+                <Archive size={14} />
+                <span>Archive Project</span>
+              </DropdownMenuItem>
+            </>
+          )}
+          {archivedProjects.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-text-3">Archived</DropdownMenuLabel>
+              {archivedProjects.map((project) => (
+                <DropdownMenuItem
+                  key={project.id}
+                  onSelect={() => { unarchive(project.id).catch(console.error) }}
+                >
+                  <ArchiveRestore size={14} />
+                  <span className="truncate">{project.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onSelect={() => openProjectDialog('create')}
+          >
+            <Plus size={14} />
+            <span>New Project</span>
           </DropdownMenuItem>
-        ))}
-        {projects.length > 0 && <DropdownMenuSeparator />}
-        <DropdownMenuItem
-          onSelect={() => openProjectDialog('create')}
-        >
-          <Plus size={14} />
-          <span>New Project</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={openImport}>
-          <Import size={14} />
-          <span>Import</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={openExport} disabled={!activeProject}>
-          <FileOutput size={14} />
-          <span>Export Project</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={openImport}>
+            <Import size={14} />
+            <span>Import</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={openExport} disabled={!activeProject}>
+            <FileOutput size={14} />
+            <span>Export Project</span>
+          </DropdownMenuItem>
+          {activeProject && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setDeleteTarget(activeProject)}
+              >
+                <Trash2 size={14} />
+                <span>Delete Project</span>
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DeleteProjectDialog
+        project={deleteTarget}
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+      />
+    </>
   )
 }
 

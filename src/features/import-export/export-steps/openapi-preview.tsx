@@ -47,16 +47,16 @@ export function OpenapiExportPreview({ projectId, format, onSave, onBack }: Open
   }
 
   return (
-    <div className="space-y-3">
-      {endpointCount > 0 && <p className="text-[13px] text-text-2">{endpointCount} path{endpointCount !== 1 ? 's' : ''}</p>}
-      <div className="h-[300px] overflow-auto rounded border border-border">
-        <pre className="p-3 font-mono text-[13px] text-text-1 leading-relaxed">{content}</pre>
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      {endpointCount > 0 && <p className="shrink-0 text-[13px] text-text-2">{endpointCount} path{endpointCount !== 1 ? 's' : ''}</p>}
+      <div className="min-h-0 flex-1 overflow-auto rounded border border-border">
+        <pre className="p-3 font-mono text-[13px] text-text-1 leading-relaxed whitespace-pre-wrap break-all select-none">{content}</pre>
       </div>
-      <div className="flex gap-2">
-        <button type="button" onClick={onBack} className="flex-1 rounded border border-border px-3 py-1.5 text-[12px] text-text-1 hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+      <div className="flex shrink-0 justify-end gap-2 pt-1">
+        <button type="button" onClick={onBack} className="rounded border border-border px-3 py-1.5 text-[12px] text-text-1 hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
           Back
         </button>
-        <button type="button" onClick={onSave} className="flex-1 rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+        <button type="button" onClick={onSave} className="rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
           Save File
         </button>
       </div>

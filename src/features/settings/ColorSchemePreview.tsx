@@ -168,7 +168,7 @@ export function ColorSchemePreview() {
           />
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] text-text-2">Enabled</span>
-            <Switch size="sm" defaultChecked aria-readonly />
+            <Switch size="sm" checked disabled />
           </div>
         </div>
 
