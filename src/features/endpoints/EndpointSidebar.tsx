@@ -6,7 +6,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { useEndpointStore, useProjectStore } from '@/shared/stores'
 import { EndpointGroup } from './EndpointGroup'
 import { CreateEndpointDialog } from './CreateEndpointDialog'
-import type { EndpointType } from '@/shared/types'
+import { DeleteEndpointDialog, useDeleteEndpoint } from './DeleteEndpointDialog'
+import type { Endpoint, EndpointType } from '@/shared/types'
 
 const TAB_LABELS: Record<EndpointType, string> = {
   mock: 'Mock',
@@ -18,6 +19,8 @@ const ENDPOINT_TYPES: EndpointType[] = ['mock', 'proxy', 'webhook']
 
 export function EndpointSidebar() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<Endpoint | null>(null)
+  const triggerDelete = useDeleteEndpoint()
   const activeProject = useProjectStore((s) => s.activeProject)
   const endpoints = useEndpointStore((s) => s.endpoints)
   const search = useEndpointStore((s) => s.search)
@@ -92,7 +95,7 @@ export function EndpointSidebar() {
       </div>
       <div className="flex-1 overflow-y-auto px-1">
         {activeEndpoints.length > 0 ? (
-          <EndpointGroup endpoints={activeEndpoints} />
+          <EndpointGroup endpoints={activeEndpoints} onDelete={(ep) => triggerDelete(ep, setDeleteTarget)} />
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
             <p className="text-sm text-text-2">
@@ -115,6 +118,11 @@ export function EndpointSidebar() {
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         defaultType={activeTab}
+      />
+      <DeleteEndpointDialog
+        endpoint={deleteTarget}
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
       />
     </div>
   )
