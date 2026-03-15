@@ -12,6 +12,7 @@ import {
 import { LicensePanel } from '@/features/licensing/LicensePanel'
 import { ErrorReportsPanel } from './ErrorReportsPanel'
 import type { Theme, McpLoggingMode } from '@/shared/types'
+import { DEFAULT_DARK_SCHEME, DEFAULT_LIGHT_SCHEME } from '@/shared/types/settings'
 import { useState, useCallback, useRef } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { ColorSchemePreview } from './ColorSchemePreview'
@@ -147,7 +148,7 @@ export function SettingsPanel() {
             description="Color palette used in dark mode"
           >
             <Select
-              value={settings.dark_color_scheme ?? 'dracula'}
+              value={settings.dark_color_scheme ?? DEFAULT_DARK_SCHEME}
               onValueChange={(v) => setColorScheme('dark', v)}
             >
               <SelectTrigger className="w-48 h-8 text-[12px]">
@@ -168,7 +169,7 @@ export function SettingsPanel() {
             description="Color palette used in light mode"
           >
             <Select
-              value={settings.light_color_scheme ?? 'paper'}
+              value={settings.light_color_scheme ?? DEFAULT_LIGHT_SCHEME}
               onValueChange={(v) => setColorScheme('light', v)}
             >
               <SelectTrigger className="w-48 h-8 text-[12px]">

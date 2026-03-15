@@ -3,6 +3,8 @@ export type McpLoggingMode = 'off' | 'rolling' | 'persist';
 export type DarkColorScheme = 'ayu-mirage' | 'dracula' | 'everforest-dark' | 'github-dark' | 'rose-pine-moon' | 'solarized-dark';
 export type LightColorScheme = 'everforest-light' | 'github-light' | 'paper' | 'rose-pine-dawn' | 'solarized-light' | 'zinc';
 export type ColorScheme = DarkColorScheme | LightColorScheme | string;
+export const DEFAULT_DARK_SCHEME: DarkColorScheme = 'dracula';
+export const DEFAULT_LIGHT_SCHEME: LightColorScheme = 'paper';
 export type LicenseStatus = 'free' | 'pro';
 
 export interface AppSettings {
