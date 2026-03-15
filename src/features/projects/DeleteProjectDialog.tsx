@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,11 +20,26 @@ interface DeleteProjectDialogProps {
 
 export function DeleteProjectDialog({ project, open, onOpenChange }: DeleteProjectDialogProps) {
   const remove = useProjectStore((s) => s.remove)
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   if (!project) return null
 
+  async function handleDelete() {
+    setDeleting(true)
+    setError(null)
+    try {
+      await remove(project!.id)
+      onOpenChange(false)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={(v) => { if (!deleting) onOpenChange(v) }}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete project?</AlertDialogTitle>
@@ -31,14 +47,19 @@ export function DeleteProjectDialog({ project, open, onOpenChange }: DeleteProje
             <span className="font-medium text-text-0">{project.name}</span> and all its endpoints, environments, and flows will be permanently deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {error && <p className="text-xs text-red-500">{error}</p>}
         <AlertDialogFooter>
-          <AlertDialogCancel size="sm">Cancel</AlertDialogCancel>
+          <AlertDialogCancel size="sm" disabled={deleting}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             size="sm"
             variant="destructive"
-            onClick={() => remove(project.id)}
+            disabled={deleting}
+            onClick={(e) => {
+              e.preventDefault()
+              handleDelete()
+            }}
           >
-            Delete
+            {deleting ? 'Deleting...' : 'Delete'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -120,13 +120,13 @@ function ProjectDropdown() {
                 <span>Edit Project</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => duplicate(activeProject.id, `${activeProject.name} (Copy)`)}
+                onSelect={() => { duplicate(activeProject.id, `${activeProject.name} (Copy)`).catch(console.error) }}
               >
                 <Copy size={14} />
                 <span>Duplicate Project</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => archive(activeProject.id)}
+                onSelect={() => { archive(activeProject.id).catch(console.error) }}
               >
                 <Archive size={14} />
                 <span>Archive Project</span>
@@ -140,7 +140,7 @@ function ProjectDropdown() {
               {archivedProjects.map((project) => (
                 <DropdownMenuItem
                   key={project.id}
-                  onSelect={() => unarchive(project.id)}
+                  onSelect={() => { unarchive(project.id).catch(console.error) }}
                 >
                   <ArchiveRestore size={14} />
                   <span className="truncate">{project.name}</span>
@@ -168,7 +168,7 @@ function ProjectDropdown() {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 onSelect={() => setDeleteTarget(activeProject)}
               >
                 <Trash2 size={14} />
