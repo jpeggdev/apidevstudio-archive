@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { settingsCommands } from '@/services/tauri'
 import type { AppSettings, Theme } from '@/shared/types'
+import { DEFAULT_DARK_SCHEME, DEFAULT_LIGHT_SCHEME } from '@/shared/types/settings'
 import type { UpdateSettingsData } from '@/services/tauri/settings'
 
 interface SettingsState {
@@ -20,10 +21,9 @@ function applyTheme(theme: Theme, darkScheme?: string, lightScheme?: string) {
   document.documentElement.setAttribute('data-theme', resolved)
 
   const scheme = resolved === 'dark'
-    ? (darkScheme ?? 'nord')
-    : (lightScheme ?? 'warm-sand')
+    ? (darkScheme ?? DEFAULT_DARK_SCHEME)
+    : (lightScheme ?? DEFAULT_LIGHT_SCHEME)
   document.documentElement.setAttribute('data-scheme', scheme)
-  console.log('[theme] applied:', { resolved, scheme, darkScheme, lightScheme })
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -47,13 +47,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     if (!current) return
     const updated = await settingsCommands.update(patch)
     if (patch.theme || patch.dark_color_scheme || patch.light_color_scheme) {
-      const current2 = get().settings
-      if (current2) {
-        const theme = patch.theme ?? current2.theme
-        const darkScheme = patch.dark_color_scheme ?? current2.dark_color_scheme
-        const lightScheme = patch.light_color_scheme ?? current2.light_color_scheme
-        applyTheme(theme, darkScheme, lightScheme)
-      }
+      const theme = patch.theme ?? current.theme
+      const darkScheme = patch.dark_color_scheme ?? current.dark_color_scheme
+      const lightScheme = patch.light_color_scheme ?? current.light_color_scheme
+      applyTheme(theme, darkScheme, lightScheme)
     }
     set({ settings: updated })
   },
@@ -76,7 +73,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       set({ settings: { ...current, theme } })
     }
     try {
-      await get().update({ theme })
+      const updated = await settingsCommands.update({ theme })
+      set({ settings: updated })
     } catch (e) {
       console.error('Failed to persist theme:', e)
     }
@@ -96,7 +94,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ settings: { ...current, ...patch } })
     try {
       const updated = await settingsCommands.update(patch)
-      console.log('[theme] rust returned:', { dark: updated.dark_color_scheme, light: updated.light_color_scheme })
       set({ settings: updated })
     } catch (e) {
       console.error('Failed to persist color scheme:', e)
