@@ -47,10 +47,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     if (!current) return
     const updated = await settingsCommands.update(patch)
     if (patch.theme || patch.dark_color_scheme || patch.light_color_scheme) {
-      const theme = patch.theme ?? current.theme
-      const darkScheme = patch.dark_color_scheme ?? current.dark_color_scheme
-      const lightScheme = patch.light_color_scheme ?? current.light_color_scheme
-      applyTheme(theme, darkScheme, lightScheme)
+      applyTheme(updated.theme, updated.dark_color_scheme, updated.light_color_scheme)
     }
     set({ settings: updated })
   },
