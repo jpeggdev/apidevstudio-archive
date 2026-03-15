@@ -62,3 +62,9 @@ Freemium. Free: 3 projects, 10 endpoints, 500 requests. Pro: unlimited + flows, 
 ## shadcn/studio MCP Server
 
 When using shadcn/studio workflows (`/cui`, `/rui`, `/iui`, `/ftc`): follow each workflow step-by-step without deviation, explanation, or confirmation prompts. Complete the entire workflow automatically. For `/cui`: collect all blocks first, install last, then customize content.
+
+## gstack
+
+Use the `/browse` skill from gstack for all web browsing. Never use `mcp__claude-in-chrome__*` tools.
+
+Available skills: `/plan-ceo-review`, `/plan-eng-review`, `/review`, `/ship`, `/browse`, `/qa`, `/setup-browser-cookies`, `/retro`.

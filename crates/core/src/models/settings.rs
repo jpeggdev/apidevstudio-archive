@@ -46,8 +46,8 @@ impl Default for AppSettings {
             confirm_before_delete: true,
             animations_enabled: true,
             // Color scheme defaults
-            dark_color_scheme: "nord".to_string(),
-            light_color_scheme: "warm-sand".to_string(),
+            dark_color_scheme: "dracula".to_string(),
+            light_color_scheme: "paper".to_string(),
             adaptive_time_enabled: false,
             adaptive_battery_enabled: false,
             // Update settings

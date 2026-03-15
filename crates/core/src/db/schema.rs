@@ -408,11 +408,11 @@ CREATE INDEX IF NOT EXISTS idx_flow_runs_started_at ON flow_runs(started_at DESC
     if let Ok(count) = dark_scheme_exists {
         if count == 0 {
             conn.execute(
-                "ALTER TABLE app_settings ADD COLUMN dark_color_scheme TEXT DEFAULT 'nord'",
+                "ALTER TABLE app_settings ADD COLUMN dark_color_scheme TEXT DEFAULT 'dracula'",
                 [],
             )?;
             conn.execute(
-                "ALTER TABLE app_settings ADD COLUMN light_color_scheme TEXT DEFAULT 'warm-sand'",
+                "ALTER TABLE app_settings ADD COLUMN light_color_scheme TEXT DEFAULT 'paper'",
                 [],
             )?;
             conn.execute(
