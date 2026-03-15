@@ -17,7 +17,7 @@ impl Database {
                     COALESCE(mcp_port, 3100), COALESCE(mcp_auto_start, 0), COALESCE(mcp_logging_mode, 'rolling'),
                     license_key, license_email, COALESCE(license_status, 'free'), license_activated_at, machine_id,
                     COALESCE(developer_mode, 0), COALESCE(error_reporting_enabled, 1),
-                    COALESCE(dark_color_scheme, 'nord'), COALESCE(light_color_scheme, 'warm-sand'),
+                    COALESCE(dark_color_scheme, 'dracula'), COALESCE(light_color_scheme, 'paper'),
                     COALESCE(adaptive_time_enabled, 0), COALESCE(adaptive_battery_enabled, 0)
              FROM app_settings WHERE id = 1"
         )?;
