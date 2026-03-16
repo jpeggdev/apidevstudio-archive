@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +12,17 @@ import {
 import { useEndpointStore, useSettingsStore } from '@/shared/stores'
 import type { Endpoint } from '@/shared/types'
 
+function showUndoToast(endpoint: Endpoint) {
+  const restore = useEndpointStore.getState().restoreEndpoint
+  toast(`Deleted ${endpoint.method} ${endpoint.path}`, {
+    action: {
+      label: 'Undo',
+      onClick: () => { restore().catch(console.error) },
+    },
+    duration: 5000,
+  })
+}
+
 interface DeleteEndpointDialogProps {
   endpoint: Endpoint | null
   open: boolean
@@ -22,13 +34,18 @@ export function DeleteEndpointDialog({ endpoint, open, onOpenChange }: DeleteEnd
 
   if (!endpoint) return null
 
+  async function handleDelete() {
+    await deleteEndpoint(endpoint!.id)
+    showUndoToast(endpoint!)
+  }
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete endpoint?</AlertDialogTitle>
           <AlertDialogDescription>
-            <span className="font-mono text-text-0">{endpoint.method} {endpoint.path}</span> will be permanently deleted.
+            <span className="font-mono text-text-0">{endpoint.method} {endpoint.path}</span> will be deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -36,7 +53,7 @@ export function DeleteEndpointDialog({ endpoint, open, onOpenChange }: DeleteEnd
           <AlertDialogAction
             size="sm"
             variant="destructive"
-            onClick={() => deleteEndpoint(endpoint.id)}
+            onClick={handleDelete}
           >
             Delete
           </AlertDialogAction>
@@ -54,7 +71,7 @@ export function useDeleteEndpoint() {
     if (confirmBeforeDelete) {
       setDialog(endpoint)
     } else {
-      deleteEndpoint(endpoint.id)
+      deleteEndpoint(endpoint.id).then(() => showUndoToast(endpoint)).catch(console.error)
     }
   }
 }

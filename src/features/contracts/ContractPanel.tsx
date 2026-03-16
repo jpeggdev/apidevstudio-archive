@@ -1,7 +1,10 @@
-import { useEffect } from 'react'
-import { FileText, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X } from 'lucide-react'
+import { open } from '@tauri-apps/plugin-dialog'
 import { useContractStore } from '@/shared/stores/contractStore'
 import { useProjectStore } from '@/shared/stores'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 
 export function ContractPanel() {
   const summary = useContractStore((s) => s.summary)
@@ -9,6 +12,8 @@ export function ContractPanel() {
   const loading = useContractStore((s) => s.loading)
   const loadStatus = useContractStore((s) => s.loadStatus)
   const checkDrift = useContractStore((s) => s.checkDrift)
+  const setSpec = useContractStore((s) => s.setSpec)
+  const importFromUrl = useContractStore((s) => s.importFromUrl)
   const activeProject = useProjectStore((s) => s.activeProject)
 
   useEffect(() => {
@@ -25,12 +30,23 @@ export function ContractPanel() {
     )
   }
 
+  const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
+
   return (
     <div className="space-y-4 p-4">
       <div className="flex items-center gap-2">
         <FileText size={16} className="text-accent" />
         <span className="text-[13px] font-semibold text-text-0">Contract Validation</span>
       </div>
+
+      <SpecImportSection
+        projectId={activeProject.id}
+        hasSpec={!!hasSpec}
+        specPath={activeProject.settings.contract_spec_path}
+        specUrl={activeProject.settings.contract_spec_url}
+        onSetSpec={setSpec}
+        onImportUrl={importFromUrl}
+      />
 
       {drift && (
         <div className={`flex items-center gap-2 rounded border px-3 py-2 text-[12px] ${
@@ -74,11 +90,133 @@ export function ContractPanel() {
         </div>
       ) : loading ? (
         <div className="text-[12px] text-text-2">Loading...</div>
-      ) : (
+      ) : !hasSpec ? null : (
         <div className="text-[12px] text-text-2">
-          No contract spec imported. Set an OpenAPI spec to enable validation.
+          No validation results yet. Send requests to validate against the spec.
         </div>
       )}
+    </div>
+  )
+}
+
+function SpecImportSection({
+  projectId,
+  hasSpec,
+  specPath,
+  specUrl,
+  onSetSpec,
+  onImportUrl,
+}: {
+  projectId: string
+  hasSpec: boolean
+  specPath: string | null
+  specUrl: string | null
+  onSetSpec: (projectId: string, specPath: string | null) => Promise<void>
+  onImportUrl: (projectId: string, url: string) => Promise<void>
+}) {
+  const [showUrlInput, setShowUrlInput] = useState(false)
+  const [url, setUrl] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleFilePick() {
+    const filePath = await open({
+      filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
+      multiple: false,
+    })
+    if (!filePath) return
+    setError(null)
+    setImporting(true)
+    try {
+      await onSetSpec(projectId, filePath as string)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function handleUrlImport() {
+    if (!url.trim()) return
+    setError(null)
+    setImporting(true)
+    try {
+      await onImportUrl(projectId, url.trim())
+      setShowUrlInput(false)
+      setUrl('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function handleRemoveSpec() {
+    setError(null)
+    try {
+      await onSetSpec(projectId, null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  if (hasSpec) {
+    const displayPath = specPath
+      ? specPath.split('/').pop() ?? specPath
+      : specUrl ?? 'Imported spec'
+
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 rounded border border-border px-3 py-2 text-[12px]">
+          <FileText size={14} className="shrink-0 text-text-2" />
+          <span className="flex-1 truncate text-text-1" title={specPath ?? specUrl ?? undefined}>
+            {displayPath}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="text-text-2 hover:text-red"
+            onClick={handleRemoveSpec}
+            aria-label="Remove spec"
+          >
+            <X size={14} />
+          </Button>
+        </div>
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[12px] text-text-2">
+        Import an OpenAPI spec to enable contract validation.
+      </p>
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={handleFilePick} disabled={importing}>
+          <Upload size={14} />
+          From File
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setShowUrlInput(!showUrlInput)} disabled={importing}>
+          <Link size={14} />
+          From URL
+        </Button>
+      </div>
+      {showUrlInput && (
+        <div className="flex gap-2">
+          <Input
+            className="h-7 text-[12px]"
+            placeholder="https://example.com/openapi.json"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleUrlImport() }}
+          />
+          <Button size="sm" onClick={handleUrlImport} disabled={importing || !url.trim()}>
+            {importing ? 'Importing...' : 'Import'}
+          </Button>
+        </div>
+      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   )
 }
