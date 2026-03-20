@@ -5,7 +5,6 @@ import { Switch } from '@/shared/components/ui/switch'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { useEndpointStore } from '@/shared/stores'
 import { MonacoBodyEditor } from './MonacoBodyEditor'
-import { TestEndpointButton } from './TestEndpointButton'
 import type { Endpoint, WebhookConfig } from '@/shared/types'
 
 export function WebhookConfigPanel({ endpoint }: { endpoint: Endpoint }) {
@@ -89,9 +88,6 @@ export function WebhookConfigPanel({ endpoint }: { endpoint: Endpoint }) {
           </div>
         </div>
       </ScrollArea>
-      <div className="shrink-0 border-t border-border px-4 py-2">
-        <TestEndpointButton endpoint={endpoint} />
-      </div>
     </div>
   )
 }
