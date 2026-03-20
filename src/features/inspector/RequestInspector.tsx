@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Loader2, Copy, Check } from 'lucide-react'
 import { useInspectorStore } from '@/shared/stores/inspectorStore'
 import { useFeedStore } from '@/shared/stores'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/components/ui/tabs'
@@ -43,12 +43,7 @@ export function RequestInspector() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
-        <MethodBadge method={selectedRequest.method} />
-        <span className="font-mono text-[12px] font-medium text-text-0">
-          {selectedRequest.path}
-        </span>
-      </div>
+      <CopyableHeader method={selectedRequest.method} path={selectedRequest.path} />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex min-h-0 flex-1 flex-col">
         <TabsList variant="line" className="mx-3 h-8 gap-0">
@@ -73,6 +68,39 @@ export function RequestInspector() {
           </TabsContent>
         </ScrollArea>
       </Tabs>
+    </div>
+  )
+}
+
+function CopyableHeader({ method, path }: { method: string; path: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(path)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className="group flex shrink-0 items-center gap-2 px-3 py-1.5">
+      <MethodBadge method={method} />
+      <span className="font-mono text-[12px] font-medium text-text-0">
+        {path}
+      </span>
+      <button
+        onClick={handleCopy}
+        className="ml-auto flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+        title="Copy path"
+      >
+        {copied ? (
+          <>
+            <Check size={12} className="text-green" />
+            <span className="text-[10px] text-green">Copied!</span>
+          </>
+        ) : (
+          <Copy size={12} className="text-text-2 hover:text-text-0" />
+        )}
+      </button>
     </div>
   )
 }

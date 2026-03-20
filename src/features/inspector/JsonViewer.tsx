@@ -1,4 +1,5 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
+import { Copy, Check } from 'lucide-react'
 
 interface JsonViewerProps {
   data: unknown
@@ -6,23 +7,62 @@ interface JsonViewerProps {
 
 export function JsonViewer({ data }: JsonViewerProps) {
   const parsed = typeof data === 'string' ? tryParse(data) : data
+  const rawText = typeof data === 'string' ? data : JSON.stringify(data, null, 2)
 
   if (parsed === undefined || parsed === null) {
-    return <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px] text-text-2">null</pre>
+    return (
+      <div className="group relative">
+        <CopyButton text="null" />
+        <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px] text-text-2">null</pre>
+      </div>
+    )
   }
 
   if (typeof parsed !== 'object') {
     return (
-      <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px]">
-        <Primitive value={parsed} />
-      </pre>
+      <div className="group relative">
+        <CopyButton text={rawText ?? String(parsed)} />
+        <pre className="rounded-md bg-bg-inset p-3 font-mono text-[12px]">
+          <Primitive value={parsed} />
+        </pre>
+      </div>
     )
   }
 
   return (
-    <pre className="overflow-x-auto rounded-md bg-bg-inset p-3 font-mono text-[12px] leading-[1.7] text-text-1">
-      <code><Value value={parsed} depth={0} isLast /></code>
-    </pre>
+    <div className="group relative">
+      <CopyButton text={rawText ?? ''} />
+      <pre className="overflow-x-auto rounded-md bg-bg-inset p-3 font-mono text-[12px] leading-[1.7] text-text-1">
+        <code><Value value={parsed} depth={0} isLast /></code>
+      </pre>
+    </div>
+  )
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(text)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <button
+      onClick={handleCopy}
+      className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded px-1 py-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+      title="Copy"
+    >
+      {copied ? (
+        <>
+          <Check size={12} className="text-green" />
+          <span className="text-[10px] text-green">Copied!</span>
+        </>
+      ) : (
+        <Copy size={12} className="text-text-2 hover:text-text-0" />
+      )}
+    </button>
   )
 }
 
