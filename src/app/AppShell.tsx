@@ -4,7 +4,7 @@ import { Sidebar } from './Sidebar'
 import { MainPanels } from './MainPanels'
 import { StatusBar } from './StatusBar'
 import { ProjectDialog } from '@/features/projects/ProjectDialog'
-import { useProjectStore, useUiStore, useEndpointStore, useServerStore, useFeedStore, useRecordingStore } from '@/shared/stores'
+import { useProjectStore, useUiStore, useEndpointStore, useServerStore, useFeedStore, useRecordingStore, useEnvironmentStore, useFlowStore } from '@/shared/stores'
 import { useStatePersistence } from '@/shared/hooks/useStatePersistence'
 
 export function AppShell() {
@@ -24,6 +24,8 @@ export function AppShell() {
     useEndpointStore.getState().loadEndpoints(activeProjectId)
     useFeedStore.getState().load(activeProjectId)
     useRecordingStore.getState().refresh(activeProjectId)
+    useEnvironmentStore.getState().load(activeProjectId)
+    useFlowStore.getState().load(activeProjectId)
   }, [activeProjectId])
 
   const projectDialog = useUiStore((s) => s.projectDialog)
