@@ -32,28 +32,8 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
   const projects = useProjectStore((s) => s.projects)
   const portCheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
-    if (open) {
-      if (mode === 'edit' && project) {
-        setName(project.name)
-        setPort(project.port)
-        setDescription(project.description)
-      } else {
-        setName('')
-        setPort(3000)
-        setDescription('')
-      }
-      setError('')
-      setPortWarning('')
-      setNameWarning('')
-    }
-    return () => {
-      if (portCheckTimer.current) clearTimeout(portCheckTimer.current)
-    }
-  }, [open, mode, project])
-
-  // Port validation with debounce
-  const checkPort = useCallback(
+  // Port validation — checks other projects immediately, backend availability with debounce
+  const validatePort = useCallback(
     (portValue: number) => {
       if (portCheckTimer.current) clearTimeout(portCheckTimer.current)
       setPortWarning('')
@@ -84,9 +64,33 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
     [projects, mode, project]
   )
 
+  useEffect(() => {
+    if (open) {
+      const initialPort = (mode === 'edit' && project) ? project.port : 3000
+      if (mode === 'edit' && project) {
+        setName(project.name)
+        setPort(project.port)
+        setDescription(project.description)
+      } else {
+        setName('')
+        setPort(3000)
+        setDescription('')
+      }
+      setError('')
+      setPortWarning('')
+      setNameWarning('')
+
+      // Validate initial port
+      validatePort(initialPort)
+    }
+    return () => {
+      if (portCheckTimer.current) clearTimeout(portCheckTimer.current)
+    }
+  }, [open, mode, project, validatePort])
+
   function handlePortChange(value: number) {
     setPort(value)
-    checkPort(value)
+    validatePort(value)
   }
 
   async function handleFindAvailable() {
