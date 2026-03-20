@@ -76,7 +76,7 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
       if (mode === 'edit' && project) {
         setName(project.name)
         setPort(project.port)
-        setDescription(project.description)
+        setDescription(project.description ?? '')
       } else {
         setName('')
         setPort(3000)
