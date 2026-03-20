@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useProjectStore } from '@/shared/stores'
+import { useProjectStore, useServerStore } from '@/shared/stores'
 import { serverCommands } from '@/services/tauri'
 import {
   Dialog,
@@ -10,6 +10,8 @@ import {
 } from '@/shared/components/ui/dialog'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
+import { Switch } from '@/shared/components/ui/switch'
+import { Label } from '@/shared/components/ui/label'
 import type { Project } from '@/shared/types'
 
 interface ProjectDialogProps {
@@ -27,9 +29,13 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
   const [portWarning, setPortWarning] = useState('')
   const [nameWarning, setNameWarning] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [autoStart, setAutoStart] = useState(true)
   const create = useProjectStore((s) => s.create)
   const update = useProjectStore((s) => s.update)
   const projects = useProjectStore((s) => s.projects)
+  const serverStart = useServerStore((s) => s.start)
+  const serverStop = useServerStore((s) => s.stop)
+  const serverIsRunning = useServerStore((s) => s.isRunning)
   const portCheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Port validation — checks other projects immediately, backend availability with debounce
@@ -79,6 +85,7 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
       setError('')
       setPortWarning('')
       setNameWarning('')
+      setAutoStart(mode === 'create')
 
       // Validate initial port
       validatePort(initialPort)
@@ -131,11 +138,21 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
     setSubmitting(true)
     try {
       if (mode === 'create') {
+        // Stop the currently running server if we're going to auto-start the new one
+        const previousProjectId = useProjectStore.getState().activeProject?.id
+        if (autoStart && serverIsRunning && previousProjectId) {
+          await serverStop(previousProjectId)
+        }
+
         const created = await create(name.trim(), port)
         // Rust create_project doesn't accept description, so update immediately after
         const desc = description.trim()
         if (desc) {
           await update(created.id, { description: desc })
+        }
+
+        if (autoStart) {
+          await serverStart(created.id)
         }
       } else if (project) {
         await update(project.id, {
@@ -202,6 +219,18 @@ export function ProjectDialog({ open, mode, project, onClose }: ProjectDialogPro
               aria-label="Description"
             />
           </label>
+          {mode === 'create' && (
+            <div className="flex items-center gap-2">
+              <Switch
+                id="auto-start"
+                checked={autoStart}
+                onCheckedChange={(checked) => setAutoStart(checked)}
+              />
+              <Label htmlFor="auto-start" className="text-xs text-text-2">
+                Start server after creating
+              </Label>
+            </div>
+          )}
           {error && (
             <p className="text-xs text-red-500">{error}</p>
           )}
