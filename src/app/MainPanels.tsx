@@ -9,6 +9,7 @@ import { EndpointSidebar } from '@/features/endpoints/EndpointSidebar'
 import { RequestFeed } from '@/features/feed/RequestFeed'
 import { EnvironmentListView } from '@/features/environments/EnvironmentListView'
 import { RecordingListView } from '@/features/recordings/RecordingListView'
+import { FlowListView } from '@/features/flows/FlowListView'
 import { InspectorPanel } from '@/features/inspector/InspectorPanel'
 import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
@@ -51,6 +52,9 @@ function MainViewContent() {
   }
   if (activeSection === 'recordings') {
     return <RecordingListView />
+  }
+  if (activeSection === 'flows') {
+    return <FlowListView />
   }
   if (activeSection === 'import-export') {
     return <ImportExportPanel />
