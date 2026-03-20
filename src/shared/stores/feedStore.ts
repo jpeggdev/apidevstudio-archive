@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { requestCommands } from '@/services/tauri'
+import { useEndpointStore } from './endpointStore'
 import type { ApiRequest, RequestSummary } from '@/shared/types'
 
 type EndpointTypeFilter = 'mock' | 'proxy' | 'webhook'
@@ -14,18 +15,25 @@ interface FeedState {
   requests: RequestSummary[]
   filtered: RequestSummary[]
   selectedId: string | null
+  selectedIds: Set<string>
   filters: FeedFilters
   loading: boolean
   load: (projectId: string) => Promise<void>
   refresh: (projectId: string) => Promise<void>
   addRequest: (request: RequestSummary) => void
   select: (id: string | null) => void
+  toggleSelect: (id: string) => void
+  selectAll: () => void
+  clearSelection: () => void
+  deleteSelected: (projectId: string) => Promise<void>
   setFilters: (filters: Partial<FeedFilters>) => void
   star: (id: string) => Promise<void>
   deleteAll: (projectId: string) => Promise<void>
 }
 
 function toSummary(req: ApiRequest): RequestSummary {
+  const endpoints = useEndpointStore.getState().endpoints
+  const endpoint = req.endpoint_id ? endpoints.find((e) => e.id === req.endpoint_id) : null
   return {
     id: req.id,
     method: req.method,
@@ -34,7 +42,7 @@ function toSummary(req: ApiRequest): RequestSummary {
     duration: req.duration,
     is_starred: req.is_starred,
     timestamp: req.timestamp,
-    endpoint_type: null,
+    endpoint_type: endpoint?.endpoint_type ?? null,
   }
 }
 
@@ -70,6 +78,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   requests: [],
   filtered: [],
   selectedId: null,
+  selectedIds: new Set<string>(),
   filters: { types: [], errorsOnly: false, search: '' },
   loading: false,
 
@@ -111,6 +120,44 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   },
 
   select: (id) => set({ selectedId: id }),
+
+  toggleSelect: (id) => {
+    set((s) => {
+      const next = new Set(s.selectedIds)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return { selectedIds: next }
+    })
+  },
+
+  selectAll: () => {
+    set((s) => ({
+      selectedIds: new Set(s.filtered.map((r) => r.id)),
+    }))
+  },
+
+  clearSelection: () => set({ selectedIds: new Set<string>() }),
+
+  deleteSelected: async (projectId) => {
+    const { selectedIds } = get()
+    if (selectedIds.size === 0) return
+    const ids = [...selectedIds]
+    await requestCommands.delete(ids)
+    set((s) => {
+      const idsSet = new Set(ids)
+      const requests = s.requests.filter((r) => !idsSet.has(r.id))
+      const selectedId = s.selectedId && idsSet.has(s.selectedId) ? null : s.selectedId
+      return {
+        requests,
+        filtered: applyFilters(requests, s.filters),
+        selectedIds: new Set<string>(),
+        selectedId,
+      }
+    })
+  },
 
   setFilters: (partial) => {
     set((s) => {
