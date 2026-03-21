@@ -15,6 +15,7 @@ import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
 import { TunnelMainView } from '@/features/tunnel/tunnel-main-view'
 import { McpMainView } from '@/features/mcp/mcp-main-view'
 import { FlowListView } from '@/features/flows/FlowListView'
+import { FlowEditor } from '@/features/flows/FlowEditor'
 import { SettingsPanel } from '@/features/settings/SettingsPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
@@ -114,6 +115,9 @@ export function MainPanels() {
   const showTerminal = terminalMode === 'normal'
   const showTopRow = showMain || showInspector
 
+  const flowMode = panels.flow.mode
+  const showFlow = flowMode === 'normal' && activeSection === 'flows'
+
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-4 bg-bg-surface">
@@ -122,7 +126,60 @@ export function MainPanels() {
       </header>
 
       <div className="relative min-h-0 flex-1">
-        {showTopRow && showTerminal ? (
+        {showTopRow && showFlow && showTerminal ? (
+          // Flows: 3-panel vertical layout
+          <ResizablePanelGroup orientation="vertical">
+            <ResizablePanel defaultSize={20} minSize={10}>
+              <TopRow showMain={showMain} showInspector={showInspector} />
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel defaultSize={50} minSize={15}>
+              <PanelWrapper id="flow" title="Flow Editor">
+                <FlowEditor />
+              </PanelWrapper>
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel defaultSize={30} minSize={10}>
+              <PanelWrapper id="terminal" title="Terminal">
+                <TerminalPanel />
+              </PanelWrapper>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : showTopRow && showFlow ? (
+          // Flows without terminal
+          <ResizablePanelGroup orientation="vertical">
+            <ResizablePanel defaultSize={30} minSize={10}>
+              <TopRow showMain={showMain} showInspector={showInspector} />
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel defaultSize={70} minSize={15}>
+              <PanelWrapper id="flow" title="Flow Editor">
+                <FlowEditor />
+              </PanelWrapper>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : showFlow && showTerminal ? (
+          // Flow editor + terminal only (top row minimized)
+          <ResizablePanelGroup orientation="vertical">
+            <ResizablePanel defaultSize={65} minSize={15}>
+              <PanelWrapper id="flow" title="Flow Editor">
+                <FlowEditor />
+              </PanelWrapper>
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel defaultSize={35} minSize={10}>
+              <PanelWrapper id="terminal" title="Terminal">
+                <TerminalPanel />
+              </PanelWrapper>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : showFlow ? (
+          // Flow editor only
+          <PanelWrapper id="flow" title="Flow Editor">
+            <FlowEditor />
+          </PanelWrapper>
+        ) : showTopRow && showTerminal ? (
+          // Original: top row + terminal
           <ResizablePanelGroup orientation="vertical">
             <ResizablePanel defaultSize={65} minSize={20}>
               <TopRow showMain={showMain} showInspector={showInspector} />
