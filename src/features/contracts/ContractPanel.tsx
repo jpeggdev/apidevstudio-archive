@@ -15,10 +15,21 @@ export function ContractPanel() {
   const setSpec = useContractStore((s) => s.setSpec)
   const importFromUrl = useContractStore((s) => s.importFromUrl)
   const activeProject = useProjectStore((s) => s.activeProject)
+  const reloadProjects = useProjectStore((s) => s.load)
 
   const [urlInput, setUrlInput] = useState('')
   const [importing, setImporting] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
+
+  async function handleSetSpec(projectId: string, specPath: string | null) {
+    await setSpec(projectId, specPath)
+    await reloadProjects()
+  }
+
+  async function handleImportUrl(projectId: string, url: string) {
+    await importFromUrl(projectId, url)
+    await reloadProjects()
+  }
 
   useEffect(() => {
     if (!activeProject) return
@@ -77,8 +88,8 @@ export function ContractPanel() {
         hasSpec={!!hasSpec}
         specPath={activeProject.settings.contract_spec_path}
         specUrl={activeProject.settings.contract_spec_url}
-        onSetSpec={setSpec}
-        onImportUrl={importFromUrl}
+        onSetSpec={handleSetSpec}
+        onImportUrl={handleImportUrl}
       />
 
       {drift && (

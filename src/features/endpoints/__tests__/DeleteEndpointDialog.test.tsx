@@ -9,14 +9,17 @@ const mockDeleteEndpoint = vi.fn()
 let mockConfirmBeforeDelete = true
 
 vi.mock('@/shared/stores', () => ({
-  useEndpointStore: (selector: (s: Record<string, unknown>) => unknown) =>
-    selector({ deleteEndpoint: mockDeleteEndpoint }),
+  useEndpointStore: Object.assign(
+    (selector: (s: Record<string, unknown>) => unknown) =>
+      selector({ deleteEndpoint: mockDeleteEndpoint }),
+    { getState: () => ({ restoreEndpoint: vi.fn() }) },
+  ),
   useSettingsStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({ settings: { confirm_before_delete: mockConfirmBeforeDelete } }),
 }))
 
 vi.mock('sonner', () => ({
-  toast: vi.fn(),
+  toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }))
 
 const { DeleteEndpointDialog, useDeleteEndpoint } = await import('../DeleteEndpointDialog')
