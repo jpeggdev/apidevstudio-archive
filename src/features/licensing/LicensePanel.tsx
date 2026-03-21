@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crown, Key } from 'lucide-react'
+import { Crown, Key, XCircle } from 'lucide-react'
 import { useLicenseStore } from '@/shared/stores/licenseStore'
 
 export function LicensePanel() {
@@ -7,9 +7,11 @@ export function LicensePanel() {
   const limits = useLicenseStore((s) => s.limits)
   const machineId = useLicenseStore((s) => s.machineId)
   const activateKey = useLicenseStore((s) => s.activateKey)
+  const clear = useLicenseStore((s) => s.clear)
   const [key, setKey] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [activating, setActivating] = useState(false)
+  const [deactivating, setDeactivating] = useState(false)
 
   async function handleActivate() {
     if (!key.trim()) return
@@ -22,6 +24,17 @@ export function LicensePanel() {
       setMessage(`Error: ${e instanceof Error ? e.message : String(e)}`)
     }
     setActivating(false)
+  }
+
+  async function handleDeactivate() {
+    setDeactivating(true)
+    try {
+      await clear()
+      setMessage('License deactivated.')
+    } catch (e) {
+      setMessage(`Error: ${e instanceof Error ? e.message : String(e)}`)
+    }
+    setDeactivating(false)
   }
 
   return (
@@ -40,6 +53,22 @@ export function LicensePanel() {
             <div>Endpoints: {limits.maxEndpoints ?? 'unlimited'}/project</div>
             <div>Request history: {limits.maxRequests ?? 'unlimited'}</div>
           </div>
+        </div>
+      )}
+
+      {tier === 'pro' && (
+        <div className="space-y-2">
+          <div className="rounded border border-green/30 bg-green/5 px-3 py-2 text-[12px] text-green">
+            All Pro features unlocked
+          </div>
+          <button
+            onClick={handleDeactivate}
+            disabled={deactivating}
+            className="flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-[12px] text-text-2 hover:border-red/50 hover:text-red disabled:opacity-50"
+          >
+            <XCircle size={12} />
+            {deactivating ? 'Deactivating...' : 'Deactivate License'}
+          </button>
         </div>
       )}
 

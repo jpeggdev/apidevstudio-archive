@@ -10,9 +10,12 @@ const ROW_HEIGHT = 36
 export function RequestFeed() {
   const filtered = useFeedStore((s) => s.filtered)
   const selectedId = useFeedStore((s) => s.selectedId)
+  const selectedIds = useFeedStore((s) => s.selectedIds)
   const select = useFeedStore((s) => s.select)
+  const toggleSelect = useFeedStore((s) => s.toggleSelect)
   const star = useFeedStore((s) => s.star)
   const requestCount = useFeedStore((s) => s.requests.length)
+  const hasSelection = selectedIds.size > 0
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<List>(null)
   const [height, setHeight] = useState(400)
@@ -49,12 +52,15 @@ export function RequestFeed() {
         <FeedRow
           request={request}
           selected={request.id === selectedId}
+          checked={selectedIds.has(request.id)}
+          hasSelection={hasSelection}
           onSelect={select}
+          onToggleSelect={toggleSelect}
           onStar={star}
         />
       </div>
     )
-  }, [filtered, selectedId, select, star])
+  }, [filtered, selectedId, selectedIds, hasSelection, select, toggleSelect, star])
 
   return (
     <div className="flex h-full flex-col">

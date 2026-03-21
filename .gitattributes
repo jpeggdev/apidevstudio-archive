@@ -1,0 +1,5 @@
+# Force LF line endings for all text files
+* text=auto eol=lf
+
+# Explicitly mark generated files
+src-tauri/gen/** linguist-generated

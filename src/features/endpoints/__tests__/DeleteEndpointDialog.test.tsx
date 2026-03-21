@@ -2,21 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderHook } from '@testing-library/react'
+import { DeleteEndpointDialog, useDeleteEndpoint } from '../DeleteEndpointDialog'
 import type { Endpoint, MockConfig } from '@/shared/types'
 
-const mockDeleteEndpoint = vi.fn().mockResolvedValue(undefined)
-const mockRestoreEndpoint = vi.fn().mockResolvedValue(undefined)
+const mockDeleteEndpoint = vi.fn()
 let mockConfirmBeforeDelete = true
 
-const storeState = { deleteEndpoint: mockDeleteEndpoint, restoreEndpoint: mockRestoreEndpoint }
-
-const useEndpointStore = Object.assign(
-  (selector: (s: Record<string, unknown>) => unknown) => selector(storeState),
-  { getState: () => storeState },
-)
-
 vi.mock('@/shared/stores', () => ({
-  useEndpointStore,
+  useEndpointStore: (selector: (s: Record<string, unknown>) => unknown) =>
+    selector({ deleteEndpoint: mockDeleteEndpoint }),
   useSettingsStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({ settings: { confirm_before_delete: mockConfirmBeforeDelete } }),
 }))

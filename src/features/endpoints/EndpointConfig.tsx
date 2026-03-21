@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Trash2, Pencil } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 import { useEndpointStore, useProjectStore } from '@/shared/stores'
 import { DetailEmptyState } from '@/shared/components/DetailPanel'
 import { MethodBadge } from '@/features/inspector/badges'
@@ -46,22 +47,81 @@ function RoutingBar({ endpoint, port }: { endpoint: Endpoint; port: number }) {
 }
 
 function EndpointHeader({ endpoint, port, onDelete }: { endpoint: Endpoint; port: number; onDelete: () => void }) {
+  const updateEndpoint = useEndpointStore((s) => s.updateEndpoint)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(endpoint.name)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setDraft(endpoint.name)
+    setEditing(false)
+  }, [endpoint.id, endpoint.name])
+
+  useEffect(() => {
+    if (editing) inputRef.current?.focus()
+  }, [editing])
+
+  const commitName = () => {
+    const trimmed = draft.trim()
+    if (trimmed && trimmed !== endpoint.name) {
+      updateEndpoint(endpoint.id, { name: trimmed })
+    } else {
+      setDraft(endpoint.name)
+    }
+    setEditing(false)
+  }
+
+  const cancelEdit = () => {
+    setDraft(endpoint.name)
+    setEditing(false)
+  }
+
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
-        <MethodBadge method={endpoint.method} />
-        <span className="font-mono text-[12px] font-medium text-text-0">
-          {endpoint.path}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="ml-auto h-6 w-6 text-text-2 hover:text-destructive"
-          onClick={onDelete}
-          aria-label="Delete endpoint"
-        >
-          <Trash2 size={14} />
-        </Button>
+      <div className="flex shrink-0 flex-col gap-0.5 px-3 pt-1.5 pb-1">
+        <div className="flex items-center gap-1.5 group/name">
+          {editing ? (
+            <Input
+              ref={inputRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={commitName}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitName()
+                if (e.key === 'Escape') cancelEdit()
+              }}
+              className="h-6 px-1 text-[13px] font-semibold text-text-0"
+            />
+          ) : (
+            <>
+              <span className="text-[13px] font-semibold text-text-0 leading-tight">
+                {endpoint.name}
+              </span>
+              <button
+                onClick={() => setEditing(true)}
+                className="opacity-0 group-hover/name:opacity-100 transition-opacity text-text-2 hover:text-text-0"
+                aria-label="Edit endpoint name"
+              >
+                <Pencil size={12} />
+              </button>
+            </>
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto h-6 w-6 text-text-2 hover:text-destructive"
+            onClick={onDelete}
+            aria-label="Delete endpoint"
+          >
+            <Trash2 size={14} />
+          </Button>
+        </div>
+        <div className="flex items-center gap-2">
+          <MethodBadge method={endpoint.method} />
+          <span className="font-mono text-[12px] font-medium text-text-0">
+            {endpoint.path}
+          </span>
+        </div>
       </div>
       <RoutingBar endpoint={endpoint} port={port} />
       <div className="border-b border-border" />

@@ -4,8 +4,6 @@ import type { RequestSummary } from '@/shared/types'
 import type { HttpMethod } from '@/shared/types'
 import { MethodBadge } from '@/features/endpoints/MethodBadge'
 
-const GRID_STYLE = { gridTemplateColumns: '60px 48px 1fr 48px 56px 24px' } as const
-
 const STATUS_COLORS: Record<string, string> = {
   '2': 'text-green',
   '3': 'text-yellow',
@@ -15,7 +13,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 function formatTime(timestamp: string): string {
   const date = new Date(timestamp)
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
 }
 
 function formatDuration(ms: number | null): string {
@@ -28,11 +26,22 @@ function formatDuration(ms: number | null): string {
 interface FeedRowProps {
   request: RequestSummary
   selected: boolean
+  checked: boolean
+  hasSelection: boolean
   onSelect: (id: string) => void
+  onToggleSelect: (id: string) => void
   onStar: (id: string) => void
 }
 
-export const FeedRow = memo(function FeedRow({ request, selected, onSelect, onStar }: FeedRowProps) {
+export const FeedRow = memo(function FeedRow({
+  request,
+  selected,
+  checked,
+  hasSelection,
+  onSelect,
+  onToggleSelect,
+  onStar,
+}: FeedRowProps) {
   const statusGroup = String(request.status_code).charAt(0)
   const statusColor = STATUS_COLORS[statusGroup] ?? 'text-text-2'
 
@@ -41,7 +50,7 @@ export const FeedRow = memo(function FeedRow({ request, selected, onSelect, onSt
       className={`group grid h-9 cursor-pointer select-none items-center gap-2 px-3 text-[12px] ${
         selected ? 'bg-accent/10 text-text-0' : 'text-text-1 hover:bg-bg-hover'
       }`}
-      style={GRID_STYLE}
+      style={{ gridTemplateColumns: '20px 60px 48px 1fr 48px 56px 24px' }}
       onClick={() => onSelect(request.id)}
       role="row"
       tabIndex={0}
@@ -52,6 +61,23 @@ export const FeedRow = memo(function FeedRow({ request, selected, onSelect, onSt
         }
       }}
     >
+      {/* Checkbox column */}
+      <span
+        className={`flex items-center justify-center ${
+          hasSelection ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      >
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => {
+            e.stopPropagation()
+            onToggleSelect(request.id)
+          }}
+          onClick={(e) => e.stopPropagation()}
+          className="h-3.5 w-3.5 cursor-pointer rounded border-border accent-accent"
+        />
+      </span>
       <span className="font-mono text-[13px] text-text-2">
         {formatTime(request.timestamp)}
       </span>

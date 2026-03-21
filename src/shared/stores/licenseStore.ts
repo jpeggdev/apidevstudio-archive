@@ -10,6 +10,7 @@ interface LicenseState {
   load: () => Promise<void>
   activateKey: (key: string) => Promise<string>
   activateEmail: (email: string) => Promise<string>
+  clear: () => Promise<void>
   canUse: (feature: ProFeature) => boolean
 }
 
@@ -50,6 +51,11 @@ export const useLicenseStore = create<LicenseState>((set, get) => ({
     const result = await licenseCommands.activateEmail(email)
     await get().load()
     return result.message ?? 'Activated'
+  },
+
+  clear: async () => {
+    await licenseCommands.clear()
+    await get().load()
   },
 
   canUse: (feature) => {

@@ -18,6 +18,9 @@ const STATUS_TEXT: Record<number, string> = {
 }
 
 export function OverviewTab({ request }: OverviewTabProps) {
+  const endpoint = useEndpointStore((s) =>
+    s.endpoints.find((ep) => ep.id === request.endpoint_id)
+  )
   const statusText = STATUS_TEXT[request.status_code] ?? ''
   const contentType = request.response_headers?.['content-type']
     ?? request.response_headers?.['Content-Type']
@@ -35,15 +38,17 @@ export function OverviewTab({ request }: OverviewTabProps) {
   return (
     <div className="space-y-4 p-3">
       <section>
-        <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[12px]">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-[12px]">
           <span className="font-mono text-text-2">Status</span>
           <StatusBadge code={request.status_code} text={statusText} />
           {request.endpoint_id && (
             <>
               <span className="font-mono text-text-2">Matched</span>
-              <span className="flex items-center gap-1.5">
-                <MethodBadge method={request.method} />
-                <span className="font-mono text-text-0">{request.path}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <MethodBadge method={endpoint?.method ?? request.method} />
+                <span className="font-mono text-text-0">
+                  {endpoint ? `${endpoint.name} — ${endpoint.path}` : request.path}
+                </span>
               </span>
             </>
           )}

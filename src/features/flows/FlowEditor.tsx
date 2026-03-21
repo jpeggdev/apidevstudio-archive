@@ -6,6 +6,7 @@ import {
   addEdge,
   useNodesState,
   useEdgesState,
+  useReactFlow,
   ReactFlowProvider,
   type Connection,
   type Edge,
@@ -29,6 +30,14 @@ const nodeTypes = {
   action: ActionNode,
 }
 
+interface ContextMenuState {
+  x: number
+  y: number
+  flowX: number
+  flowY: number
+  nodeId: string | null
+}
+
 function FlowEditorInner() {
   const activeFlowId = useFlowStore((s) => s.activeFlowId)
   const flows = useFlowStore((s) => s.flows)
@@ -37,6 +46,8 @@ function FlowEditorInner() {
   const activeFlow = flows.find((f) => f.id === activeFlowId)
   const [saving, setSaving] = useState(false)
   const idCounter = useRef(0)
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
+  const reactFlowInstance = useReactFlow()
 
   const initial = activeFlow
     ? backendToXyflow(activeFlow.nodes, activeFlow.edges)
@@ -64,14 +75,14 @@ function FlowEditorInner() {
   )
 
   const onAddNode = useCallback(
-    (type: NodeType) => {
+    (type: NodeType, position?: { x: number; y: number }) => {
       idCounter.current += 1
       const id = `node-${Date.now()}-${idCounter.current}`
       const config = getDefaultConfig(type)
       const newNode: Node<XyNodeData> = {
         id,
         type,
-        position: { x: 200 + Math.random() * 100, y: 100 + Math.random() * 100 },
+        position: position ?? { x: 200 + Math.random() * 100, y: 100 + Math.random() * 100 },
         data: {
           label: type.charAt(0).toUpperCase() + type.slice(1),
           nodeType: type,
@@ -95,6 +106,68 @@ function FlowEditorInner() {
     setSaving(false)
   }, [activeFlowId, nodes, edges, updateFlow])
 
+  const handleContextMenu = useCallback(
+    (event: React.MouseEvent) => {
+      event.preventDefault()
+      const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
+      const screenX = event.clientX - bounds.left
+      const screenY = event.clientY - bounds.top
+      const flowPos = reactFlowInstance.screenToFlowPosition({ x: event.clientX, y: event.clientY })
+
+      // Check if right-click was on a node
+      const target = event.target as HTMLElement
+      const nodeEl = target.closest('.react-flow__node')
+      const nodeId = nodeEl?.getAttribute('data-id') ?? null
+
+      setContextMenu({
+        x: screenX,
+        y: screenY,
+        flowX: flowPos.x,
+        flowY: flowPos.y,
+        nodeId,
+      })
+    },
+    [reactFlowInstance],
+  )
+
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
+  const handleAddFromMenu = useCallback(
+    (type: NodeType) => {
+      if (contextMenu) {
+        onAddNode(type, { x: contextMenu.flowX, y: contextMenu.flowY })
+      }
+      setContextMenu(null)
+    },
+    [contextMenu, onAddNode],
+  )
+
+  const handleDeleteNode = useCallback(() => {
+    if (contextMenu?.nodeId) {
+      setNodes((nds) => nds.filter((n) => n.id !== contextMenu.nodeId))
+      setEdges((eds) => eds.filter((e) => e.source !== contextMenu.nodeId && e.target !== contextMenu.nodeId))
+    }
+    setContextMenu(null)
+  }, [contextMenu, setNodes, setEdges])
+
+  const handleDuplicateNode = useCallback(() => {
+    if (contextMenu?.nodeId) {
+      const source = nodes.find((n) => n.id === contextMenu.nodeId)
+      if (source) {
+        idCounter.current += 1
+        const id = `node-${Date.now()}-${idCounter.current}`
+        const newNode: Node<XyNodeData> = {
+          ...source,
+          id,
+          position: { x: source.position.x + 40, y: source.position.y + 40 },
+          selected: false,
+        }
+        setNodes((nds) => [...nds, newNode])
+      }
+    }
+    setContextMenu(null)
+  }, [contextMenu, nodes, setNodes])
+
   if (!activeFlow) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-text-2">
@@ -108,7 +181,7 @@ function FlowEditorInner() {
   return (
     <div className="flex h-full flex-col">
       <FlowToolbar onAddNode={onAddNode} onSave={onSave} saving={saving} />
-      <div className="flex-1 min-h-0">
+      <div className="relative flex-1 min-h-0" onClick={closeContextMenu}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -117,6 +190,7 @@ function FlowEditorInner() {
           onConnect={onConnect}
           onNodeClick={onNodeClick}
           onPaneClick={onPaneClick}
+          onContextMenu={handleContextMenu}
           nodeTypes={nodeTypes}
           fitView
           className="bg-bg-base"
@@ -125,8 +199,41 @@ function FlowEditorInner() {
           <Background gap={16} size={1} color="var(--color-border)" />
           <Controls className="!bg-bg-surface !border-border !shadow-sm" />
         </ReactFlow>
+
+        {contextMenu && (
+          <div
+            className="absolute z-50 min-w-[160px] rounded border border-border bg-bg-surface py-1 shadow-lg"
+            style={{ left: contextMenu.x, top: contextMenu.y }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {contextMenu.nodeId ? (
+              <>
+                <ContextMenuItem label="Delete Node" onClick={handleDeleteNode} />
+                <ContextMenuItem label="Duplicate Node" onClick={handleDuplicateNode} />
+              </>
+            ) : (
+              <>
+                <ContextMenuItem label="New Trigger" onClick={() => handleAddFromMenu('trigger')} />
+                <ContextMenuItem label="New Action" onClick={() => handleAddFromMenu('action')} />
+                <ContextMenuItem label="New Response" onClick={() => handleAddFromMenu('response')} />
+                <ContextMenuItem label="New Branch" onClick={() => handleAddFromMenu('branch')} />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
+  )
+}
+
+function ContextMenuItem({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full px-3 py-1.5 text-left text-[12px] text-text-1 hover:bg-bg-raised"
+    >
+      {label}
+    </button>
   )
 }
 

@@ -16,6 +16,10 @@ export function ContractPanel() {
   const importFromUrl = useContractStore((s) => s.importFromUrl)
   const activeProject = useProjectStore((s) => s.activeProject)
 
+  const [urlInput, setUrlInput] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [showUrlInput, setShowUrlInput] = useState(false)
+
   useEffect(() => {
     if (!activeProject) return
     loadStatus(activeProject.id)
@@ -31,6 +35,35 @@ export function ContractPanel() {
   }
 
   const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
+  async function handleImportFile() {
+    const selected = await open({
+      multiple: false,
+      filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
+    })
+    if (selected) {
+      setImporting(true)
+      try {
+        await setSpec(activeProject!.id, selected)
+      } catch (e) {
+        console.error('Failed to import spec:', e)
+      }
+      setImporting(false)
+    }
+  }
+
+  async function handleImportUrl() {
+    if (!urlInput.trim()) return
+    setImporting(true)
+    try {
+      await contractCommands.importFromUrl(activeProject!.id, urlInput.trim())
+      await loadStatus(activeProject!.id)
+      setUrlInput('')
+      setShowUrlInput(false)
+    } catch (e) {
+      console.error('Failed to import from URL:', e)
+    }
+    setImporting(false)
+  }
 
   return (
     <div className="space-y-4 p-4">
@@ -63,12 +96,23 @@ export function ContractPanel() {
 
       {summary ? (
         <div className="space-y-2">
-          <div className="grid grid-cols-4 gap-2 text-center">
-            <StatBox label="Passed" value={summary.passed} color="text-green" />
-            <StatBox label="Failed" value={summary.failed} color="text-red" />
-            <StatBox label="Warnings" value={summary.warnings} color="text-yellow" />
-            <StatBox label="Skipped" value={summary.skipped} color="text-text-2" />
+          <div className="flex items-center justify-between">
+            <div className="grid flex-1 grid-cols-4 gap-2 text-center">
+              <StatBox label="Passed" value={summary.passed} color="text-green" />
+              <StatBox label="Failed" value={summary.failed} color="text-red" />
+              <StatBox label="Warnings" value={summary.warnings} color="text-yellow" />
+              <StatBox label="Skipped" value={summary.skipped} color="text-text-2" />
+            </div>
           </div>
+
+          <button
+            onClick={() => loadStatus(activeProject.id)}
+            disabled={loading}
+            className="flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-[12px] text-text-1 hover:bg-bg-raised disabled:opacity-50"
+          >
+            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+            Validate Now
+          </button>
 
           {summary.results.length > 0 && (
             <div className="space-y-1">

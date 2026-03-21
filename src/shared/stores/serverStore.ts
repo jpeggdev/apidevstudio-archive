@@ -1,5 +1,20 @@
 import { create } from 'zustand'
-import { serverCommands } from '@/services/tauri'
+import { serverCommands, projectCommands } from '@/services/tauri'
+import { useProjectStore } from './projectStore'
+
+/** Update a project's is_running flag in both the backend and the local project store */
+function syncProjectRunning(projectId: string, running: boolean) {
+  projectCommands.updateRunningStatus(projectId, running).catch(() => {})
+  // Update project store in-memory so sidebar dots reflect immediately
+  const store = useProjectStore.getState()
+  const updated = store.projects.map((p) =>
+    p.id === projectId ? { ...p, is_running: running } : p
+  )
+  useProjectStore.setState({ projects: updated })
+  if (store.activeProject?.id === projectId) {
+    useProjectStore.setState({ activeProject: { ...store.activeProject, is_running: running } })
+  }
+}
 
 interface ServerState {
   isRunning: boolean
@@ -31,6 +46,7 @@ export const useServerStore = create<ServerState>((set, get) => ({
         https: result.https,
         starting: false,
       })
+      syncProjectRunning(projectId, true)
     } catch (e) {
       console.error('Failed to start server:', e)
       set({ starting: false })
@@ -48,6 +64,7 @@ export const useServerStore = create<ServerState>((set, get) => ({
         https: false,
         stopping: false,
       })
+      syncProjectRunning(projectId, false)
     } catch (e) {
       console.error('Failed to stop server:', e)
       set({ stopping: false })
