@@ -238,9 +238,10 @@ function ContextMenuItem({ label, onClick }: { label: string; onClick: () => voi
 }
 
 export function FlowEditor() {
+  const activeFlowId = useFlowStore((s) => s.activeFlowId)
   return (
     <ReactFlowProvider>
-      <FlowEditorInner />
+      <FlowEditorInner key={activeFlowId ?? 'empty'} />
     </ReactFlowProvider>
   )
 }

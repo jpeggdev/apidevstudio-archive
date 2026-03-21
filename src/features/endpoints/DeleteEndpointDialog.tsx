@@ -1,7 +1,6 @@
 import { toast } from 'sonner'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -9,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/components/ui/alert-dialog'
+import { Button } from '@/shared/components/ui/button'
 import { useEndpointStore, useSettingsStore } from '@/shared/stores'
 import type { Endpoint } from '@/shared/types'
 
@@ -17,7 +17,7 @@ function showUndoToast(endpoint: Endpoint) {
   toast(`Deleted ${endpoint.method} ${endpoint.path}`, {
     action: {
       label: 'Undo',
-      onClick: () => { restore().catch(console.error) },
+      onClick: () => { restore(endpoint).catch(console.error) },
     },
     duration: 5000,
   })
@@ -35,8 +35,14 @@ export function DeleteEndpointDialog({ endpoint, open, onOpenChange }: DeleteEnd
   if (!endpoint) return null
 
   async function handleDelete() {
-    await deleteEndpoint(endpoint!.id)
-    showUndoToast(endpoint!)
+    try {
+      await deleteEndpoint(endpoint!.id)
+      showUndoToast(endpoint!)
+      onOpenChange(false)
+    } catch (e) {
+      console.error('Failed to delete endpoint:', e)
+      toast.error('Failed to delete endpoint')
+    }
   }
 
   return (
@@ -50,13 +56,13 @@ export function DeleteEndpointDialog({ endpoint, open, onOpenChange }: DeleteEnd
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel size="sm">Cancel</AlertDialogCancel>
-          <AlertDialogAction
+          <Button
             size="sm"
             variant="destructive"
             onClick={handleDelete}
           >
             Delete
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

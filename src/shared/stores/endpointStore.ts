@@ -13,7 +13,7 @@ interface EndpointState {
   createEndpoint: (data: NewEndpoint) => Promise<void>
   updateEndpoint: (id: string, data: UpdateEndpointData) => Promise<void>
   deleteEndpoint: (id: string) => Promise<void>
-  restoreEndpoint: () => Promise<void>
+  restoreEndpoint: (endpoint: Endpoint) => Promise<void>
   toggleEnabled: (id: string) => Promise<void>
   selectEndpoint: (id: string | null) => void
   setSearch: (search: string) => void
@@ -64,15 +64,20 @@ export const useEndpointStore = create<EndpointState>((set, get) => ({
     }))
   },
 
-  restoreEndpoint: async () => {
-    const { lastDeleted } = get()
-    if (!lastDeleted) return
-    const restored = await endpointCommands.restore(lastDeleted)
-    set((s) => ({
-      endpoints: [...s.endpoints, restored],
-      selectedEndpointId: restored.id,
-      lastDeleted: null,
-    }))
+  restoreEndpoint: async (endpoint) => {
+    const restored = await endpointCommands.restore(endpoint)
+    set((s) => {
+      const existingIndex = s.endpoints.findIndex((ep) => ep.id === restored.id)
+      const endpoints =
+        existingIndex === -1
+          ? [...s.endpoints, restored]
+          : s.endpoints.map((ep) => (ep.id === restored.id ? restored : ep))
+      return {
+        endpoints,
+        selectedEndpointId: restored.id,
+        lastDeleted: null,
+      }
+    })
   },
 
   toggleEnabled: async (id) => {
