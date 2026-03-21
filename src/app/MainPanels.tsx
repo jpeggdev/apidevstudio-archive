@@ -69,11 +69,7 @@ function MainViewContent() {
   if (activeSection === 'settings') {
     return <SettingsPanel />
   }
-  return (
-    <div className="flex h-full items-center justify-center text-sm text-text-2">
-      {activeSection.charAt(0).toUpperCase() + activeSection.slice(1)}
-    </div>
-  )
+  return null
 }
 
 function MinimizedTabs() {
