@@ -14,6 +14,7 @@ import { TerminalPanel } from '@/features/terminal/TerminalPanel'
 import { ImportExportPanel } from '@/features/import-export/ImportExportPanel'
 import { TunnelMainView } from '@/features/tunnel/tunnel-main-view'
 import { McpMainView } from '@/features/mcp/mcp-main-view'
+import { FlowListView } from '@/features/flows/FlowListView'
 import { SettingsPanel } from '@/features/settings/SettingsPanel'
 import { UrlPill } from "@/shared/components/ui/url-pill"
 import { ServerStatus } from '@/shared/components/ui/server-status'
@@ -51,6 +52,9 @@ function MainViewContent() {
   }
   if (activeSection === 'recordings') {
     return <RecordingListView />
+  }
+  if (activeSection === 'flows') {
+    return <FlowListView />
   }
   if (activeSection === 'import-export') {
     return <ImportExportPanel />

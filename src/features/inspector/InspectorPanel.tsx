@@ -5,6 +5,7 @@ import { RequestInspector } from './RequestInspector'
 import { EnvironmentDetailView } from '@/features/environments/EnvironmentDetailView'
 import { RecordingDetailView } from '@/features/recordings/RecordingDetailView'
 import { McpLogInspector } from '@/features/mcp/mcp-log-inspector'
+import { FlowNodeInspector } from '@/features/flows/FlowNodeInspector'
 
 export function InspectorPanel() {
   const activeSection = useUiStore((s) => s.activeSection)
@@ -27,6 +28,10 @@ export function InspectorPanel() {
 
   if (activeSection === 'mcp-server') {
     return <McpLogInspector />
+  }
+
+  if (activeSection === 'flows') {
+    return <FlowNodeInspector />
   }
 
   return <DetailEmptyState message="Select an item to view details" />
