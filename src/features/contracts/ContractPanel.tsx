@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X } from 'lucide-react'
+import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X, RefreshCw } from 'lucide-react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useContractStore } from '@/shared/stores/contractStore'
 import { useProjectStore } from '@/shared/stores'
@@ -16,10 +16,6 @@ export function ContractPanel() {
   const importFromUrl = useContractStore((s) => s.importFromUrl)
   const activeProject = useProjectStore((s) => s.activeProject)
   const reloadProjects = useProjectStore((s) => s.load)
-
-  const [urlInput, setUrlInput] = useState('')
-  const [importing, setImporting] = useState(false)
-  const [showUrlInput, setShowUrlInput] = useState(false)
 
   async function handleSetSpec(projectId: string, specPath: string | null) {
     await setSpec(projectId, specPath)
@@ -46,35 +42,6 @@ export function ContractPanel() {
   }
 
   const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
-  async function handleImportFile() {
-    const selected = await open({
-      multiple: false,
-      filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
-    })
-    if (selected) {
-      setImporting(true)
-      try {
-        await setSpec(activeProject!.id, selected)
-      } catch (e) {
-        console.error('Failed to import spec:', e)
-      }
-      setImporting(false)
-    }
-  }
-
-  async function handleImportUrl() {
-    if (!urlInput.trim()) return
-    setImporting(true)
-    try {
-      await contractCommands.importFromUrl(activeProject!.id, urlInput.trim())
-      await loadStatus(activeProject!.id)
-      setUrlInput('')
-      setShowUrlInput(false)
-    } catch (e) {
-      console.error('Failed to import from URL:', e)
-    }
-    setImporting(false)
-  }
 
   return (
     <div className="space-y-4 p-4">
