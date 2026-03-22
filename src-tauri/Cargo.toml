@@ -34,7 +34,7 @@ log = "0.4"
 
 # File watching
 notify = { version = "6", default-features = false, features = ["macos_fsevent"] }
-notify-debouncer-mini = "0.4"
+notify-debouncer-mini = "0.7"
 
 # HTTP client (for tunnel downloads)
 reqwest = { version = "0.12", features = ["blocking", "json"] }
