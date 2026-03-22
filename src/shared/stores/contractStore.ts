@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { contractCommands } from '@/services/tauri'
-import type { ContractSummary, DriftStatus } from '@/services/tauri/contracts'
+import type { ContractSummary, DriftStatus, ValidationResult } from '@/services/tauri/contracts'
 
 interface ContractState {
   summary: ContractSummary | null
@@ -9,6 +9,9 @@ interface ContractState {
   loadStatus: (projectId: string) => Promise<void>
   checkDrift: (projectId: string) => Promise<void>
   setSpec: (projectId: string, specPath: string | null) => Promise<void>
+  importFromUrl: (projectId: string, url: string) => Promise<void>
+  validateRequest: (projectId: string, requestId: string) => Promise<ValidationResult>
+  validateEndpoint: (projectId: string, endpointId: string) => Promise<ValidationResult[]>
 }
 
 export const useContractStore = create<ContractState>((set) => ({
@@ -38,8 +41,21 @@ export const useContractStore = create<ContractState>((set) => ({
 
   setSpec: async (projectId, specPath) => {
     await contractCommands.setSpec(projectId, specPath)
-    // Reload status after setting spec
     const summary = await contractCommands.getStatus(projectId)
     set({ summary })
+  },
+
+  importFromUrl: async (projectId, url) => {
+    await contractCommands.importFromUrl(projectId, url)
+    const summary = await contractCommands.getStatus(projectId)
+    set({ summary })
+  },
+
+  validateRequest: async (projectId, requestId) => {
+    return contractCommands.validateRequest(projectId, requestId)
+  },
+
+  validateEndpoint: async (projectId, endpointId) => {
+    return contractCommands.validateEndpoint(projectId, endpointId)
   },
 }))

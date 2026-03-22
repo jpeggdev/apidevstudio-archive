@@ -40,6 +40,7 @@ describe('flowStore', () => {
     useFlowStore.setState({
       flows: [],
       activeFlowId: null,
+      selectedNodeId: null,
       loading: false,
     })
   })
@@ -142,6 +143,29 @@ describe('flowStore', () => {
       useFlowStore.setState({ activeFlowId: 'flow-1' })
       useFlowStore.getState().setActive(null)
       expect(useFlowStore.getState().activeFlowId).toBeNull()
+    })
+  })
+
+  describe('selectedNodeId', () => {
+    it('starts with selectedNodeId as null', () => {
+      expect(useFlowStore.getState().selectedNodeId).toBe(null)
+    })
+
+    it('sets selectedNodeId', () => {
+      useFlowStore.getState().setSelectedNode('node-1')
+      expect(useFlowStore.getState().selectedNodeId).toBe('node-1')
+    })
+
+    it('clears selectedNodeId', () => {
+      useFlowStore.getState().setSelectedNode('node-1')
+      useFlowStore.getState().setSelectedNode(null)
+      expect(useFlowStore.getState().selectedNodeId).toBe(null)
+    })
+
+    it('resets selectedNodeId when active flow changes', () => {
+      useFlowStore.getState().setSelectedNode('node-1')
+      useFlowStore.getState().setActive('flow-2')
+      expect(useFlowStore.getState().selectedNodeId).toBe(null)
     })
   })
 })

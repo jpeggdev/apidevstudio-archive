@@ -1,6 +1,6 @@
+import { toast } from 'sonner'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -8,8 +8,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/components/ui/alert-dialog'
+import { Button } from '@/shared/components/ui/button'
 import { useEndpointStore, useSettingsStore } from '@/shared/stores'
 import type { Endpoint } from '@/shared/types'
+
+function showUndoToast(endpoint: Endpoint) {
+  const restore = useEndpointStore.getState().restoreEndpoint
+  toast(`Deleted ${endpoint.method} ${endpoint.path}`, {
+    action: {
+      label: 'Undo',
+      onClick: () => { restore(endpoint).catch(console.error) },
+    },
+    duration: 5000,
+  })
+}
 
 interface DeleteEndpointDialogProps {
   endpoint: Endpoint | null
@@ -22,24 +34,35 @@ export function DeleteEndpointDialog({ endpoint, open, onOpenChange }: DeleteEnd
 
   if (!endpoint) return null
 
+  async function handleDelete() {
+    try {
+      await deleteEndpoint(endpoint!.id)
+      showUndoToast(endpoint!)
+      onOpenChange(false)
+    } catch (e) {
+      console.error('Failed to delete endpoint:', e)
+      toast.error('Failed to delete endpoint')
+    }
+  }
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete endpoint?</AlertDialogTitle>
           <AlertDialogDescription>
-            <span className="font-mono text-text-0">{endpoint.method} {endpoint.path}</span> will be permanently deleted.
+            <span className="font-mono text-text-0">{endpoint.method} {endpoint.path}</span> will be deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel size="sm">Cancel</AlertDialogCancel>
-          <AlertDialogAction
+          <Button
             size="sm"
             variant="destructive"
-            onClick={() => deleteEndpoint(endpoint.id)}
+            onClick={handleDelete}
           >
             Delete
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -54,7 +77,7 @@ export function useDeleteEndpoint() {
     if (confirmBeforeDelete) {
       setDialog(endpoint)
     } else {
-      deleteEndpoint(endpoint.id)
+      deleteEndpoint(endpoint.id).then(() => showUndoToast(endpoint)).catch(console.error)
     }
   }
 }

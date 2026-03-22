@@ -6,12 +6,14 @@ import type { NewEndpoint, UpdateEndpointData } from '@/services/tauri/endpoints
 interface EndpointState {
   endpoints: Endpoint[]
   selectedEndpointId: string | null
+  lastDeleted: Endpoint | null
   search: string
   loading: boolean
   loadEndpoints: (projectId: string) => Promise<void>
   createEndpoint: (data: NewEndpoint) => Promise<void>
   updateEndpoint: (id: string, data: UpdateEndpointData) => Promise<void>
   deleteEndpoint: (id: string) => Promise<void>
+  restoreEndpoint: (endpoint: Endpoint) => Promise<void>
   toggleEnabled: (id: string) => Promise<void>
   selectEndpoint: (id: string | null) => void
   setSearch: (search: string) => void
@@ -20,6 +22,7 @@ interface EndpointState {
 export const useEndpointStore = create<EndpointState>((set, get) => ({
   endpoints: [],
   selectedEndpointId: null,
+  lastDeleted: null,
   search: '',
   loading: false,
 
@@ -52,11 +55,29 @@ export const useEndpointStore = create<EndpointState>((set, get) => ({
   },
 
   deleteEndpoint: async (id) => {
+    const deleted = get().endpoints.find((ep) => ep.id === id) ?? null
     await endpointCommands.delete(id)
     set((s) => ({
       endpoints: s.endpoints.filter((ep) => ep.id !== id),
       selectedEndpointId: s.selectedEndpointId === id ? null : s.selectedEndpointId,
+      lastDeleted: deleted,
     }))
+  },
+
+  restoreEndpoint: async (endpoint) => {
+    const restored = await endpointCommands.restore(endpoint)
+    set((s) => {
+      const existingIndex = s.endpoints.findIndex((ep) => ep.id === restored.id)
+      const endpoints =
+        existingIndex === -1
+          ? [...s.endpoints, restored]
+          : s.endpoints.map((ep) => (ep.id === restored.id ? restored : ep))
+      return {
+        endpoints,
+        selectedEndpointId: restored.id,
+        lastDeleted: null,
+      }
+    })
   },
 
   toggleEnabled: async (id) => {

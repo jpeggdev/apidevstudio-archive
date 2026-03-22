@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Check, Trash2, Globe, Folder } from 'lucide-react'
+import { Check, Copy, Trash2, Globe, Folder } from 'lucide-react'
 import { useEnvironmentStore } from '@/shared/stores/environmentStore'
 import { useProjectStore } from '@/shared/stores'
 import { DetailEmptyState } from '@/shared/components/DetailPanel'
@@ -29,6 +29,8 @@ export function EnvironmentDetailView() {
 function EnvironmentHeader({ envId, name, envProjectId }: { envId: string; name: string; envProjectId: string | null }) {
   const update = useEnvironmentStore((s) => s.update)
   const deleteEnv = useEnvironmentStore((s) => s.delete)
+  const duplicateEnv = useEnvironmentStore((s) => s.duplicate)
+  const selectEnvironment = useEnvironmentStore((s) => s.selectEnvironment)
   const setActive = useEnvironmentStore((s) => s.setActive)
   const activeId = useEnvironmentStore((s) => s.activeEnvironmentId)
   const projectId = useProjectStore((s) => s.activeProject?.id ?? null)
@@ -100,6 +102,17 @@ function EnvironmentHeader({ envId, name, envProjectId }: { envId: string; name:
           {isDefault ? 'Default' : 'Set as Default'}
         </Button>
       )}
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="text-text-2 hover:text-accent"
+        onClick={() => {
+          duplicateEnv(envId, `${name} (Copy)`).then((env) => selectEnvironment(env.id)).catch(console.error)
+        }}
+        aria-label="Duplicate environment"
+      >
+        <Copy size={14} aria-hidden="true" />
+      </Button>
       <Button
         variant="ghost"
         size="icon-xs"

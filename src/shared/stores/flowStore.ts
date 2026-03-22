@@ -6,18 +6,21 @@ import type { NewFlow, UpdateFlowData } from '@/services/tauri/flows'
 interface FlowState {
   flows: Flow[]
   activeFlowId: string | null
+  selectedNodeId: string | null
   loading: boolean
   load: (projectId: string) => Promise<void>
   create: (data: NewFlow) => Promise<Flow>
   update: (id: string, data: UpdateFlowData) => Promise<void>
   delete: (id: string) => Promise<void>
   setActive: (id: string | null) => void
+  setSelectedNode: (id: string | null) => void
   toggleEnabled: (id: string) => Promise<void>
 }
 
 export const useFlowStore = create<FlowState>((set, get) => ({
   flows: [],
   activeFlowId: null,
+  selectedNodeId: null,
   loading: false,
 
   load: async (projectId) => {
@@ -52,7 +55,9 @@ export const useFlowStore = create<FlowState>((set, get) => ({
     }))
   },
 
-  setActive: (id) => set({ activeFlowId: id }),
+  setActive: (id) => set({ activeFlowId: id, selectedNodeId: null }),
+
+  setSelectedNode: (id) => set({ selectedNodeId: id }),
 
   toggleEnabled: async (id) => {
     const flow = get().flows.find((f) => f.id === id)
