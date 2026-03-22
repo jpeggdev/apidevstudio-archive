@@ -9,13 +9,13 @@ We follow [Semantic Versioning](https://semver.org/) and provide security fixes 
 | 0.5.x   | :white_check_mark: |
 | < 0.5.0 | :x:                |
 
-Projects using this software should upgrade to a supported release line before its end-of-support date to continue receiving security updates.
+Projects using this software should upgrade to a currently supported release line to continue receiving security updates.
 
 ## Reporting a Vulnerability
 
 If you believe you have found a security vulnerability in this project, **please do not open a public issue or pull request**.
 
-Instead, report the issue privately using one of the following methods:
+Instead, report the issue privately using the following method:
 
 - **GitHub Security Advisories**: Go to this repository's **Security** tab, choose **Advisories**, and click **Report a vulnerability** to open a private security advisory with full details.
 
