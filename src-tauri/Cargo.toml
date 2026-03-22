@@ -33,7 +33,7 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 
 # File watching
-notify = { version = "6", default-features = false, features = ["macos_fsevent"] }
+notify = { version = "7", default-features = false, features = ["macos_fsevent"] }
 notify-debouncer-mini = "0.4"
 
 # HTTP client (for tunnel downloads)
