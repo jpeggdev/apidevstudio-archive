@@ -23,6 +23,17 @@ updates:
       - "dependencies"
       - "rust"
 
+  # Rust/Cargo dependencies for core crate
+  - package-ecosystem: "cargo"
+    directory: "/crates/core"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
