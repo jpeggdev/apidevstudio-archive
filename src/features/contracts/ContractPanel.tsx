@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, RefreshCw } from 'lucide-react'
+import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X } from 'lucide-react'
+import { open } from '@tauri-apps/plugin-dialog'
 import { useContractStore } from '@/shared/stores/contractStore'
 import { useProjectStore } from '@/shared/stores'
-import { contractCommands } from '@/services/tauri'
-import { open } from '@tauri-apps/plugin-dialog'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 
 export function ContractPanel() {
   const summary = useContractStore((s) => s.summary)
@@ -12,11 +13,23 @@ export function ContractPanel() {
   const loadStatus = useContractStore((s) => s.loadStatus)
   const checkDrift = useContractStore((s) => s.checkDrift)
   const setSpec = useContractStore((s) => s.setSpec)
+  const importFromUrl = useContractStore((s) => s.importFromUrl)
   const activeProject = useProjectStore((s) => s.activeProject)
+  const reloadProjects = useProjectStore((s) => s.load)
 
   const [urlInput, setUrlInput] = useState('')
   const [importing, setImporting] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
+
+  async function handleSetSpec(projectId: string, specPath: string | null) {
+    await setSpec(projectId, specPath)
+    await reloadProjects()
+  }
+
+  async function handleImportUrl(projectId: string, url: string) {
+    await importFromUrl(projectId, url)
+    await reloadProjects()
+  }
 
   useEffect(() => {
     if (!activeProject) return
@@ -32,6 +45,7 @@ export function ContractPanel() {
     )
   }
 
+  const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
   async function handleImportFile() {
     const selected = await open({
       multiple: false,
@@ -68,6 +82,15 @@ export function ContractPanel() {
         <FileText size={16} className="text-accent" />
         <span className="text-[13px] font-semibold text-text-0">Contract Validation</span>
       </div>
+
+      <SpecImportSection
+        projectId={activeProject.id}
+        hasSpec={!!hasSpec}
+        specPath={activeProject.settings.contract_spec_path}
+        specUrl={activeProject.settings.contract_spec_url}
+        onSetSpec={handleSetSpec}
+        onImportUrl={handleImportUrl}
+      />
 
       {drift && (
         <div className={`flex items-center gap-2 rounded border px-3 py-2 text-[12px] ${
@@ -122,53 +145,133 @@ export function ContractPanel() {
         </div>
       ) : loading ? (
         <div className="text-[12px] text-text-2">Loading...</div>
-      ) : (
-        <div className="space-y-3">
-          <div className="text-[12px] text-text-2">
-            No contract spec imported. Set an OpenAPI spec to enable validation.
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              onClick={handleImportFile}
-              disabled={importing}
-              className="flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
-            >
-              <Upload size={12} />
-              Import Spec
-            </button>
-            <button
-              onClick={() => setShowUrlInput(!showUrlInput)}
-              disabled={importing}
-              className="flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-[12px] text-text-1 hover:bg-bg-raised disabled:opacity-50"
-            >
-              <Link size={12} />
-              Import from URL
-            </button>
-          </div>
-
-          {showUrlInput && (
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://example.com/openapi.json"
-                className="flex-1 rounded border border-border bg-bg-raised px-2 py-1.5 text-[12px] text-text-0 placeholder:text-text-2 focus:border-accent focus:outline-none"
-                spellCheck={false}
-                onKeyDown={(e) => e.key === 'Enter' && handleImportUrl()}
-              />
-              <button
-                onClick={handleImportUrl}
-                disabled={!urlInput.trim() || importing}
-                className="rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
-              >
-                Import
-              </button>
-            </div>
-          )}
+      ) : !hasSpec ? null : (
+        <div className="text-[12px] text-text-2">
+          No validation results yet. Send requests to validate against the spec.
         </div>
       )}
+    </div>
+  )
+}
+
+function SpecImportSection({
+  projectId,
+  hasSpec,
+  specPath,
+  specUrl,
+  onSetSpec,
+  onImportUrl,
+}: {
+  projectId: string
+  hasSpec: boolean
+  specPath: string | null
+  specUrl: string | null
+  onSetSpec: (projectId: string, specPath: string | null) => Promise<void>
+  onImportUrl: (projectId: string, url: string) => Promise<void>
+}) {
+  const [showUrlInput, setShowUrlInput] = useState(false)
+  const [url, setUrl] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleFilePick() {
+    const filePath = await open({
+      filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
+      multiple: false,
+    })
+    if (!filePath) return
+    setError(null)
+    setImporting(true)
+    try {
+      await onSetSpec(projectId, filePath as string)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function handleUrlImport() {
+    if (!url.trim()) return
+    setError(null)
+    setImporting(true)
+    try {
+      await onImportUrl(projectId, url.trim())
+      setShowUrlInput(false)
+      setUrl('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function handleRemoveSpec() {
+    setError(null)
+    try {
+      await onSetSpec(projectId, null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  if (hasSpec) {
+    const displayPath = specPath
+      ? specPath.split('/').pop() ?? specPath
+      : specUrl ?? 'Imported spec'
+
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 rounded border border-border px-3 py-2 text-[12px]">
+          <FileText size={14} className="shrink-0 text-text-2" />
+          <span className="flex-1 truncate text-text-1" title={specPath ?? specUrl ?? undefined}>
+            {displayPath}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="text-text-2 hover:text-red"
+            onClick={handleRemoveSpec}
+            aria-label="Remove spec"
+          >
+            <X size={14} />
+          </Button>
+        </div>
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[12px] text-text-2">
+        Import an OpenAPI spec to enable contract validation.
+      </p>
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={handleFilePick} disabled={importing}>
+          <Upload size={14} />
+          From File
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setShowUrlInput(!showUrlInput)} disabled={importing}>
+          <Link size={14} />
+          From URL
+        </Button>
+      </div>
+      {showUrlInput && (
+        <div className="flex gap-2">
+          <Input
+            className="h-7 text-[12px]"
+            placeholder="https://example.com/openapi.json"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleUrlImport() }}
+          />
+          <Button size="sm" onClick={handleUrlImport} disabled={importing || !url.trim()}>
+            {importing ? 'Importing...' : 'Import'}
+          </Button>
+        </div>
+      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   )
 }

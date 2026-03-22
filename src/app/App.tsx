@@ -8,6 +8,7 @@ import { CommandPalette } from '@/features/command-palette/CommandPalette'
 import { ImportDialog } from '@/features/import-export/ImportDialog'
 import { ExportDialog } from '@/features/import-export/ExportDialog'
 import { TooltipProvider } from '@/shared/components/ui/tooltip'
+import { Toaster } from '@/shared/components/ui/sonner'
 
 export default function App() {
   const ready = useAppInit()
@@ -30,6 +31,7 @@ export default function App() {
       <CommandPalette />
       <ImportDialog />
       <ExportDialog />
+      <Toaster />
     </TooltipProvider>
   )
 }

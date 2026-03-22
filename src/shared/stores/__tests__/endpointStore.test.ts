@@ -29,6 +29,7 @@ const mockList = vi.fn()
 const mockCreate = vi.fn()
 const mockUpdate = vi.fn()
 const mockDelete = vi.fn()
+const mockRestore = vi.fn()
 
 vi.mock('@/services/tauri', () => ({
   endpointCommands: {
@@ -36,6 +37,7 @@ vi.mock('@/services/tauri', () => ({
     create: (...args: unknown[]) => mockCreate(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
     delete: (...args: unknown[]) => mockDelete(...args),
+    restore: (...args: unknown[]) => mockRestore(...args),
   },
 }))
 
@@ -47,6 +49,7 @@ describe('endpointStore', () => {
     useEndpointStore.setState({
       endpoints: [],
       selectedEndpointId: null,
+      lastDeleted: null,
       search: '',
       loading: false,
     })
@@ -140,6 +143,50 @@ describe('endpointStore', () => {
 
       await useEndpointStore.getState().deleteEndpoint('ep-1')
 
+      expect(useEndpointStore.getState().selectedEndpointId).toBe('ep-2')
+    })
+    it('captures lastDeleted on delete', async () => {
+      useEndpointStore.setState({ endpoints: [mockEndpoint] })
+      mockDelete.mockResolvedValue(undefined)
+
+      await useEndpointStore.getState().deleteEndpoint('ep-1')
+
+      expect(useEndpointStore.getState().lastDeleted).toEqual(mockEndpoint)
+    })
+  })
+
+  describe('restoreEndpoint', () => {
+    it('restores endpoint, selects it, and clears lastDeleted', async () => {
+      useEndpointStore.setState({ endpoints: [], lastDeleted: mockEndpoint })
+      mockRestore.mockResolvedValue(mockEndpoint)
+
+      await useEndpointStore.getState().restoreEndpoint(mockEndpoint)
+
+      expect(mockRestore).toHaveBeenCalledWith(mockEndpoint)
+      expect(useEndpointStore.getState().endpoints).toContainEqual(mockEndpoint)
+      expect(useEndpointStore.getState().selectedEndpointId).toBe('ep-1')
+      expect(useEndpointStore.getState().lastDeleted).toBeNull()
+    })
+
+    it('deduplicates when restored endpoint already exists', async () => {
+      useEndpointStore.setState({ endpoints: [mockEndpoint] })
+      const updated = { ...mockEndpoint, name: 'Restored' }
+      mockRestore.mockResolvedValue(updated)
+
+      await useEndpointStore.getState().restoreEndpoint(mockEndpoint)
+
+      expect(useEndpointStore.getState().endpoints).toHaveLength(1)
+      expect(useEndpointStore.getState().endpoints[0].name).toBe('Restored')
+    })
+
+    it('restores the specific endpoint passed, not lastDeleted slot', async () => {
+      const ep2 = { ...mockEndpoint, id: 'ep-2', name: 'Second' }
+      useEndpointStore.setState({ endpoints: [], lastDeleted: mockEndpoint })
+      mockRestore.mockResolvedValue(ep2)
+
+      await useEndpointStore.getState().restoreEndpoint(ep2)
+
+      expect(mockRestore).toHaveBeenCalledWith(ep2)
       expect(useEndpointStore.getState().selectedEndpointId).toBe('ep-2')
     })
   })

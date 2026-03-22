@@ -42,6 +42,7 @@ function FlowEditorInner() {
   const activeFlowId = useFlowStore((s) => s.activeFlowId)
   const flows = useFlowStore((s) => s.flows)
   const updateFlow = useFlowStore((s) => s.update)
+  const setSelectedNode = useFlowStore((s) => s.setSelectedNode)
   const activeFlow = flows.find((f) => f.id === activeFlowId)
   const [saving, setSaving] = useState(false)
   const idCounter = useRef(0)
@@ -54,6 +55,17 @@ function FlowEditorInner() {
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node<XyNodeData>>(initial.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges)
+
+  const onNodeClick = useCallback(
+    (_event: React.MouseEvent, node: Node<XyNodeData>) => {
+      setSelectedNode(node.id)
+    },
+    [setSelectedNode],
+  )
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null)
+  }, [setSelectedNode])
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -176,6 +188,8 @@ function FlowEditorInner() {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onNodeClick={onNodeClick}
+          onPaneClick={onPaneClick}
           onContextMenu={handleContextMenu}
           nodeTypes={nodeTypes}
           fitView
@@ -224,9 +238,10 @@ function ContextMenuItem({ label, onClick }: { label: string; onClick: () => voi
 }
 
 export function FlowEditor() {
+  const activeFlowId = useFlowStore((s) => s.activeFlowId)
   return (
     <ReactFlowProvider>
-      <FlowEditorInner />
+      <FlowEditorInner key={activeFlowId ?? 'empty'} />
     </ReactFlowProvider>
   )
 }

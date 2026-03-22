@@ -9,11 +9,20 @@ const mockDeleteEndpoint = vi.fn()
 let mockConfirmBeforeDelete = true
 
 vi.mock('@/shared/stores', () => ({
-  useEndpointStore: (selector: (s: Record<string, unknown>) => unknown) =>
-    selector({ deleteEndpoint: mockDeleteEndpoint }),
+  useEndpointStore: Object.assign(
+    (selector: (s: Record<string, unknown>) => unknown) =>
+      selector({ deleteEndpoint: mockDeleteEndpoint }),
+    { getState: () => ({ restoreEndpoint: vi.fn() }) },
+  ),
   useSettingsStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({ settings: { confirm_before_delete: mockConfirmBeforeDelete } }),
 }))
+
+vi.mock('sonner', () => ({
+  toast: Object.assign(vi.fn(), { error: vi.fn() }),
+}))
+
+const { DeleteEndpointDialog, useDeleteEndpoint } = await import('../DeleteEndpointDialog')
 
 const mockConfig: MockConfig = {
   response_type: 'static',
@@ -44,6 +53,7 @@ const mockEndpoint: Endpoint = {
 describe('DeleteEndpointDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockDeleteEndpoint.mockResolvedValue(undefined)
   })
 
   it('renders nothing when endpoint is null', () => {
@@ -89,6 +99,7 @@ describe('useDeleteEndpoint', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockConfirmBeforeDelete = true
+    mockDeleteEndpoint.mockResolvedValue(undefined)
   })
 
   it('opens confirmation dialog when confirm_before_delete is true', () => {
