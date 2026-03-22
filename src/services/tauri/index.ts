@@ -14,3 +14,6 @@ export { contractCommands } from './contracts';
 export { licenseCommands } from './license';
 export { tlsCommands } from './tls';
 export { errorCommands } from './errors';
+export { tauriEndpointAdapter } from './adapters/TauriEndpointAdapter';
+export { createInMemoryEndpointAdapter } from './adapters/InMemoryEndpointAdapter';
+export type { IEndpointPort, NewEndpoint, UpdateEndpointData } from './ports/IEndpointPort';
