@@ -379,9 +379,13 @@ async fn handle_json_rpc(
         } else {
             "Request"
         };
+        let session_present = session_id.is_some();
         eprintln!(
-            "[MCP HTTP] {}: {} (id: {:?}), session: {:?}",
-            msg_type, request.method, request.id, session_id
+            "[MCP HTTP] {}: {} (id: {:?}), session_present: {}",
+            msg_type,
+            request.method,
+            request.id,
+            session_present
         );
     }
 
