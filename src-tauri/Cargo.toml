@@ -37,7 +37,7 @@ notify = { version = "6", default-features = false, features = ["macos_fsevent"]
 notify-debouncer-mini = "0.4"
 
 # HTTP client (for tunnel downloads)
-reqwest = { version = "0.12", features = ["blocking", "json"] }
+reqwest = { version = "0.13", features = ["blocking", "json"] }
 
 # Compression (for tunnel binary extraction)
 flate2 = "1.0"
