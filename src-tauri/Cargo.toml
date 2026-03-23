@@ -46,7 +46,7 @@ tar = "0.4"
 # Re-exported from core but needed directly in some places
 uuid = { version = "1.22", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
-thiserror = "1.0"
+thiserror = "2.0"
 regex = "1.10"
 
 # Cryptographic hashing for binary verification
