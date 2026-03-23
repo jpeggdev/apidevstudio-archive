@@ -41,7 +41,7 @@ indexmap = { version = "2", features = ["serde"] }
 
 # Template helpers (for fake data)
 fake = "2.10"
-rand = "0.8"
+rand = "0.10"
 regex = "1.10"
 
 # File watching (for hot-reload)
