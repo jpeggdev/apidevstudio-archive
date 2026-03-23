@@ -12,9 +12,20 @@ updates:
       - "dependencies"
       - "npm"
 
-  # Rust/Cargo dependencies
+  # Rust/Cargo dependencies (backend)
   - package-ecosystem: "cargo"
     directory: "/src-tauri"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+
+  # Rust/Cargo dependencies (core crate)
+  - package-ecosystem: "cargo"
+    directory: "/crates/core"
     schedule:
       interval: "weekly"
       day: "monday"
