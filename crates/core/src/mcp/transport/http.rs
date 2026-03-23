@@ -1,8 +1,8 @@
 //! HTTP/SSE Transport for MCP Server
 //!
 //! Provides HTTP transport for the MCP server with:
-//! - POST /mcp for JSON-RPC requests
-//! - GET /mcp/sse for Server-Sent Events stream
+//! - POST /mcp for JSON-RPC requests (direct or via SSE session)
+//! - GET /mcp/sse for Server-Sent Events stream (MCP SSE transport)
 //! - Connection tracking
 
 use crate::mcp::logging::{LogEntry, McpLogger};
@@ -13,8 +13,8 @@ use crate::mcp::protocol::{
 use crate::mcp::tools::{ToolContext, ToolRegistry};
 use crate::utils::Pipe;
 use axum::{
-    extract::State,
-    http::{HeaderMap, HeaderName, HeaderValue},
+    extract::{Query, State},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode},
     response::{IntoResponse, Response, Sse},
     routing::{get, post},
     Json, Router,
@@ -27,7 +27,7 @@ use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::{broadcast, oneshot, RwLock};
+use tokio::sync::{broadcast, mpsc, oneshot, RwLock};
 // NOTE: CORS intentionally not used - MCP server is for non-browser clients only
 // (Claude Code, Claude Desktop, etc.). Non-browser clients ignore CORS headers.
 
@@ -82,8 +82,10 @@ pub struct HttpTransportState {
     pub connections: RwLock<HashMap<String, ConnectionInfo>>,
     /// Active MCP sessions (session_id -> client_id)
     pub sessions: RwLock<HashMap<String, String>>,
-    /// SSE broadcast channel
+    /// SSE broadcast channel (for log events)
     pub sse_tx: broadcast::Sender<SseEvent>,
+    /// Per-SSE-connection response channels (session_id -> sender)
+    pub sse_response_senders: RwLock<HashMap<String, mpsc::Sender<String>>>,
     /// Server configuration
     pub config: HttpTransportConfig,
 }
@@ -164,6 +166,7 @@ impl HttpTransportState {
             connections: RwLock::new(HashMap::new()),
             sessions: RwLock::new(HashMap::new()),
             sse_tx,
+            sse_response_senders: RwLock::new(HashMap::new()),
             config,
         }
     }
@@ -234,6 +237,28 @@ impl HttpTransportState {
         sessions.get(session_id).cloned()
     }
 
+    /// Register an SSE response channel for a session
+    pub async fn register_sse_sender(&self, session_id: &str, sender: mpsc::Sender<String>) {
+        let mut senders = self.sse_response_senders.write().await;
+        senders.insert(session_id.to_string(), sender);
+    }
+
+    /// Send a JSON-RPC response to a specific SSE client session
+    pub async fn send_sse_response(&self, session_id: &str, message: String) -> bool {
+        let senders = self.sse_response_senders.read().await;
+        if let Some(sender) = senders.get(session_id) {
+            sender.send(message).await.is_ok()
+        } else {
+            false
+        }
+    }
+
+    /// Remove an SSE response channel (called on disconnect)
+    pub async fn remove_sse_sender(&self, session_id: &str) {
+        let mut senders = self.sse_response_senders.write().await;
+        senders.remove(session_id);
+    }
+
     /// Broadcast an SSE event
     pub fn broadcast_event(&self, event: SseEvent) {
         let _ = self.sse_tx.send(event);
@@ -270,6 +295,7 @@ impl HttpTransport {
             .route("/mcp/health", get(health_check))
             .route("/mcp/connections", get(list_connections))
             .route("/mcp/logs", get(get_logs))
+            .fallback(handle_unmatched)
             .with_state(self.state.clone())
     }
 
@@ -337,37 +363,49 @@ impl HttpServerHandle {
 /// Custom header name for MCP session ID
 const MCP_SESSION_ID_HEADER: &str = "mcp-session-id";
 
+/// Query parameters for the /mcp POST endpoint
+#[derive(Debug, Deserialize)]
+struct McpQuery {
+    /// Session ID for SSE transport (set by the SSE endpoint URL)
+    #[serde(rename = "sessionId", default)]
+    session_id: Option<String>,
+}
+
 /// Handle JSON-RPC requests and notifications
 ///
-/// In JSON-RPC 2.0:
-/// - Requests have an `id` field and expect a response
-/// - Notifications do NOT have an `id` field and do NOT expect a response
+/// Supports two modes:
+/// - **SSE transport**: Client connects via /mcp/sse, receives endpoint URL with sessionId,
+///   then POSTs here. Responses are sent back via the SSE stream, HTTP returns 202.
+/// - **Direct HTTP**: Client POSTs directly. Responses are returned in the HTTP body.
 async fn handle_json_rpc(
     State(state): State<Arc<HttpTransportState>>,
+    Query(query): Query<McpQuery>,
     headers: HeaderMap,
     Json(request): Json<JsonRpcRequest>,
 ) -> Response {
     let start = Instant::now();
+    let via_sse = query.session_id.is_some();
 
-    // Extract session ID from header if present
-    let session_id = headers
-        .get(MCP_SESSION_ID_HEADER)
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.to_string());
+    // Extract session ID from header (direct HTTP) or query param (SSE transport)
+    let session_id = query
+        .session_id
+        .clone()
+        .or_else(|| {
+            headers
+                .get(MCP_SESSION_ID_HEADER)
+                .and_then(|v| v.to_str().ok())
+                .map(|s| s.to_string())
+        });
 
-    // Try to get existing client_id from session, or generate a new one for initialize
+    // Resolve client_id from session, or generate a new one
     let client_id = if let Some(ref sid) = session_id {
-        // Look up existing client from session
         if let Some(existing_client) = state.get_client_for_session(sid).await {
-            // Record activity to keep connection alive
             state.record_request(&existing_client).await;
             existing_client
         } else {
-            // Session not found, generate new client_id
-            format!("http-{}", uuid::Uuid::new_v4().to_string()[..8].to_string())
+            format!("http-{}", &sid[..8.min(sid.len())])
         }
     } else {
-        // No session header, generate new client_id (for initialize request)
         format!("http-{}", uuid::Uuid::new_v4().to_string()[..8].to_string())
     };
 
@@ -390,12 +428,28 @@ async fn handle_json_rpc(
     }
 
     // Handle notifications (no response expected per JSON-RPC spec)
-    // Common MCP notifications: notifications/initialized, notifications/cancelled, etc.
     if is_notification {
-        // Dispatch the notification but don't wait for or return a response
+        let notif_start = Instant::now();
         let _ = dispatch_method(&state, &request).await;
-        // Return HTTP 200 with empty JSON object for better client compatibility
-        return Json(serde_json::json!({})).into_response();
+
+        let entry = LogEntry::success(
+            format!("[{}]", request.method),
+            None,
+            format!("{} notification received", request.method),
+            notif_start.elapsed(),
+            Some(client_id.clone()),
+        );
+        state.logger.log(entry.clone());
+        state.broadcast_event(SseEvent {
+            event_type: "log".to_string(),
+            data: serde_json::to_value(&entry).unwrap_or_default(),
+        });
+
+        return if via_sse {
+            StatusCode::ACCEPTED.into_response()
+        } else {
+            Json(serde_json::json!({})).into_response()
+        };
     }
 
     // Handle initialize separately to manage session creation
@@ -403,7 +457,7 @@ async fn handle_json_rpc(
         let init_start = Instant::now();
         match handle_initialize(&request) {
             Ok(init_result) => {
-                // Extract client info for logging and connection tracking
+                // Extract client info for logging
                 let client_name = request
                     .params
                     .as_ref()
@@ -421,19 +475,26 @@ async fn handle_json_rpc(
                     .unwrap_or("?")
                     .to_string();
 
-                // Extract user agent from headers
                 let user_agent = headers
                     .get("user-agent")
                     .and_then(|v| v.to_str().ok())
                     .map(|s| s.to_string())
                     .or_else(|| Some(format!("{} v{}", client_name, client_version)));
 
-                // Register the connection and session
+                // For SSE transport, the session is already registered by handle_sse.
+                // For direct HTTP, register a new session.
+                if !via_sse {
+                    state
+                        .register_connection(&client_id, None, user_agent.clone())
+                        .await;
+                    state
+                        .register_session(&init_result.session_id, &client_id)
+                        .await;
+                }
+
+                // Update connection info with client details
                 state
                     .register_connection(&client_id, None, user_agent)
-                    .await;
-                state
-                    .register_session(&init_result.session_id, &client_id)
                     .await;
 
                 let entry = LogEntry::success(
@@ -450,9 +511,17 @@ async fn handle_json_rpc(
                 });
 
                 let response = JsonRpcResponse::success(request.id.clone(), init_result.response);
-                let json_body = Json(response);
 
-                // Build response with Mcp-Session-Id header
+                if via_sse {
+                    let json = serde_json::to_string(&response).unwrap_or_default();
+                    state
+                        .send_sse_response(query.session_id.as_ref().unwrap(), json)
+                        .await;
+                    return StatusCode::ACCEPTED.into_response();
+                }
+
+                // Direct HTTP: return response with session header
+                let json_body = Json(response);
                 let mut res = json_body.into_response();
                 if let Ok(header_value) = HeaderValue::from_str(&init_result.session_id) {
                     res.headers_mut()
@@ -462,6 +531,13 @@ async fn handle_json_rpc(
             }
             Err(error) => {
                 let response = JsonRpcResponse::error(request.id.clone(), error);
+                if via_sse {
+                    let json = serde_json::to_string(&response).unwrap_or_default();
+                    state
+                        .send_sse_response(query.session_id.as_ref().unwrap(), json)
+                        .await;
+                    return StatusCode::ACCEPTED.into_response();
+                }
                 return Json(response).into_response();
             }
         }
@@ -471,8 +547,8 @@ async fn handle_json_rpc(
     let result = dispatch_method(&state, &request).await;
     let duration = start.elapsed();
 
-    // Log the request based on method type
-    match &result {
+    // Build response and log
+    let json_rpc_response = match &result {
         Ok(value) => {
             // Log tool calls
             if request.method == "tools/call" {
@@ -494,8 +570,6 @@ async fn handle_json_rpc(
                     Some(client_id.clone()),
                 );
                 state.logger.log(entry.clone());
-
-                // Broadcast to SSE clients
                 state.broadcast_event(SseEvent {
                     event_type: "log".to_string(),
                     data: serde_json::to_value(&entry).unwrap_or_default(),
@@ -517,20 +591,32 @@ async fn handle_json_rpc(
                     Some(client_id.clone()),
                 );
                 state.logger.log(entry.clone());
-
-                // Broadcast to SSE clients
+                state.broadcast_event(SseEvent {
+                    event_type: "log".to_string(),
+                    data: serde_json::to_value(&entry).unwrap_or_default(),
+                });
+            }
+            // Log other methods (ping, etc.)
+            else {
+                let entry = LogEntry::success(
+                    format!("[{}]", request.method),
+                    request.params.clone(),
+                    format!("{} completed", request.method),
+                    duration,
+                    Some(client_id.clone()),
+                );
+                state.logger.log(entry.clone());
                 state.broadcast_event(SseEvent {
                     event_type: "log".to_string(),
                     data: serde_json::to_value(&entry).unwrap_or_default(),
                 });
             }
 
-            let response = JsonRpcResponse::success(request.id.clone(), value);
-            Json(response).into_response()
+            JsonRpcResponse::success(request.id.clone(), value)
         }
         Err(error) => {
-            // Log errors for tool calls
             if request.method == "tools/call" {
+                // Log errors for tool calls
                 let tool_name = request
                     .params
                     .as_ref()
@@ -548,17 +634,40 @@ async fn handle_json_rpc(
                     Some(client_id.clone()),
                 );
                 state.logger.log(entry.clone());
-
-                // Broadcast to SSE clients
+                state.broadcast_event(SseEvent {
+                    event_type: "log".to_string(),
+                    data: serde_json::to_value(&entry).unwrap_or_default(),
+                });
+            } else {
+                // Log errors for non-tool methods
+                let entry = LogEntry::error(
+                    format!("[{}]", request.method),
+                    request.params.clone(),
+                    error.code,
+                    error.message.clone(),
+                    duration,
+                    Some(client_id.clone()),
+                );
+                state.logger.log(entry.clone());
                 state.broadcast_event(SseEvent {
                     event_type: "log".to_string(),
                     data: serde_json::to_value(&entry).unwrap_or_default(),
                 });
             }
 
-            let response = JsonRpcResponse::error(request.id.clone(), error.clone());
-            Json(response).into_response()
+            JsonRpcResponse::error(request.id.clone(), error.clone())
         }
+    };
+
+    // Route the response: SSE channel or direct HTTP
+    if via_sse {
+        let json = serde_json::to_string(&json_rpc_response).unwrap_or_default();
+        state
+            .send_sse_response(query.session_id.as_ref().unwrap(), json)
+            .await;
+        StatusCode::ACCEPTED.into_response()
+    } else {
+        Json(json_rpc_response).into_response()
     }
 }
 
@@ -600,7 +709,7 @@ fn handle_initialize(request: &JsonRpcRequest) -> Result<InitializeHandleResult,
     let session_id = uuid::Uuid::new_v4().to_string();
 
     let result = InitializeResult {
-        protocol_version: "2025-03-26".to_string(),
+        protocol_version: "2024-11-05".to_string(),
         capabilities: ServerCapabilities {
             tools: Some(ToolsCapability {
                 list_changed: false,
@@ -645,36 +754,105 @@ async fn handle_tools_call(
     serde_json::to_value(result).map_err(|e| JsonRpcError::internal_error(e.to_string()))
 }
 
-/// Handle SSE connections for real-time log streaming
+/// Handle SSE connections for MCP SSE transport
+///
+/// MCP SSE transport flow:
+/// 1. Client opens SSE connection here
+/// 2. Server sends `endpoint` event with the URL for the client to POST JSON-RPC to
+/// 3. Client POSTs JSON-RPC requests to that URL (with sessionId query param)
+/// 4. Server sends JSON-RPC responses back as `message` events on this stream
 async fn handle_sse(State(state): State<Arc<HttpTransportState>>) -> impl IntoResponse {
-    let mut rx = state.sse_tx.subscribe();
+    // Create a session for this SSE connection
+    let session_id = uuid::Uuid::new_v4().to_string();
+    let client_id = format!("http-{}", &session_id[..8]);
+    let (tx, mut rx) = mpsc::channel::<String>(100);
+
+    // Register the session, connection, and response channel
+    state.register_sse_sender(&session_id, tx).await;
+    state
+        .register_connection(&client_id, None, None)
+        .await;
+    state.register_session(&session_id, &client_id).await;
+
+    // The endpoint URL tells the client where to POST JSON-RPC requests
+    let endpoint_path = format!("/mcp?sessionId={}", session_id);
+    let mut broadcast_rx = state.sse_tx.subscribe();
+    let state_cleanup = state.clone();
+    let session_cleanup = session_id.clone();
+    let client_cleanup = client_id.clone();
+
+    // Log SSE connection opened
+    let entry = LogEntry::success(
+        "[sse-connect]".to_string(),
+        None,
+        format!("SSE connection opened: {}", client_id),
+        Duration::from_millis(0),
+        Some(client_id.clone()),
+    );
+    state.logger.log(entry.clone());
+    state.broadcast_event(SseEvent {
+        event_type: "log".to_string(),
+        data: serde_json::to_value(&entry).unwrap_or_default(),
+    });
+
+    if state.config.verbose {
+        eprintln!(
+            "[MCP HTTP] SSE connection opened: session={}, client={}",
+            session_id, client_id
+        );
+    }
 
     let stream = async_stream::stream! {
-        // Send initial connection event
+        // Send the endpoint event so the client knows where to POST
         yield Ok::<_, Infallible>(axum::response::sse::Event::default()
-            .event("connected")
-            .data(serde_json::json!({
-                "message": "Connected to MCP SSE stream",
-                "timestamp": Utc::now().to_rfc3339()
-            }).to_string()));
+            .event("endpoint")
+            .data(endpoint_path));
 
-        // Stream events
         loop {
-            match rx.recv().await {
-                Ok(event) => {
-                    yield Ok(axum::response::sse::Event::default()
-                        .event(&event.event_type)
-                        .data(event.data.to_string()));
+            tokio::select! {
+                // JSON-RPC responses destined for this client
+                msg = rx.recv() => {
+                    match msg {
+                        Some(data) => {
+                            yield Ok(axum::response::sse::Event::default()
+                                .event("message")
+                                .data(data));
+                        }
+                        None => break, // Channel closed
+                    }
                 }
-                Err(broadcast::error::RecvError::Lagged(_)) => {
-                    // Client is too slow, skip missed messages
-                    continue;
-                }
-                Err(broadcast::error::RecvError::Closed) => {
-                    break;
+                // Broadcast events (logs, notifications) for all connected clients
+                event = broadcast_rx.recv() => {
+                    match event {
+                        Ok(sse_event) => {
+                            yield Ok(axum::response::sse::Event::default()
+                                .event(&sse_event.event_type)
+                                .data(sse_event.data.to_string()));
+                        }
+                        Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                        Err(broadcast::error::RecvError::Closed) => break,
+                    }
                 }
             }
         }
+
+        // Log SSE disconnect
+        let entry = LogEntry::success(
+            "[disconnect]".to_string(),
+            None,
+            format!("Client disconnected: {}", client_cleanup),
+            Duration::from_millis(0),
+            Some(client_cleanup.clone()),
+        );
+        state_cleanup.logger.log(entry.clone());
+        state_cleanup.broadcast_event(SseEvent {
+            event_type: "log".to_string(),
+            data: serde_json::to_value(&entry).unwrap_or_default(),
+        });
+
+        // Cleanup on disconnect
+        state_cleanup.remove_sse_sender(&session_cleanup).await;
+        state_cleanup.remove_connection(&client_cleanup).await;
     };
 
     Sse::new(stream).keep_alive(
@@ -706,6 +884,31 @@ async fn get_logs(State(state): State<Arc<HttpTransportState>>) -> impl IntoResp
         "count": entries.len(),
         "mode": format!("{:?}", state.logger.mode())
     }))
+}
+
+/// Fallback handler for unmatched routes — logs and returns 404
+async fn handle_unmatched(
+    State(state): State<Arc<HttpTransportState>>,
+    req: axum::extract::Request,
+) -> impl IntoResponse {
+    let method = req.method().to_string();
+    let uri = req.uri().to_string();
+
+    let entry = LogEntry::error(
+        "[unmatched]".to_string(),
+        None,
+        -32001,
+        format!("{} {} — no matching route", method, uri),
+        Duration::from_millis(0),
+        None,
+    );
+    state.logger.log(entry.clone());
+    state.broadcast_event(SseEvent {
+        event_type: "log".to_string(),
+        data: serde_json::to_value(&entry).unwrap_or_default(),
+    });
+
+    StatusCode::NOT_FOUND
 }
 
 /// HTTP transport errors

@@ -1,21 +1,19 @@
 import { create } from 'zustand'
 import { mcpCommands } from '@/services/tauri'
-
-interface LogEntry {
-  timestamp: string
-  level: string
-  message: string
-}
+import type { McpLogEntry } from '@/services/tauri/mcp'
 
 interface McpState {
   isRunning: boolean
   port: number
-  logs: LogEntry[]
+  logs: McpLogEntry[]
+  selectedLogId: string | null
   loading: boolean
   start: (port: number) => Promise<void>
   stop: () => Promise<void>
   checkStatus: () => Promise<void>
   loadLogs: (limit?: number) => Promise<void>
+  addLog: (entry: McpLogEntry) => void
+  selectLog: (id: string | null) => void
   clearLogs: () => Promise<void>
   setStatus: (running: boolean, port?: number) => void
 }
@@ -24,6 +22,7 @@ export const useMcpStore = create<McpState>((set) => ({
   isRunning: false,
   port: 3100,
   logs: [],
+  selectedLogId: null,
   loading: false,
 
   start: async (port) => {
@@ -66,9 +65,17 @@ export const useMcpStore = create<McpState>((set) => ({
     }
   },
 
+  addLog: (entry) => {
+    set((s) => ({ logs: [...s.logs, entry] }))
+  },
+
+  selectLog: (id) => {
+    set({ selectedLogId: id })
+  },
+
   clearLogs: async () => {
     await mcpCommands.clearLogs()
-    set({ logs: [] })
+    set({ logs: [], selectedLogId: null })
   },
 
   setStatus: (running, port) => {

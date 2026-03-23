@@ -73,7 +73,7 @@ impl LogEntry {
             tool,
             params: sanitize_params(params),
             result: LogResult::Success {
-                summary: truncate_string(result_summary, 500),
+                summary: result_summary,
             },
             duration_ms: duration.as_millis() as u64,
         }
@@ -317,6 +317,7 @@ fn sanitize_params(params: Option<Value>) -> Option<Value> {
 }
 
 /// Truncate a string to a maximum length, respecting UTF-8 character boundaries
+#[cfg(test)]
 fn truncate_string(s: String, max_len: usize) -> String {
     if s.len() <= max_len {
         s

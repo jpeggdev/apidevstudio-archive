@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderHook } from '@testing-library/react'
-import { DeleteEndpointDialog, useDeleteEndpoint } from '../DeleteEndpointDialog'
 import type { Endpoint, MockConfig } from '@/shared/types'
 
 const mockDeleteEndpoint = vi.fn()

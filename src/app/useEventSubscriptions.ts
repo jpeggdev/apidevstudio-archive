@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { useServerStore, useFeedStore, useRecordingStore, useProjectStore } from '@/shared/stores'
+import { useServerStore, useFeedStore, useRecordingStore, useProjectStore, useMcpStore } from '@/shared/stores'
 import type { RequestSummary } from '@/shared/types'
+import type { McpLogEntry } from '@/services/tauri/mcp'
 
 interface ServerStatusPayload {
   running: boolean
@@ -30,6 +31,9 @@ export function useEventSubscriptions() {
         listen('recording-capture', () => {
           const projectId = useProjectStore.getState().activeProject?.id
           if (projectId) useRecordingStore.getState().load(projectId)
+        }),
+        listen<McpLogEntry>('mcp-log-entry', (event) => {
+          useMcpStore.getState().addLog(event.payload)
         }),
       ])
 

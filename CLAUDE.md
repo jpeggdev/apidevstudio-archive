@@ -1,6 +1,10 @@
-# API Dev Studio -- Frontend Rebuild
+# API Dev Studio
 
 Tauri 2.10 desktop app for local API mocking, proxying, and webhook capture. Rust backend is built. This project rebuilds the React frontend from scratch using shadcn/ui.
+
+## ExecPlans
+
+When writing complex features or significant refactors, use an ExecPlan (as described in .claude/PLANS.md) from design to implementation.
 
 ## Commands
 

@@ -435,8 +435,8 @@ pub fn run() {
             let tunnel_manager = TunnelManager::new();
             app.manage(tunnel_manager);
 
-            // Initialize MCP manager
-            let mcp_manager = McpManager::new();
+            // Initialize MCP manager with app handle for real-time event forwarding
+            let mcp_manager = McpManager::new(app.handle().clone());
             app.manage(mcp_manager);
 
             // Add breadcrumb collector to app state

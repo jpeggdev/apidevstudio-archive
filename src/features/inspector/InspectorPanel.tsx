@@ -28,15 +28,11 @@ export function InspectorPanel() {
   }
 
   if (activeSection === 'flows') {
-    return <FlowEditor />
+    return <FlowNodeInspector />
   }
 
   if (activeSection === 'mcp-server') {
     return <McpLogInspector />
-  }
-
-  if (activeSection === 'flows') {
-    return <FlowNodeInspector />
   }
 
   return <DetailEmptyState message="Select an item to view details" />

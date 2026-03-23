@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X } from 'lucide-react'
+import { FileText, AlertTriangle, CheckCircle, XCircle, Upload, Link, X, RefreshCw } from 'lucide-react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useContractStore } from '@/shared/stores/contractStore'
 import { useProjectStore } from '@/shared/stores'
@@ -21,16 +21,6 @@ export function ContractPanel() {
   const [importing, setImporting] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
 
-  async function handleSetSpec(projectId: string, specPath: string | null) {
-    await setSpec(projectId, specPath)
-    await reloadProjects()
-  }
-
-  async function handleImportUrl(projectId: string, url: string) {
-    await importFromUrl(projectId, url)
-    await reloadProjects()
-  }
-
   useEffect(() => {
     if (!activeProject) return
     loadStatus(activeProject.id)
@@ -46,19 +36,25 @@ export function ContractPanel() {
   }
 
   const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
+
+  async function handleSetSpec(specPath: string | null) {
+    setImporting(true)
+    try {
+      await setSpec(activeProject!.id, specPath)
+      await reloadProjects()
+    } catch (e) {
+      console.error('Failed to import spec:', e)
+    }
+    setImporting(false)
+  }
+
   async function handleImportFile() {
     const selected = await open({
       multiple: false,
       filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
     })
     if (selected) {
-      setImporting(true)
-      try {
-        await setSpec(activeProject!.id, selected)
-      } catch (e) {
-        console.error('Failed to import spec:', e)
-      }
-      setImporting(false)
+      await handleSetSpec(selected)
     }
   }
 
@@ -66,8 +62,9 @@ export function ContractPanel() {
     if (!urlInput.trim()) return
     setImporting(true)
     try {
-      await contractCommands.importFromUrl(activeProject!.id, urlInput.trim())
+      await importFromUrl(activeProject!.id, urlInput.trim())
       await loadStatus(activeProject!.id)
+      await reloadProjects()
       setUrlInput('')
       setShowUrlInput(false)
     } catch (e) {

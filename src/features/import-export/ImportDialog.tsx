@@ -212,7 +212,7 @@ export function ImportDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && closeImport()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-2xl sm:min-h-[28rem]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[14px]">
             {canGoBack && (

@@ -16,6 +16,7 @@ use apidevstudio_core::{
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
+use tauri::{AppHandle, Emitter};
 use tracing::info;
 
 /// Security: MCP server is always bound to localhost only.
@@ -65,14 +66,17 @@ struct RunningMcpServer {
 }
 
 /// Manages the MCP server lifecycle
-#[derive(Default)]
 pub struct McpManager {
     server: Mutex<Option<RunningMcpServer>>,
+    app_handle: AppHandle,
 }
 
 impl McpManager {
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(app_handle: AppHandle) -> Self {
+        Self {
+            server: Mutex::new(None),
+            app_handle,
+        }
     }
 
     /// Start the MCP server
@@ -119,6 +123,23 @@ impl McpManager {
 
         let port = handle.addr.port();
         let host = mcp_config.host.clone();
+
+        // Spawn Tauri event forwarding task for real-time log updates
+        let mut rx = state.sse_tx.subscribe();
+        let app = self.app_handle.clone();
+        tokio::spawn(async move {
+            loop {
+                match rx.recv().await {
+                    Ok(event) => {
+                        if event.event_type == "log" {
+                            let _ = app.emit("mcp-log-entry", &event.data);
+                        }
+                    }
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                }
+            }
+        });
 
         // Store the running server
         *self.server.lock() = Some(RunningMcpServer {

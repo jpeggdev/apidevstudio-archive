@@ -6,10 +6,21 @@ export interface McpStartConfig {
   logging_mode: 'off' | 'rolling' | 'persist';
 }
 
-export interface LogEntry {
+export interface McpLogResult {
+  type: 'success' | 'error';
+  summary?: string;
+  code?: number;
+  message?: string;
+}
+
+export interface McpLogEntry {
+  id: string;
   timestamp: string;
-  level: string;
-  message: string;
+  client_id: string | null;
+  tool: string;
+  params: Record<string, unknown> | null;
+  result: McpLogResult;
+  duration_ms: number;
 }
 
 export const mcpCommands = {
@@ -23,7 +34,7 @@ export const mcpCommands = {
     invoke<McpStatus>('get_mcp_status'),
 
   getLogs: (limit?: number) =>
-    invoke<LogEntry[]>('get_mcp_logs', { limit }),
+    invoke<McpLogEntry[]>('get_mcp_logs', { limit }),
 
   clearLogs: () =>
     invoke<void>('clear_mcp_logs'),
