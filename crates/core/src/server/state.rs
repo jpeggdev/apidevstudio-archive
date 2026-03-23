@@ -730,7 +730,6 @@ async fn fire_flow_callback(
         .map_err(|e| format!("SSRF protection: {}", e))?;
 
     let mut builder = reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
         .timeout(std::time::Duration::from_secs(30));
 
     for addr in &validated.validated_addrs {

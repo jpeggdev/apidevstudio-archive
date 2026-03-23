@@ -267,7 +267,7 @@ pub async fn replay_session(
 
     // Build HTTP client with DNS pinning to prevent TOCTOU rebinding
     let mut client_builder = reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_certs(false)
         .timeout(std::time::Duration::from_secs(30));
 
     for addr in &validated_url.validated_addrs {

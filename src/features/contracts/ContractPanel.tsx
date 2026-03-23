@@ -17,15 +17,9 @@ export function ContractPanel() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const reloadProjects = useProjectStore((s) => s.load)
 
-  async function handleSetSpec(projectId: string, specPath: string | null) {
-    await setSpec(projectId, specPath)
-    await reloadProjects()
-  }
-
-  async function handleImportUrl(projectId: string, url: string) {
-    await importFromUrl(projectId, url)
-    await reloadProjects()
-  }
+  const [urlInput, setUrlInput] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [showUrlInput, setShowUrlInput] = useState(false)
 
   useEffect(() => {
     if (!activeProject) return
@@ -42,6 +36,42 @@ export function ContractPanel() {
   }
 
   const hasSpec = activeProject.settings.contract_spec_path || activeProject.settings.contract_spec_url
+
+  async function handleSetSpec(specPath: string | null) {
+    setImporting(true)
+    try {
+      await setSpec(activeProject!.id, specPath)
+      await reloadProjects()
+    } catch (e) {
+      console.error('Failed to import spec:', e)
+    }
+    setImporting(false)
+  }
+
+  async function handleImportFile() {
+    const selected = await open({
+      multiple: false,
+      filters: [{ name: 'OpenAPI Spec', extensions: ['json', 'yaml', 'yml'] }],
+    })
+    if (selected) {
+      await handleSetSpec(selected)
+    }
+  }
+
+  async function handleImportUrl() {
+    if (!urlInput.trim()) return
+    setImporting(true)
+    try {
+      await importFromUrl(activeProject!.id, urlInput.trim())
+      await loadStatus(activeProject!.id)
+      await reloadProjects()
+      setUrlInput('')
+      setShowUrlInput(false)
+    } catch (e) {
+      console.error('Failed to import from URL:', e)
+    }
+    setImporting(false)
+  }
 
   return (
     <div className="space-y-4 p-4">

@@ -6,6 +6,7 @@ import { EnvironmentDetailView } from '@/features/environments/EnvironmentDetail
 import { RecordingDetailView } from '@/features/recordings/RecordingDetailView'
 import { McpLogInspector } from '@/features/mcp/mcp-log-inspector'
 import { FlowNodeInspector } from '@/features/flows/FlowNodeInspector'
+import { FlowEditor } from '@/features/flows/FlowEditor'
 
 export function InspectorPanel() {
   const activeSection = useUiStore((s) => s.activeSection)

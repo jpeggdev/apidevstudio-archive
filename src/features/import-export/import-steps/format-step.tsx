@@ -31,7 +31,13 @@ export function FormatStep({ onSelect }: FormatStepProps) {
     <div className="grid grid-cols-1 gap-2">
       {FORMAT_OPTIONS.map((opt) => {
         const needsProject = opt.requiresProject && !activeProject
-        const disabled = needsProject
+        const needsPro = !isPro
+        const disabled = needsProject || needsPro
+        const tooltipMessage = needsPro
+          ? 'Upgrade to Pro to use import'
+          : needsProject
+            ? 'Select a project first'
+            : null
 
         const button = (
           <button
@@ -45,18 +51,18 @@ export function FormatStep({ onSelect }: FormatStepProps) {
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 font-medium text-text-0">
                 {opt.label}
-                {!isPro && <Lock size={12} className="text-text-3" aria-hidden="true" />}
+                {needsPro && <Lock size={12} className="text-text-3" aria-hidden="true" />}
               </span>
               <span className="text-[13px] text-text-2">{opt.description}</span>
             </span>
           </button>
         )
 
-        if (needsProject) {
+        if (tooltipMessage) {
           return (
             <Tooltip key={opt.value}>
               <TooltipTrigger asChild>{button}</TooltipTrigger>
-              <TooltipContent>Select a project first</TooltipContent>
+              <TooltipContent>{tooltipMessage}</TooltipContent>
             </Tooltip>
           )
         }
